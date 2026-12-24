@@ -999,6 +999,11 @@ region text
         return 1
     end
 
+    export function milotic_pointer_disposition(ctx: *const MiloticCtx): u32
+        if ctx == nil then return types.POINTER_IGNORED as u32 end
+        return ctx.tree.pointer_disposition as u32
+    end
+
     export function milotic_has_pointer_capture(ctx: *const MiloticCtx): u32
         if (ctx as u64) == 0 then return 0 end
         if ctx.tree.pressed_id >= 0 or ctx.tree.drag_mode ~= types.DRAG_NONE or ctx.tree.chrome_press ~= types.CHROME_NONE then

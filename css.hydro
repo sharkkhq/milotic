@@ -1208,6 +1208,7 @@ region text
             if types.bytes_equal(ptr, len, "overflow", 8) then return types.PROP_OVERFLOW end
         elseif b0 == 'p' then
             if types.bytes_equal(ptr, len, "padding", 7) then return types.PROP_PADDING end
+            if types.bytes_equal(ptr, len, "pointer-events", 14) then return types.PROP_POINTER_EVENTS end
         elseif b0 == 's' then
             if types.bytes_equal(ptr, len, "shrink", 6) then return types.PROP_SHRINK end
             if types.bytes_equal(ptr, len, "shadow", 6) then return types.PROP_SHADOW end
@@ -1876,6 +1877,13 @@ region text
             elseif types.bytes_equal(vp, ln, "wrap", 4) then d.flags = types.TEXT_WRAP as u16
             else ok = false end
 
+        elseif prop == types.PROP_POINTER_EVENTS then
+            local st, ln = parse_ident(p)
+            local vp = &p.src[st]
+            if types.bytes_equal(vp, ln, "auto", 4) then d.flags = 0
+            elseif types.bytes_equal(vp, ln, "none", 4) then d.flags = types.SFLAG_POINTER_NONE as u16
+            elseif types.bytes_equal(vp, ln, "block", 5) then d.flags = types.SFLAG_POINTER_BLOCK as u16
+            else ok = false end
         elseif prop == types.PROP_CURSOR then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
@@ -2462,6 +2470,8 @@ region text
             st.text_overflow = d.flags as u8
         elseif prop == types.PROP_CURSOR then
             st.cursor = d.flags as u8
+        elseif prop == types.PROP_POINTER_EVENTS then
+            st.style_flags = (st.style_flags & (~(types.SFLAG_POINTER_NONE | types.SFLAG_POINTER_BLOCK))) | (d.flags as u32)
         elseif prop == types.PROP_SKIN then
             st.skin_id = d.flags
         elseif prop == types.PROP_FILL_SKIN then
@@ -2566,7 +2576,7 @@ region text
         if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow then
             return true
         end
-        if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or a.style_flags ~= b.style_flags then
+        if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or ((a.style_flags ^ b.style_flags) & (~(types.SFLAG_POINTER_NONE | types.SFLAG_POINTER_BLOCK))) ~= 0 then
             return true
         end
         if (not length_eq(&a.width, &b.width)) or (not length_eq(&a.height, &b.height)) or (not length_eq(&a.min_width, &b.min_width)) or (not length_eq(&a.min_height, &b.min_height)) or (not length_eq(&a.max_width, &b.max_width)) or (not length_eq(&a.max_height, &b.max_height)) then

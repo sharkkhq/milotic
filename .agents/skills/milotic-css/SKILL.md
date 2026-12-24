@@ -32,6 +32,8 @@ Load `milotic_load_default_css` then `milotic_append_css` to keep the system the
 
 Use `slider { track-skin: 1; fill-skin: 2; thumb-skin: 3; }` for native slider parts and `input[type="checkbox"] { indicator-skin: 4; &:checked { indicator-skin: 5; } }` for complete indicators. Radio buttons also use `indicator-skin`. Use case-sensitive names such as `thumb-skin: volume_knob` after `milotic_set_named_skins`, or one-based frame IDs; `none` restores native drawing. A custom track omits the default accent fill.
 
+For a decorative overlay use `pointer-events: none` (the entire subtree is skipped). For a backdrop use `pointer-events: block` to stop unclaimed input while keeping child controls interactive. `auto` is the default.
+
 ## Trace a missing style
 
 IDs and classes match exact case-sensitive names. Compound class selectors have no fixed class count; `MILOTIC_ERR_CSS_NAMES` means the shared selector name pool is full (increase `max_rules`). Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.

@@ -651,6 +651,11 @@ MILOTIC_ABI uint32_t milotic_cursor(const milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor_id, const milotic_cursor_image_t *img);
 MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
 MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
+/* Inspect immediately after move/button/scroll. Forward only IGNORED to the host.
+ * Capture reports the state after dispatch, so an outside release can be handled
+ * while leaving capture clear. Neither query dispatches or hit-tests. */
+enum { MILOTIC_POINTER_IGNORED = 0, MILOTIC_POINTER_HANDLED = 1, MILOTIC_POINTER_BLOCKED = 2 };
+MILOTIC_ABI uint32_t milotic_pointer_disposition(const milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
 /* Return and clear sticky MILOTIC_EVENT_QUEUE_FULL, including notifications from void operations. */
 MILOTIC_ABI uint32_t milotic_take_event_error(milotic_ctx_t *ctx);

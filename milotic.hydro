@@ -960,6 +960,7 @@ region text
     // Handle 2D pointer wheel/trackpad scroll in standard 120 = 1 notch units
     // (+delta_y = scroll viewport DOWN, +delta_x = scroll viewport RIGHT)
     export function on_scroll(tree: *types.Tree, x_pt: i32, y_pt: i32, delta_x: i32, delta_y: i32): u32
+        begin_pointer(tree)
         if delta_x == 0 and delta_y == 0 then
             return 0
         end
@@ -969,6 +970,7 @@ region text
             if delta_y > 0 and delta_rows < 1 then delta_rows = 1 end
             if delta_y < 0 and delta_rows > -1 then delta_rows = -1 end
             types.file_chooser_scroll(tree, delta_rows)
+            tree.pointer_disposition = types.POINTER_HANDLED
             return 1
         end
         // Block wheel scrolling behind modal overlays (Dialog, Menu)
@@ -976,7 +978,7 @@ region text
             return 0
         end
         local handled: u32 = 0
-        local hit: i32 = hit_test(tree, x_pt, y_pt)
+        local hit: i32 = dispatch_hit(tree, x_pt, y_pt)
 
         if delta_y ~= 0 then
             local cur: i32 = hit
@@ -987,12 +989,13 @@ region text
                     if max_s < 0 then max_s = 0 end
                     if max_s == 0 then
                         // Bubble up to an outer scrollable ScrollView
-                        cur = n.parent
+                        cur = pointer_parent(n)
                         continue
                     end
                     // Dismiss any active or pending tooltip on scroll so it never detaches
                     types.clear_tooltip_immediate(tree)
 
+                    if types.has_handler(tree, n, types.HANDLER_SCROLL) then tree.pointer_disposition = types.POINTER_HANDLED end
                     types.notify(tree, cur, types.HANDLER_SCROLL, 0, delta_y as u32)
                     local delta_q8: i32 = motion.wheel_delta_q8(delta_y, 48, 16 << 8)
                     local slot: *types.ScrollAnim = claim_scroll_anim(tree, cur)
@@ -1026,7 +1029,7 @@ region text
                     end
                     break
                 end
-                cur = n.parent
+                cur = pointer_parent(n)
             end
         end
 
@@ -1038,10 +1041,11 @@ region text
                     local max_sx: i32 = nx_node.content_w - nx_node.box_pt.w
                     if max_sx < 0 then max_sx = 0 end
                     if max_sx == 0 then
-                        cur_x = nx_node.parent
+                        cur_x = pointer_parent(nx_node)
                         continue
                     end
                     types.clear_tooltip_immediate(tree)
+                    if types.has_handler(tree, nx_node, types.HANDLER_SCROLL) then tree.pointer_disposition = types.POINTER_HANDLED end
                     types.notify(tree, cur_x, types.HANDLER_SCROLL, delta_x, 0)
                     local dx_q8: i32 = motion.wheel_delta_q8(delta_x, 48, 16 << 8)
                     local dx_pt: i32 = (dx_q8 + 128) >> 8
@@ -1060,9 +1064,10 @@ region text
                     end
                     break
                 end
-                cur_x = nx_node.parent
+                cur_x = pointer_parent(nx_node)
             end
         end
+        if handled ~= 0 then tree.pointer_disposition = types.POINTER_HANDLED end
         return handled
     end
 
@@ -1935,30 +1940,16 @@ region text
         return tree.popover.visible ~= 0 and tree.popover.anim.closing == 0 and point_in_rect(x_pt, y_pt, &tree.popover.box_pt)
     end
 
-    function node_in_subtree(tree: *const types.Tree, node_id: i32, anc_id: i32): bool
-        if anc_id < 0 then return false end
-        local cur: i32 = node_id
-        local guard: u32 = 0
-        while cur >= 0 and guard < 64 do
-            if cur == anc_id then return true end
-            cur = types.node_const(tree, cur).parent
-            guard += 1
-        end
-        return false
+    function pointer_parent(n: *const types.Node): i32
+        if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then return -1 end
+        return n.parent
     end
 
     // Find visible 2-child SplitPane whose divider band (+-3pt) contains (x_pt, y_pt)
-    function find_split_divider_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32): i32
-        if modal_overlay_active(tree) then
-            return -1
-        end
-        local pop_cov: bool = popover_open_at(tree, x_pt, y_pt)
-        local cnt: u32 = tree.node_count
-        for i in 0 ..< cnt do
-            if pop_cov and (not node_in_subtree(tree, i as i32, tree.popover.panel_node_id)) then
-                continue
-            end
-            local n: *const types.Node = types.node_const(tree, i as i32)
+    function find_split_divider_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32, hit: i32): i32
+        local i: i32 = hit
+        while i >= 0 do
+            local n: *const types.Node = types.node_const(tree, i)
             if n.tag == types.Tag.SplitPane and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
                 local c0: i32 = n.first_child
                 if c0 >= 0 then
@@ -1970,35 +1961,28 @@ region text
                             if n.style.direction == types.DIR_ROW then
                                 local div_x: i32 = ch0.box_pt.x + ch0.box_pt.w
                                 if x_pt >= div_x - types.SPLIT_HIT_SLOP_PT and x_pt <= div_x + types.SPLIT_HIT_SLOP_PT then
-                                    return i as i32
+                                    return i
                                 end
                             else
                                 local div_y: i32 = ch0.box_pt.y + ch0.box_pt.h
                                 if y_pt >= div_y - types.SPLIT_HIT_SLOP_PT and y_pt <= div_y + types.SPLIT_HIT_SLOP_PT then
-                                    return i as i32
+                                    return i
                                 end
                             end
                         end
                     end
                 end
             end
+            if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then break end
+            i = n.parent
         end
         return -1
     end
 
     // Find overflowing ScrollView whose right scrollbar strip contains (x_pt, y_pt)
-    function find_scrollbar_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32): i32
-        if modal_overlay_active(tree) then
-            return -1
-        end
-        local pop_cov: bool = popover_open_at(tree, x_pt, y_pt)
-        local cnt: u32 = tree.node_count
-        local i: i32 = (cnt as i32) - 1
+    function find_scrollbar_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32, hit: i32): i32
+        local i: i32 = hit
         while i >= 0 do
-            if pop_cov and (not node_in_subtree(tree, i, tree.popover.panel_node_id)) then
-                i -= 1
-                continue
-            end
             local n: *const types.Node = types.node_const(tree, i)
             if n.tag ~= types.Tag.None and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
                 local tr: types.Rect
@@ -2008,24 +1992,16 @@ region text
                     end
                 end
             end
-            i -= 1
+            if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then break end
+            i = n.parent
         end
         return -1
     end
 
     // Find overflowing ScrollView whose bottom horizontal scrollbar strip contains (x_pt, y_pt)
-    function find_scrollbar_h_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32): i32
-        if modal_overlay_active(tree) then
-            return -1
-        end
-        local pop_cov: bool = popover_open_at(tree, x_pt, y_pt)
-        local cnt: u32 = tree.node_count
-        local i: i32 = (cnt as i32) - 1
+    function find_scrollbar_h_hit(tree: *const types.Tree, x_pt: i32, y_pt: i32, hit: i32): i32
+        local i: i32 = hit
         while i >= 0 do
-            if pop_cov and (not node_in_subtree(tree, i, tree.popover.panel_node_id)) then
-                i -= 1
-                continue
-            end
             local n: *const types.Node = types.node_const(tree, i)
             if n.tag ~= types.Tag.None and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
                 local hr: types.Rect
@@ -2035,7 +2011,8 @@ region text
                     end
                 end
             end
-            i -= 1
+            if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then break end
+            i = n.parent
         end
         return -1
     end
@@ -2164,7 +2141,7 @@ region text
         if tree.chrome_hover ~= types.CHROME_NONE then
             return types.CURSOR_POINTER
         end
-        local sp_hit: i32 = find_split_divider_hit(tree, x_pt, y_pt)
+        local sp_hit: i32 = find_split_divider_hit(tree, x_pt, y_pt, hit)
         if sp_hit >= 0 then
             if types.node_const(tree, sp_hit).style.direction == types.DIR_ROW then
                 return types.CURSOR_RESIZE_EW
@@ -2207,6 +2184,7 @@ region text
             if n.tag == types.Tag.HeaderBar or n.tag == types.Tag.TextField or n.tag == types.Tag.SearchField then
                 return cur
             end
+            if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then return -1 end
             cur = n.parent
         end
         return start_id
@@ -2280,7 +2258,7 @@ region text
         end
         local cur: i32 = tree.root
         local rn: *const types.Node = types.node_const(tree, cur)
-        if rn.style.display == types.DISPLAY_NONE or (rn.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+        if (rn.style.style_flags & types.SFLAG_POINTER_NONE) ~= 0 or rn.style.display == types.DISPLAY_NONE or (rn.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
             return -1
         end
         if not point_in_rect(x_pt, y_pt, &rn.box_pt) then
@@ -2295,16 +2273,16 @@ region text
             while c >= 0 do
                 local ch: *const types.Node = types.node_const(tree, c)
                 local skip_closing_pop: bool = (tree.popover.visible ~= 0 and tree.popover.anim.closing ~= 0 and c == tree.popover.panel_node_id)
-                if (not skip_closing_pop) and ch.style.display ~= types.DISPLAY_NONE and (ch.widget_flags & types.WFLAG_HIDDEN) == 0 then
+                if (not skip_closing_pop) and (ch.style.style_flags & types.SFLAG_POINTER_NONE) == 0 and ch.style.display ~= types.DISPLAY_NONE and (ch.widget_flags & types.WFLAG_HIDDEN) == 0 then
                     if point_in_rect(x_pt, y_pt, &ch.box_pt) then
                         found = c
                         break
-                    elseif ch.tag == types.Tag.Overlay and ch.first_child >= 0 then
+                    elseif ch.tag == types.Tag.Overlay and ch.first_child >= 0 and ch.style.overflow == types.OVERFLOW_VISIBLE then
                         // Allow overhanging floating children inside <overlay> outside parent box_pt (#3)
                         local ovc: i32 = ch.last_child
                         while ovc >= 0 and ovc ~= ch.first_child do
                             local ovn: *const types.Node = types.node_const(tree, ovc)
-                            if ovn.style.display ~= types.DISPLAY_NONE and (ovn.widget_flags & types.WFLAG_HIDDEN) == 0 and point_in_rect(x_pt, y_pt, &ovn.box_pt) then
+                            if (ovn.style.style_flags & types.SFLAG_POINTER_NONE) == 0 and ovn.style.display ~= types.DISPLAY_NONE and (ovn.widget_flags & types.WFLAG_HIDDEN) == 0 and point_in_rect(x_pt, y_pt, &ovn.box_pt) then
                                 found = ovc
                                 break
                             end
@@ -2321,6 +2299,29 @@ region text
             cur = found
         end
         return cur
+    end
+
+    function begin_pointer(tree: *types.Tree)
+        tree.pointer_disposition = types.POINTER_IGNORED
+        if modal_overlay_active(tree) then
+            tree.pointer_disposition = types.POINTER_BLOCKED
+        elseif tree.pressed_id >= 0 or tree.drag_mode ~= types.DRAG_NONE or tree.chrome_press ~= types.CHROME_NONE then
+            tree.pointer_disposition = types.POINTER_HANDLED
+        end
+    end
+
+    function dispatch_hit(tree: *types.Tree, x: i32, y: i32): i32
+        local hit = hit_test(tree, x, y)
+        local cur = hit
+        while cur >= 0 do
+            local n = types.node_const(tree, cur)
+            if (n.style.style_flags & types.SFLAG_POINTER_BLOCK) ~= 0 then
+                tree.pointer_disposition = types.POINTER_BLOCKED
+                break
+            end
+            cur = n.parent
+        end
+        return hit
     end
 
     function is_listbox_row(tree: *const types.Tree, node_id: i32): bool
@@ -2408,7 +2409,7 @@ region text
             if n.tag == types.Tag.HeaderBar then
                 return cur
             end
-            cur = n.parent
+            cur = pointer_parent(n)
         end
         return -1
     end
@@ -3188,7 +3189,7 @@ region text
                 types.notify(tree, id, slot, x, y as u32)
                 return
             end
-            id = n.parent
+            id = pointer_parent(n)
         end
     end
 
@@ -3200,6 +3201,7 @@ region text
         tree.last_ptr_y = y_pt
         tree.has_last_ptr = 1
 
+        begin_pointer(tree)
         // 0. Modal File Chooser intercepts all pointer motion
         if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             clear_hover_and_tooltip(tree)
@@ -3403,12 +3405,13 @@ region text
         end
 
         // 6. Standard hover, cursor, scrollbar hover, and tooltip update
-        local sb_hov_id: i32 = find_scrollbar_hit(tree, x_pt, y_pt)
+        local hit: i32 = dispatch_hit(tree, x_pt, y_pt)
+        local sb_hov_id: i32 = find_scrollbar_hit(tree, x_pt, y_pt, hit)
         local sb_hov_axis: u8 = 0
         if sb_hov_id >= 0 then
             sb_hov_axis = 1
         else
-            sb_hov_id = find_scrollbar_h_hit(tree, x_pt, y_pt)
+            sb_hov_id = find_scrollbar_h_hit(tree, x_pt, y_pt, hit)
             if sb_hov_id >= 0 then
                 sb_hov_axis = 2
             end
@@ -3442,7 +3445,6 @@ region text
             end
         end
 
-        local hit: i32 = hit_test(tree, x_pt, y_pt)
         tree.active_cursor = resolve_hover_cursor(tree, x_pt, y_pt, hit)
 
         local new_tip: i32 = find_tooltip_node(tree, hit)
@@ -3563,11 +3565,12 @@ region text
                 types.mark_dirty(tree, target)
             end
         end
+        if target >= 0 or sb_hov_id >= 0 or tree.chrome_hover ~= types.CHROME_NONE then tree.pointer_disposition = types.POINTER_HANDLED end
         types.notify(tree, target, types.HANDLER_POINTER_MOVE, x_pt, y_pt as u32)
         return types.EVENT_NONE
     end
 
-    function pointer_button_impl(tree: *types.Tree, x_pt: i32, y_pt: i32, button_flags: u32, is_down: u32, now_ms: u64): u32
+    function route_button(tree: *types.Tree, x_pt: i32, y_pt: i32, button_flags: u32, is_down: u32, now_ms: u64): u32
         local button: u32 = button_flags & 0xFF
         local flags: u32 = button_flags >> 8
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
@@ -3581,6 +3584,7 @@ region text
         tree.has_last_ptr = 1
         local activating: bool = (is_down ~= 0) and ((flags & types.POINTER_FLAG_ACTIVATING) ~= 0)
 
+        begin_pointer(tree)
         // 0. Modal File Chooser intercepts all clicks
         if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             if activating or button ~= 1 then
@@ -3724,6 +3728,7 @@ region text
             end
             if not point_in_rect(x_pt, y_pt, &tree.popover.box_pt) then
                 types.popover_dismiss(tree)
+                tree.pointer_disposition = types.POINTER_HANDLED
                 if button ~= 2 then
                     return types.EVENT_NONE
                 end
@@ -3736,9 +3741,10 @@ region text
                 return types.EVENT_NONE
             end
             if is_down ~= 0 then
-                local hit: i32 = hit_test(tree, x_pt, y_pt)
+                local hit: i32 = dispatch_hit(tree, x_pt, y_pt)
                 local ctx_id: i32 = find_context_target(tree, hit)
                 if ctx_id >= 0 then
+                    tree.pointer_disposition = types.POINTER_HANDLED
                     local cn: *const types.Node = types.node_const(tree, ctx_id)
                     if cn.tag == types.Tag.HeaderBar and not types.has_handler(tree, cn, types.HANDLER_CONTEXT) then
                         open_header_context_menu(tree, x_pt, y_pt)
@@ -3749,11 +3755,14 @@ region text
                     end
                     return emit_event(tree, types.EVENT_CONTEXT_MENU, ctx_id, x_pt, y_pt as u32)
                 end
+            else
+                dispatch_hit(tree, x_pt, y_pt)
             end
             return types.EVENT_NONE
         end
 
         if button ~= 1 then
+            dispatch_hit(tree, x_pt, y_pt)
             return types.EVENT_NONE
         end
 
@@ -3792,9 +3801,10 @@ region text
                 end
             end
 
+            local hit: i32 = dispatch_hit(tree, x_pt, y_pt)
             // 3. Interactive SplitPane divider drag (blocked on activating click unless opted in)
             if not activating then
-                local sp_hit: i32 = find_split_divider_hit(tree, x_pt, y_pt)
+                local sp_hit: i32 = find_split_divider_hit(tree, x_pt, y_pt, hit)
                 if sp_hit >= 0 then
                     tree.drag_mode = types.DRAG_SPLIT
                     tree.drag_node_id = sp_hit
@@ -3803,7 +3813,7 @@ region text
                 end
 
                 // 4. Interactive ScrollView overlay scrollbar thumb / track drag (vertical & horizontal)
-                local sb_hit: i32 = find_scrollbar_hit(tree, x_pt, y_pt)
+                local sb_hit: i32 = find_scrollbar_hit(tree, x_pt, y_pt, hit)
                 if sb_hit >= 0 then
                     local svn: *const types.Node = types.node_const(tree, sb_hit)
                     local tr: types.Rect
@@ -3820,7 +3830,7 @@ region text
                         return types.EVENT_NONE
                     end
                 end
-                local sb_h_hit: i32 = find_scrollbar_h_hit(tree, x_pt, y_pt)
+                local sb_h_hit: i32 = find_scrollbar_h_hit(tree, x_pt, y_pt, hit)
                 if sb_h_hit >= 0 then
                     local svn: *const types.Node = types.node_const(tree, sb_h_hit)
                     local hr: types.Rect
@@ -3848,7 +3858,6 @@ region text
             end
 
             // 5. Hit-test widgets (plus raise & drag/resize for floating <overlay> sub-windows #8)
-            local hit: i32 = hit_test(tree, x_pt, y_pt)
             local fwin: i32 = -1
             local walk: i32 = hit
             while walk >= 0 and (walk as u32) < tree.node_count do
@@ -3860,7 +3869,7 @@ region text
                         break
                     end
                 end
-                walk = wn.parent
+                walk = pointer_parent(wn)
             end
             if fwin >= 0 then
                 local _rz: bool = types.raise_child(tree, fwin)
@@ -3925,6 +3934,7 @@ region text
                 return emit_event(tree, types.EVENT_BEGIN_MOVE, target, 0, 0)
             end
             if (tn.state_flags & types.STATE_DISABLED) ~= 0 then
+                tree.pointer_disposition = types.POINTER_BLOCKED
                 return types.EVENT_NONE
             end
 
@@ -3992,6 +4002,7 @@ region text
 
             if tree.pressed_id < 0 or (tree.pressed_id as u32) >= tree.node_count then
                 tree.pressed_id = -1
+                dispatch_hit(tree, x_pt, y_pt)
                 return types.EVENT_NONE
             end
 
@@ -4142,6 +4153,14 @@ region text
         types.invalidate_style(tree, node_id)
         if n.tag == types.Tag.Switch then start_switch_anim(tree, node_id, now_chk ~= 0) end
         return emit_event(tree, types.EVENT_TOGGLE, node_id, now_chk, 0)
+    end
+
+    function pointer_button_impl(tree: *types.Tree, x_pt: i32, y_pt: i32, button_flags: u32, is_down: u32, now_ms: u64): u32
+        local kind = route_button(tree, x_pt, y_pt, button_flags, is_down, now_ms)
+        if kind ~= types.EVENT_NONE or tree.pressed_id >= 0 or tree.drag_mode ~= types.DRAG_NONE or tree.chrome_press ~= types.CHROME_NONE then
+            tree.pointer_disposition = types.POINTER_HANDLED
+        end
+        return kind
     end
 
     export function on_pointer_button_at(tree: *types.Tree, x_pt: i32, y_pt: i32, button: u32, is_down: u32, now_ms: u64): u32

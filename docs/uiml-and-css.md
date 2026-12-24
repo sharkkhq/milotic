@@ -278,6 +278,9 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `width`, `height` | `auto` \| `<pt>` \| `<pct>%` (plus `min-width`, `min-height`, `max-width`, `max-height`) |
 | `padding`, `margin` | `1`..`4` `<pt>` values (CSS top/right/bottom/left shorthand; margins never collapse) |
 | `overflow` | `visible` \| `clip` \| `scroll` |
+| `pointer-events` | `auto` (default), `none` (skip this entire subtree, even descendants with `auto`), `block` (allow controls inside; stop unclaimed input at this surface). Keyboard focus is unaffected. |
+
+After dispatching a move, button or scroll once, read `milotic_pointer_disposition(ctx)` (Hydro: `tree.pointer_disposition`). Only `MILOTIC_POINTER_IGNORED` should reach the host. `HANDLED` includes a captured release outside the widget. `BLOCKED` covers modal backdrops and explicit blockers. `milotic_has_pointer_capture` reports current capture independently of the last dispatch.
 
 ### 5.2 Visual & Typography Properties
 

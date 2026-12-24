@@ -62,6 +62,8 @@ Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. 
 
 Register `milotic_set_named_skins` before loading CSS with skin names. Sort `milotic_skin_name_t` entries by exact name bytes, not frame ID. Keep the array, names and frames alive and immutable until successful replacement. Map errors use `diag.byte_off` as an entry index; missing references point into CSS.
 
+For embedded hosts, send each pointer move, button or scroll once and inspect `milotic_pointer_disposition(ctx)` immediately. Forward only `MILOTIC_POINTER_IGNORED`; a captured release may be handled even though `milotic_has_pointer_capture(ctx)` is now false.
+
 Move an already floating overlay child with `milotic_set_node_pos` in signed logical points relative to the overlay content origin. Clean subtrees translate without measurement; size, style and viewport changes still need a tick. `milotic_get_node_rect` reports physical pixels.
 
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.

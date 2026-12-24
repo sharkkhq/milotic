@@ -2919,6 +2919,55 @@ static void test_radial_sweep_backend_parity(void) {
     report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
 }
 
+static void test_pointer_disposition(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { padding: 0; } overlay { width: 200pt; height: 100pt; overflow: clip; }"
+        "button { width: 80pt; height: 28pt; } #art { width: 200pt; height: 100pt; pointer-events: none; }"
+        "#shield { width: 35pt; height: 100pt; pointer-events: block; }"
+        "scroll { width: 70pt; height: 70pt; } #tall { height: 300pt; shrink: 0; }";
+    const char *doc = "<window><overlay><box/><button x=\"12\" y=\"15\" on-click=\"once\"/>"
+        "<scroll id=\"sc\" x=\"90\" y=\"12\"><box id=\"tall\"/></scroll>"
+        "<box id=\"shield\" x=\"150\" y=\"20\"/><box id=\"art\" x=\"0\" y=\"0\"><button/></box></overlay></window>";
+    CHECK(ctx && milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK,
+          "pointer fixture");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 240, 150, 1000000);
+    milotic_pointer_move(ctx, 23, 23);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED, "hover through subtree");
+    milotic_pointer_button(ctx, 23, 23, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && milotic_has_pointer_capture(ctx), "press captured");
+    milotic_pointer_button(ctx, 23, 23, 1, 0);
+    milotic_event_t ev;
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && !milotic_has_pointer_capture(ctx) &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CLICK && ev.handler_len == 4 &&
+          !memcmp(ev.handler_ptr, "once", 4) && !milotic_poll_event(ctx, &ev), "exactly one activation");
+    milotic_pointer_button(ctx, 23, 23, 1, 1);
+    milotic_pointer_button(ctx, 245, 155, 1, 0);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && !milotic_has_pointer_capture(ctx) &&
+          !milotic_poll_event(ctx, &ev), "outside release consumed without click");
+    CHECK(milotic_scroll(ctx, 106, 34, 0, 120) && milotic_get_scroll_y(ctx, milotic_find(ctx, "sc", 0)) > 0 &&
+          milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED, "wheel through decoration");
+    milotic_scroll(ctx, 155, 35, 0, 120);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "shield covers scrollbar");
+    milotic_pointer_button(ctx, 155, 35, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED && !milotic_has_pointer_capture(ctx), "blocked press");
+    milotic_pointer_button(ctx, 155, 35, 1, 0);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "blocked release");
+    milotic_pointer_move(ctx, 165, 110);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_IGNORED, "clipped shield does not block");
+    milotic_pointer_button(ctx, 40, 80, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_IGNORED, "host receives unclaimed press");
+    milotic_dialog_open(ctx, "Modal", "Test", "OK", "Cancel", 0);
+    milotic_scroll(ctx, 23, 23, 0, 120);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "modal blocks wheel");
+    milotic_pointer_button(ctx, 1, 1, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "modal dismissal does not fall through");
+    free(arena);
+    report_suite("C28. Embedded pointer disposition, capture and stacking");
+}
+
 static void test_translation(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -2994,6 +3043,7 @@ int main(int argc, char **argv) {
     test_decorations();
     test_accessible_roles();
     test_translation();
+    test_pointer_disposition();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();
