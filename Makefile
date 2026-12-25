@@ -524,6 +524,7 @@ example-chai: $(CLIB_A)
 	$(abspath $(BUILD_DIR))/chai_demo $(BUILD_DIR)/chai_demo.ppm
 
 check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	sh tests/simd_link.sh "$(SAPPHIRE)"
 	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) $(GEN_DIR)/c_abi.asm
 	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) $(GEN_DIR)/bifrost/c_bifrost_abi.asm
 	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) $(GEN_DIR)/media/c_media_abi.asm

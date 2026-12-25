@@ -4,7 +4,7 @@
 // Regions:
 //   rodata        — re-emits std/draw2d/pixel.asm rodata masks
 //   text          — re-emits std/draw2d/pixel.asm NEON (AArch64) / SSE2 (x86-64) kernels
-//   text_dispatch — unannotated x86-64 runtime AVX2 selector (zero cpu-feature-mismatch)
+//   text_dispatch — baseline x86-64 runtime AVX2 selector
 //   text_avx2     — re-emits std/draw2d/pixel.asm AVX2 kernels (x86-64 only)
 
 module_version 1, 0, 0
@@ -85,11 +85,11 @@ elseif_arch x86_64
 		emit_once px2d.text
 	end
 
-	region text_avx2, requires=avx2, align=16
+	region text_avx2, exec, requires=avx2, align=16
 		emit_once px2d.text_avx2
 	end
 
-	region text_dispatch, align=16
+	region text_dispatch, exec, align=16
 	if_abi win64_x64
 		align 4
 		swizzle_argb_rgba_row:
