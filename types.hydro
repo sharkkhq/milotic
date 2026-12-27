@@ -5776,6 +5776,8 @@ region text
             elseif clamped > n.max_val then
                 clamped = n.max_val
             end
+        elseif n.tag == Tag.SplitPane then
+            n.widget_flags |= WFLAG_CUSTOM_SPLIT
         end
         n.num_val = clamped
         mark_dirty(tree, node_id)
