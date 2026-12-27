@@ -5069,9 +5069,9 @@ region text
         if tree.menu.items[idx as u64].kind == MENU_ITEM_SEPARATOR then
             ih = 9
         end
-        out_r.x = tree.menu.box_pt.x + 4
+        out_r.x = tree.menu.box_pt.x
         out_r.y = cy
-        out_r.w = tree.menu.box_pt.w - 8
+        out_r.w = tree.menu.box_pt.w
         out_r.h = ih
         return true
     end

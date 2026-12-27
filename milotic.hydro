@@ -2665,10 +2665,23 @@ region text
             mptr = &mask_buf[0] as *const u8
         end
         local caret_pad: i32 = math.scale_q16_min1(types.ENTRY_CARET_PAD_PT, sc)
+        local focused: bool = (tree.focused_id == node_id)
         local text_x0: i32 = tx
         if st.text_align == types.TEXT_END then
-            text_x0 = tx + tw - caret_pad - ((font.measure_text(tree.fonts, &dp, mptr, mlen as u64) + 63) >> 6)
-        elseif n.caret_pos > 0 and tw > caret_pad then
+            local total_px: i32 = (font.measure_text(tree.fonts, &dp, mptr, mlen as u64) + 63) >> 6
+            text_x0 = tx + tw - caret_pad - total_px
+            if focused then
+                local cp: u32 = n.caret_pos
+                if cp > mlen then cp = mlen end
+                local cpx: i32 = 0
+                if cp > 0 then cpx = (font.measure_text(tree.fonts, &dp, mptr, cp as u64) + 63) >> 6 end
+                if text_x0 + cpx < tx then
+                    text_x0 = tx - cpx
+                elseif text_x0 + cpx > tx + tw - caret_pad then
+                    text_x0 = tx + tw - caret_pad - cpx
+                end
+            end
+        elseif focused and n.caret_pos > 0 and tw > caret_pad then
             local cp: u32 = n.caret_pos
             if cp > mlen then cp = mlen end
             local cpx: i32 = (font.measure_text(tree.fonts, &dp, mptr, cp as u64) + 63) >> 6
@@ -3439,6 +3452,21 @@ region text
                 tree.active_cursor = types.CURSOR_POINTER
                 return update_slider_from_x(tree, tree.pressed_id, x_pt)
             end
+            if pn.tag == types.Tag.TextField or pn.tag == types.Tag.SearchField then
+                tree.active_cursor = types.CURSOR_TEXT
+                local pos: u32 = caret_pos_from_click_x(tree, tree.pressed_id, x_pt)
+                if pos ~= pn.caret_pos then
+                    if pn.sel_anchor < 0 then
+                        pn.sel_anchor = pn.caret_pos as i32
+                    end
+                    pn.caret_pos = pos
+                    if pn.sel_anchor == (pn.caret_pos as i32) then
+                        pn.sel_anchor = -1
+                    end
+                    types.mark_dirty(tree, tree.pressed_id)
+                end
+                return types.EVENT_NONE
+            end
             local inside: bool = point_in_rect(x_pt, y_pt, &pn.box_pt)
             local was_active: bool = (pn.state_flags & types.STATE_ACTIVE) ~= 0
             if inside and (not was_active) then
@@ -4012,11 +4040,16 @@ region text
             end
 
             types.notify(tree, target, types.HANDLER_POINTER_DOWN, x_pt, y_pt as u32)
-            local was_focused: bool = (tree.focused_id == target)
+            local is_entry: bool = (tn.tag == types.Tag.TextField or tn.tag == types.Tag.SearchField)
+            local click_pos: u32 = 0
+            if is_entry then
+                click_pos = caret_pos_from_click_x(tree, target, x_pt)
+            end
             set_focused_node(tree, target)
-            if was_focused and (tn.tag == types.Tag.TextField or tn.tag == types.Tag.SearchField) then
+            if is_entry then
                 tn.sel_anchor = -1
-                tn.caret_pos = caret_pos_from_click_x(tree, target, x_pt)
+                tn.caret_pos = click_pos
+                types.mark_dirty(tree, target)
             end
             tree.dragging = 0
             tree.pressed_id = target
@@ -4106,6 +4139,12 @@ region text
             tree.last_click_ms = now_ms
 
             if pn.tag == types.Tag.TextField or pn.tag == types.Tag.SearchField then
+                if pn.sel_anchor >= 0 and (pn.sel_anchor as u32) ~= pn.caret_pos then
+                    tree.click_count = 0
+                    tree.last_click_node = -1
+                    tree.last_click_ms = 0
+                    return types.EVENT_NONE
+                end
                 if tree.click_count == 2 then
                     if (pn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
                         // Never expose plaintext word boundaries on password fields: select all

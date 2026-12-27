@@ -467,7 +467,7 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
     report_suite("C2. HostPolicy, Inner Resize, Corner Alpha Mask, ARGB/RGBA & MIT Fallbacks");
 }
 
-static void test_interactions_dynamic_and_multi_instance(void) {
+static void test_interactions_dynamic_and_multi_instance(const unsigned char *fonts, size_t fonts_len) {
     size_t fp = milotic_footprint(NULL);
     void *a1 = malloc(fp);
     void *a2 = malloc(fp);
@@ -485,6 +485,9 @@ static void test_interactions_dynamic_and_multi_instance(void) {
     CHECK(milotic_find(c1, "only-c2", 0) < 0 && milotic_find(c2, "only-c2", 0) >= 0,
           "complete isolation between contexts");
 
+    if (fonts && fonts_len > 0) {
+        CHECK(milotic_load_fonts_glyf(c1, fonts, fonts_len) == MILOTIC_OK, "c3 load fonts");
+    }
     milotic_set_reduce_motion(c1, 1);
     milotic_tick(c1, 640, 400, 2000000000ULL);
 
@@ -509,6 +512,39 @@ static void test_interactions_dynamic_and_multi_instance(void) {
     CHECK(milotic_poll_event(c1, &ev) == 1, "poll CLIPBOARD_COPY");
     CHECK(ev.text_ptr != NULL && ev.text_len == 8 && memcmp(ev.text_ptr, "Milotic!", 8) == 0,
           "clipboard slice matches");
+
+    /* Drag-to-select text in SearchField (forward drag + backward drag outside bounds) */
+    if (fonts && fonts_len > 0) {
+        milotic_event_t drain = {0};
+        while (milotic_poll_event(c1, &drain)) {}
+        milotic_rect_t sfr = {0};
+        CHECK(milotic_get_node_rect(c1, sf, &sfr) == 1 && sfr.w > 40, "get #sf-query rect");
+        int32_t y_mid = sfr.y + sfr.h / 2;
+        int32_t x_left = sfr.x + 48;
+        int32_t x_mid = sfr.x + 72;
+        /* Forward drag from x_left to x_mid */
+        milotic_pointer_move(c1, x_left, y_mid);
+        milotic_pointer_button(c1, x_left, y_mid, MILOTIC_BTN_PRIMARY, 1);
+        milotic_pointer_move(c1, x_mid, y_mid);
+        milotic_pointer_button(c1, x_mid, y_mid, MILOTIC_BTN_PRIMARY, 0);
+        CHECK(milotic_key(c1, MILOTIC_HID_C, 0, MILOTIC_MOD_SUPER, 1) == MILOTIC_EVENT_CLIPBOARD_COPY,
+              "Super+C after forward drag-select");
+        milotic_event_t dev = {0};
+        CHECK(milotic_poll_event(c1, &dev) == 1, "poll forward drag CLIPBOARD_COPY");
+        CHECK(dev.text_ptr != NULL && dev.text_len > 0 && dev.text_len < 8,
+              "forward drag selected partial substring");
+        /* Backward drag starting inside right side, releasing left of field */
+        milotic_pointer_move(c1, sfr.x + sfr.w - 30, y_mid);
+        milotic_pointer_button(c1, sfr.x + sfr.w - 30, y_mid, MILOTIC_BTN_PRIMARY, 1);
+        milotic_pointer_move(c1, sfr.x - 20, y_mid);
+        milotic_pointer_button(c1, sfr.x - 20, y_mid, MILOTIC_BTN_PRIMARY, 0);
+        CHECK(milotic_key(c1, MILOTIC_HID_C, 0, MILOTIC_MOD_SUPER, 1) == MILOTIC_EVENT_CLIPBOARD_COPY,
+              "Super+C after backward drag-select released outside");
+        milotic_event_t bev = {0};
+        CHECK(milotic_poll_event(c1, &bev) == 1, "poll backward drag CLIPBOARD_COPY");
+        CHECK(bev.text_ptr != NULL && bev.text_len == 8 && memcmp(bev.text_ptr, "Milotic!", 8) == 0,
+              "backward drag to left edge selects full text");
+    }
 
     /* 2D scrolling (both vertical and horizontal) */
     CHECK(milotic_scroll(c1, 200, 260, 120, 120) == 1, "2D on_scroll handled");
@@ -3661,7 +3697,7 @@ int main(int argc, char **argv) {
     }
     test_lifecycle_and_diagnostics();
     test_host_policy_and_painting(fonts, flen, icons, ilen);
-    test_interactions_dynamic_and_multi_instance();
+    test_interactions_dynamic_and_multi_instance(fonts, flen);
     test_header_centering_and_surface_gradients();
     test_framed_tilted_media_slots();
     test_gpu_quad_batch_emission(fonts, flen);

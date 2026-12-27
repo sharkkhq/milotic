@@ -5747,7 +5747,7 @@ region text
 
             if it.kind == types.MENU_ITEM_SEPARATOR then
                 local div_c: u32 = css.token_color(tree, css.TOK_BORDER_SUBTLE)
-                fill_solid_rect(ctx, rx + math.scale_q16(6, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(12, sc)), math.scale_q16_min1(1, sc), color.scale_alpha(div_c, alpha_u8))
+                fill_solid_rect(ctx, rx + math.scale_q16(10, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(20, sc)), math.scale_q16_min1(1, sc), color.scale_alpha(div_c, alpha_u8))
                 continue
             end
 
@@ -5765,11 +5765,11 @@ region text
                     hbot = (color.suggested_hover_bottom(a500, a700) & 0x00FFFFFF) | 0xFF000000
                 end
                 local hbox: surf.RoundedBoxSpec
-                hbox.x = rx
+                hbox.x = mx
                 hbox.y = ry
-                hbox.width = rw
+                hbox.width = mw
                 hbox.height = rh
-                hbox.radius_px = math.scale_q16(5, sc)
+                hbox.radius_px = 0
                 hbox._pad = 0
                 hbox.fill_top = htop
                 hbox.fill_bottom = hbot
@@ -5793,7 +5793,7 @@ region text
             end
             fg = color.scale_alpha(fg, alpha_u8)
 
-            local pad_l: i32 = math.scale_q16(8, sc)
+            local pad_l: i32 = math.scale_q16(12, sc)
             local isz: i32 = math.scale_q16(16, sc)
             local text_x: i32 = rx + pad_l
             if has_checks then
