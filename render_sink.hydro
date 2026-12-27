@@ -766,6 +766,13 @@ region text
             return false
         end
         if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            if (ctx.icons_pack as u64) == 0 or ctx.icons_len < 32 then
+                return false
+            end
+            local entry_gpu: vec.PackEntry
+            if vec.pack_find(ctx.icons_pack, ctx.icons_len, name_ptr, name_len, &entry_gpu) ~= 0 then
+                return false
+            end
             local b: *types.UiQuadBatch = ctx.quad_batch
             local q: types.UiQuadInstance = {
                 kind = types.QUAD_TEXTURED,

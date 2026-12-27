@@ -23,7 +23,7 @@ const GLYPH_ATLAS_DIM: u32  = 512
 const GLYPH_CACHE_CAP: u32  = 1024
 const ICON_ATLAS_DIM: u32   = 512
 const ICON_CACHE_CAP: u32   = 256
-const VEX_SCRATCH_BYTES: u32 = 65536
+const VEX_SCRATCH_BYTES: u32 = 262144
 const SCRATCH_PX_CAP: u32   = 16384
 const TEX_TABLE_CAP: u32   = 256
 const FONT_CACHE_BYTES: u32 = 196608 // >= font.MIN_CACHE_BYTES (192512)
@@ -97,7 +97,7 @@ export struct BifrostSession
 	glyph_entries: [1024]bfren.GlyphEntry
 	icon_entries:  [256]bfren.IconEntry
 	scratch_px:    [16384]u32
-	vex_scratch:   [65536]u8
+	vex_scratch:   [262144]u8
 	font_cache:    [196608]u8
 end
 
