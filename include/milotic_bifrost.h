@@ -70,6 +70,7 @@ MILOTIC_ABI int32_t            milotic_bifrost_render(milotic_bifrost_t *bf, con
 MILOTIC_ABI int32_t            milotic_bifrost_upload_texture(milotic_bifrost_t *bf, const milotic_bifrost_tex_desc_t *desc);
 MILOTIC_ABI int32_t            milotic_bifrost_free_texture(milotic_bifrost_t *bf, uint32_t tex_id);
 MILOTIC_ABI uint32_t           milotic_bifrost_load_fonts_glyf(milotic_bifrost_t *bf, const void *data, size_t len);
+MILOTIC_ABI uint32_t           milotic_bifrost_load_icons(milotic_bifrost_t *bf, const void *data, size_t len);
 
 #ifdef __cplusplus
 }

@@ -3,6 +3,8 @@
 // with `libmilotic`, `libmilotic_kahlua`, `libmilotic_chai`, or `libmilotic_espresso`).
 
 import "std/mem.asm" as mem
+import "std/enc/codec.asm" as codec
+import "std/image/png.asm" as png
 import "std/compress/deflate.asm" as deflate
 import "std/draw2d/blit.asm" as blit
 if_abi linux
@@ -17,7 +19,10 @@ import "std/arch/cpu.asm" as cpu
 import "std/math/fixed.asm" as math
 import "../ui_color.asm" as color
 import "../ui_surface.asm" as surf
+import "../ui_effects.asm" as effects
+import "../types.asm" as mtypes
 import "std/font/glyf.asm" as font
+import "std/vex/vex.asm" as vec
 import "std/hash/crc32c.asm" as crc32c
 import "std/bifrost/ui2d_shaders.asm" as uish
 import "./renderer.asm" as bfren
@@ -34,6 +39,7 @@ export milotic_bifrost_render_profile, function
 export milotic_bifrost_upload_texture, function
 export milotic_bifrost_free_texture, function
 export milotic_bifrost_load_fonts_glyf, function
+export milotic_bifrost_load_icons, function
 
 alias milotic_bifrost_footprint       = bfsess.session_footprint
 alias milotic_bifrost_close           = bfsess.session_close
@@ -42,12 +48,16 @@ alias milotic_bifrost_last_stats      = bfsess.session_last_stats
 alias milotic_bifrost_upload_texture  = bfsess.session_upload_texture
 alias milotic_bifrost_free_texture    = bfsess.session_free_texture
 alias milotic_bifrost_load_fonts_glyf = bfsess.session_load_fonts
+alias milotic_bifrost_load_icons      = bfsess.session_load_icons
 
 region rodata, alloc, align=16
+	emit_once codec.rodata
 	emit_once deflate.rodata
 	emit_once math.rodata
 	emit_once crc32c.rodata
 	emit_once color.rodata
+	emit_once vec.rodata
+	emit_once mtypes.rodata
 end
 
 region text, alloc, exec, align=16
@@ -211,6 +221,8 @@ _bf_fs_amd: emit uish.ui2d_fs as amd_rdna2
 end
 
 	emit_once mem.text
+	emit_once codec.text
+	emit_once png.text
 	if_arch x86_64
 		emit_once cpu.text
 	end
@@ -222,8 +234,11 @@ end
 	emit_once math.text
 	emit_once color.text
 	emit_once surf.text
+	emit_once effects.text
 	emit_once crc32c.text
 	emit_once font.text
+	emit_once vec.text
+	emit_once mtypes.text
 	emit_once bfa.core
 	emit_once ui2d.text
 	emit_once bfren.text

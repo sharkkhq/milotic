@@ -19,9 +19,12 @@ const DEV_ARENA_BYTES: u64 = 65536
 const SLAB_BYTES: u64      = 4194304 // 4 MiB: CMD(256K) + VB(2M) + IB(1M) + UBO(16K) + TexTbl(64K)
 const MAX_BATCHES: u32     = 512
 const MAX_SCISSOR: u32     = 128
-const GLYPH_ATLAS_DIM: u32 = 512
-const GLYPH_CACHE_CAP: u32 = 1024
-const SCRATCH_PX_CAP: u32  = 16384
+const GLYPH_ATLAS_DIM: u32  = 512
+const GLYPH_CACHE_CAP: u32  = 1024
+const ICON_ATLAS_DIM: u32   = 512
+const ICON_CACHE_CAP: u32   = 256
+const VEX_SCRATCH_BYTES: u32 = 65536
+const SCRATCH_PX_CAP: u32   = 16384
 const TEX_TABLE_CAP: u32   = 256
 const FONT_CACHE_BYTES: u32 = 196608 // >= font.MIN_CACHE_BYTES (192512)
 
@@ -74,6 +77,7 @@ export struct BifrostSession
 	tex_tbl_buf:   bt.Buffer
 	pipe:          bt.Handle
 	glyph_tex:     bt.Texture
+	icon_tex:      bt.Texture
 	off_tex:       bt.Texture
 	off_w:         u32
 	off_h:         u32
@@ -91,7 +95,9 @@ export struct BifrostSession
 	batches:       [512]ui2d.UiBatch
 	sc_stack:      [128]bt.Rect
 	glyph_entries: [1024]bfren.GlyphEntry
+	icon_entries:  [256]bfren.IconEntry
 	scratch_px:    [16384]u32
+	vex_scratch:   [65536]u8
 	font_cache:    [196608]u8
 end
 
@@ -147,6 +153,22 @@ region text
 			return bt.ERR_OOM
 		end
 
+		local td_ic: bt.TextureDesc = {
+			width  = ICON_ATLAS_DIM,
+			height = ICON_ATLAS_DIM,
+			format = bt.FMT_BGRA8,
+			mem    = bt.MEM_GPU | bt.MEM_UPLOAD | bt.MEM_READBACK,
+			filter = 1,
+			wrap   = 1,
+			..0
+		}
+		if bf.new_texture(&s.dev, &td_ic, &s.icon_tex) ~= bt.OK then
+			bf.free_texture(&s.dev, &s.glyph_tex)
+			bf.free_slab(&s.dev, &s.slab)
+			bf.close(&s.dev)
+			return bt.ERR_OOM
+		end
+
 		local gdesc: bt.GfxDesc = {
 			vs          = vs.*,
 			fs          = fs.*,
@@ -159,6 +181,7 @@ region text
 		}
 		gdesc.color_fmt[0] = bt.FMT_BGRA8
 		if bf.new_gfx(&s.dev, &gdesc, &s.pipe) ~= bt.OK then
+			bf.free_texture(&s.dev, &s.icon_tex)
 			bf.free_texture(&s.dev, &s.glyph_tex)
 			bf.free_slab(&s.dev, &s.slab)
 			bf.close(&s.dev)
@@ -166,29 +189,38 @@ region text
 		end
 
 		local bcfg: bfren.BifrostConfig = {
-			dev           = &s.dev,
-			pipe          = s.pipe,
-			vb_buf        = s.vb_buf,
-			ib_buf        = s.ib_buf,
-			ubo_buf       = s.ubo_buf,
-			tex_tbl_buf   = s.tex_tbl_buf,
-			batches       = &s.batches[0],
-			max_batches   = MAX_BATCHES,
-			clear_bgra    = clear_bgra,
-			scissor_stack = &s.sc_stack[0],
-			scissor_cap   = MAX_SCISSOR,
-			fonts         = 0 as *font.Service,
-			glyph_tex     = &s.glyph_tex,
-			glyph_entries = &s.glyph_entries[0],
-			glyph_cap     = GLYPH_CACHE_CAP,
-			scratch_px    = &s.scratch_px[0],
-			scratch_cap   = SCRATCH_PX_CAP,
-			tex_entries   = &s.tex_entries[0],
-			tex_cap       = TEX_TABLE_CAP,
+			dev               = &s.dev,
+			pipe              = s.pipe,
+			vb_buf            = s.vb_buf,
+			ib_buf            = s.ib_buf,
+			ubo_buf           = s.ubo_buf,
+			tex_tbl_buf       = s.tex_tbl_buf,
+			batches           = &s.batches[0],
+			max_batches       = MAX_BATCHES,
+			clear_bgra        = clear_bgra,
+			scissor_stack     = &s.sc_stack[0],
+			scissor_cap       = MAX_SCISSOR,
+			fonts             = 0 as *font.Service,
+			glyph_tex         = &s.glyph_tex,
+			glyph_entries     = &s.glyph_entries[0],
+			glyph_cap         = GLYPH_CACHE_CAP,
+			scratch_px        = &s.scratch_px[0],
+			scratch_cap       = SCRATCH_PX_CAP,
+			tex_entries       = &s.tex_entries[0],
+			tex_cap           = TEX_TABLE_CAP,
+			icon_atlas_tex_id = 2,
+			icons_pack        = 0 as *const u8,
+			icons_len         = 0,
+			icon_tex          = &s.icon_tex,
+			icon_entries      = &s.icon_entries[0],
+			icon_cap          = ICON_CACHE_CAP,
+			vex_scratch       = &s.vex_scratch[0],
+			vex_scratch_len   = VEX_SCRATCH_BYTES as u64,
 			..0
 		}
 		if bfren.init(&s.ren, &bcfg) ~= bt.OK then
 			bf.free_pipeline(&s.dev, ui2d.pack_handle(s.pipe.id, s.pipe.gen))
+			bf.free_texture(&s.dev, &s.icon_tex)
 			bf.free_texture(&s.dev, &s.glyph_tex)
 			bf.free_slab(&s.dev, &s.slab)
 			bf.close(&s.dev)
@@ -252,6 +284,7 @@ region text
 			s.off_open = 0
 		end
 		bf.free_pipeline(&s.dev, ui2d.pack_handle(s.pipe.id, s.pipe.gen))
+		bf.free_texture(&s.dev, &s.icon_tex)
 		bf.free_texture(&s.dev, &s.glyph_tex)
 		bf.free_slab(&s.dev, &s.slab)
 		bf.close(&s.dev)
@@ -498,6 +531,14 @@ region text
 		s.fonts_loaded = 1
 		s.ren.fonts = &s.fonts
 		bfren.clear_glyph_atlas(&s.ren)
+		return 0
+	end
+
+	export function session_load_icons(s: *BifrostSession, data: *const u8, len: u64): u32
+		if (s as u64) == 0 or s.ready == 0 then return mtypes.ERR_INVALID_ARG end
+		s.ren.icons_pack = data
+		s.ren.icons_len = len
+		bfren.clear_icon_atlas(&s.ren)
 		return 0
 	end
 

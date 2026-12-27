@@ -13,6 +13,7 @@ import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/ui2d.asm" as ui2d
 import "std/font/glyf.asm" as font
+import "std/vex/vex.asm" as vec
 import "../types.hydro" as mtypes
 
 export const MODE_SHADOW: f32 = 6.0
@@ -29,6 +30,18 @@ export struct GlyphEntry
 	_pad0: u32
 end
 const assert(sizeof(GlyphEntry) == 32)
+
+export struct IconEntry
+	key:   u64   // packed: (icon_hash:32) | ((w:12) << 32) | ((h:12) << 44); 0 = empty
+	u0:    f32
+	v0:    f32
+	u1:    f32
+	v1:    f32
+	w:     u16
+	h:     u16
+	flags: u32   // bit 0 = PACK_FLAG_SYMBOLIC (white+alpha mask tinted by quad color_argb)
+end
+const assert(sizeof(IconEntry) == 32)
 
 // Caller-owned texture binding table entry: maps Milotic tex_id -> live Bifrost texture.
 export struct TexEntry
@@ -61,34 +74,56 @@ export struct BifrostConfig
 	scratch_px:    *u32
 	scratch_cap:   u32
 	_pad2:         u32
-	tex_entries:   *TexEntry
-	tex_cap:       u32
-	_pad3:         u32
+	tex_entries:       *TexEntry
+	tex_cap:           u32
+	icon_atlas_tex_id: u32 // 0 -> defaults to 2 (matching UiQuadBatch.icon_atlas_tex_id)
+	icons_pack:        *const u8
+	icons_len:         u64
+	icon_tex:          *bt.Texture
+	icon_entries:      *IconEntry
+	icon_cap:          u32
+	_pad3:             u32
+	vex_scratch:       *u8
+	vex_scratch_len:   u64
 end
 
 export struct BifrostRenderer
-	ui:             ui2d.Ui2dBatcher
-	fonts:          *font.Service
-	glyph_tex:      *bt.Texture
-	glyph_entries:  *GlyphEntry
-	glyph_cap:      u32
-	atlas_x:        u32
-	atlas_y:        u32
-	atlas_row_h:    u32
-	scratch_px:     *u32
-	scratch_cap:    u32
-	glyph_hits:     u32
-	glyph_misses:   u32
-	vp3d_valid:     u32
-	vp3d_slot:      u32
-	vp3d_rect:          bt.Rect
-	quads_drawn:        u32
-	quads_skipped:      u32
-	tex_entries:        *TexEntry
-	tex_cap:            u32
-	glyphs_in_frame:    u32
-	atlas_full_pending: u32
-	_pad_tex:           u32
+	ui:                      ui2d.Ui2dBatcher
+	fonts:                   *font.Service
+	glyph_tex:               *bt.Texture
+	glyph_entries:           *GlyphEntry
+	glyph_cap:               u32
+	atlas_x:                 u32
+	atlas_y:                 u32
+	atlas_row_h:             u32
+	scratch_px:              *u32
+	scratch_cap:             u32
+	glyph_hits:              u32
+	glyph_misses:            u32
+	vp3d_valid:              u32
+	vp3d_slot:               u32
+	vp3d_rect:               bt.Rect
+	quads_drawn:             u32
+	quads_skipped:           u32
+	tex_entries:             *TexEntry
+	tex_cap:                 u32
+	glyphs_in_frame:         u32
+	atlas_full_pending:      u32
+	icon_atlas_tex_id:       u32
+	icons_pack:              *const u8
+	icons_len:               u64
+	icon_tex:                *bt.Texture
+	icon_entries:            *IconEntry
+	icon_cap:                u32
+	icon_atlas_x:            u32
+	icon_atlas_y:            u32
+	icon_atlas_row_h:        u32
+	icon_hits:               u32
+	icon_misses:             u32
+	icons_in_frame:          u32
+	icon_atlas_full_pending: u32
+	vex_scratch:             *u8
+	vex_scratch_len:         u64
 end
 
 region text
@@ -186,9 +221,24 @@ region text
 		r.tex_cap = cfg.tex_cap
 		r.glyphs_in_frame = 0
 		r.atlas_full_pending = 0
-		r._pad_tex = 0
+		r.icon_atlas_tex_id = cfg.icon_atlas_tex_id
+		if r.icon_atlas_tex_id == 0 then r.icon_atlas_tex_id = 2 end
+		r.icons_pack = cfg.icons_pack
+		r.icons_len = cfg.icons_len
+		r.icon_tex = cfg.icon_tex
+		r.icon_entries = cfg.icon_entries
+		r.icon_cap = cfg.icon_cap
+		r.icon_atlas_x = 1
+		r.icon_atlas_y = 1
+		r.icon_atlas_row_h = 0
+		r.icon_hits = 0
+		r.icon_misses = 0
+		r.icons_in_frame = 0
+		r.icon_atlas_full_pending = 0
+		r.vex_scratch = cfg.vex_scratch
+		r.vex_scratch_len = cfg.vex_scratch_len
 
-		// Clear texture binding table & glyph cache keys
+		// Clear texture binding table, glyph cache keys, and icon cache keys
 		if (r.tex_entries as u64) ~= 0 and r.tex_cap > 0 then
 			for i in 0 ..< (r.tex_cap as u64) do
 				r.tex_entries[i].tex_id = 0
@@ -201,6 +251,11 @@ region text
 		if (r.glyph_entries as u64) ~= 0 and r.glyph_cap > 0 then
 			for i in 0 ..< (r.glyph_cap as u64) do
 				r.glyph_entries[i].key = 0
+			end
+		end
+		if (r.icon_entries as u64) ~= 0 and r.icon_cap > 0 then
+			for i in 0 ..< (r.icon_cap as u64) do
+				r.icon_entries[i].key = 0
 			end
 		end
 		return bt.OK
@@ -228,6 +283,212 @@ region text
 				r.glyph_entries[i].key = 0
 			end
 		end
+	end
+
+	export function clear_icon_atlas(r: *BifrostRenderer)
+		if (r as u64) == 0 then return end
+		r.icon_atlas_x = 1
+		r.icon_atlas_y = 1
+		r.icon_atlas_row_h = 0
+		if (r.icon_entries as u64) ~= 0 and r.icon_cap > 0 then
+			for i in 0 ..< (r.icon_cap as u64) do
+				r.icon_entries[i].key = 0
+			end
+		end
+	end
+
+	function find_vpk2_by_hash(pack_ptr: *const u8, pack_len: u64, target_hash: u32, out_entry: *vec.PackEntry): bool
+		if (pack_ptr as u64) == 0 or pack_len < 32 or (out_entry as u64) == 0 then return false end
+		if math.read_le32_u(pack_ptr, 0) ~= 0x324B5056 then return false end
+		if math.read_le16_u(pack_ptr, 4) ~= 1 then return false end
+		local cnt: u64 = math.read_le32_u(pack_ptr, 8) as u64
+		local str_off: u64 = math.read_le32_u(pack_ptr, 12) as u64
+		local str_len: u64 = math.read_le32_u(pack_ptr, 16) as u64
+		local pay_off: u64 = math.read_le32_u(pack_ptr, 20) as u64
+		local tot_b: u64 = math.read_le32_u(pack_ptr, 24) as u64
+		if tot_b > pack_len or tot_b < 32 then return false end
+		if 32 + cnt * 24 > str_off then return false end
+		if str_off + str_len < str_off or str_off + str_len > pay_off or pay_off > tot_b then return false end
+		for i in 0 ..< cnt do
+			local ent: *const u8 = &pack_ptr[i * 24 + 32]
+			local e_off: u64 = math.read_le32_u(ent, 0) as u64
+			local e_len: u64 = math.read_le16_u(ent, 4) as u64
+			if e_off + e_len <= str_len then
+				local h: u32 = mtypes.hash_bytes(&pack_ptr[str_off + e_off], e_len)
+				if h == target_hash then
+					local kind: u8 = ent[6]
+					if kind ~= (vec.PACK_KIND_RAW as u8) and kind ~= (vec.PACK_KIND_DEFLATE as u8) then return false end
+					local p_off: u64 = math.read_le32_u(ent, 8) as u64
+					local p_len: u64 = math.read_le32_u(ent, 12) as u64
+					local p_start: u64 = pay_off + p_off
+					if p_start < pay_off or p_start + p_len < p_start or p_start + p_len > tot_b then return false end
+					out_entry.payload_ptr = (pack_ptr as u64) + p_start
+					out_entry.payload_len = p_len as u32
+					out_entry.raw_len = math.read_le32_u(ent, 16)
+					out_entry.kind = kind
+					out_entry.flags = ent[7]
+					out_entry.nominal_size = math.read_le16_u(ent, 20) as u16
+					out_entry._pad = 0
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	// Lookup or lazily rasterize a VEX icon into the BGRA8 Bifrost icon atlas texture.
+	function resolve_icon(r: *BifrostRenderer, icon_hash: u32, iw: u32, ih: u32): *const IconEntry
+		if (r.icons_pack as u64) == 0 or r.icons_len < 32 or (r.icon_tex as u64) == 0 or (r.icon_entries as u64) == 0 or r.icon_cap == 0 then
+			return 0 as *const IconEntry
+		end
+		if (r.scratch_px as u64) == 0 or r.scratch_cap == 0 or (r.vex_scratch as u64) == 0 or r.vex_scratch_len == 0 then
+			return 0 as *const IconEntry
+		end
+		if icon_hash == 0 or iw == 0 or ih == 0 or iw > 256 or ih > 256 then
+			return 0 as *const IconEntry
+		end
+		if r.icon_tex.cpu_va == 0 or r.icon_tex.width < 8 or r.icon_tex.height < 8 then
+			return 0 as *const IconEntry
+		end
+		local pitch: u64 = r.icon_tex.pitch as u64
+		if pitch < ((r.icon_tex.width as u64) * 4) then
+			return 0 as *const IconEntry
+		end
+
+		local key: u64 = (icon_hash as u64) | (((iw & 0xFFF) as u64) << 32) | (((ih & 0xFFF) as u64) << 44)
+		local h: u64 = (key ^ (key >> 33)) * 0xFF51AFD7ED558CCD
+		h = (h ^ (h >> 33)) * 0xC4CEB9FE1A85EC53
+		local cap64: u64 = r.icon_cap as u64
+		local free_slot: u64 = cap64
+
+		for probe in 0 ..< cap64 do
+			local slot: u64 = (h + probe) % cap64
+			local ek: u64 = r.icon_entries[slot].key
+			if ek == key then
+				r.icon_hits += 1
+				return &r.icon_entries[slot]
+			elseif ek == 0 then
+				free_slot = slot
+				break
+			end
+		end
+
+		local n_px: u64 = (iw as u64) * (ih as u64)
+		if n_px > (r.scratch_cap as u64) then
+			return 0 as *const IconEntry
+		end
+		local w_tex: u64 = r.icon_tex.width as u64
+		local h_tex: u64 = r.icon_tex.height as u64
+		local tw64: u64 = (iw as u64) + 2
+		local th64: u64 = (ih as u64) + 2
+		if tw64 > w_tex or th64 > h_tex then
+			return 0 as *const IconEntry
+		end
+
+		local pentry: vec.PackEntry
+		if not find_vpk2_by_hash(r.icons_pack, r.icons_len, icon_hash, &pentry) then
+			return 0 as *const IconEntry
+		end
+
+		local ax: u64 = r.icon_atlas_x as u64
+		local ay: u64 = r.icon_atlas_y as u64
+		local rowh: u64 = r.icon_atlas_row_h as u64
+		if ax + tw64 > w_tex then
+			ax = 1
+			ay += rowh + 1
+			rowh = 0
+		end
+		if ay + th64 > h_tex or free_slot >= cap64 then
+			if r.icons_in_frame > 0 then
+				r.icon_atlas_full_pending = 1
+				return 0 as *const IconEntry
+			end
+			clear_icon_atlas(r)
+			ax = 1
+			ay = 1
+			rowh = 0
+			free_slot = h % cap64
+		end
+
+		for i in 0 ..< n_px do
+			r.scratch_px[i] = 0
+		end
+		local ssurf: blit.BlitSurface
+		blit.surface_init(&ssurf, r.scratch_px, iw, ih, iw)
+		local rspec: vec.RenderSpec = {
+			src_ptr     = pentry.payload_ptr,
+			src_len     = pentry.payload_len as u64,
+			scratch_ptr = r.vex_scratch as u64,
+			scratch_len = r.vex_scratch_len,
+			dst_x       = 0,
+			dst_y       = 0,
+			dst_width   = iw as i32,
+			dst_height  = ih as i32,
+			..0,
+		}
+		local is_sym: bool = ((pentry.flags as u32) & (vec.PACK_FLAG_SYMBOLIC as u32)) ~= 0
+		if is_sym then
+			rspec.tint_argb = 0xFFFFFFFF
+		end
+		if (pentry.kind as u32) == (vec.PACK_KIND_DEFLATE as u32) then
+			rspec.flags = vec.RENDER_DEFLATE as u32
+		end
+		if vec.render(&ssurf, &rspec) ~= 0 then
+			return 0 as *const IconEntry
+		end
+
+		// Clear 1px gutter border around the tile to transparent black, then write straight-alpha BGRA8 pixels.
+		for gy in 0 ..< th64 do
+			local dst_row: *u32 = (r.icon_tex.cpu_va + (ay + gy) * pitch + ax * 4) as *u32
+			if gy == 0 or gy == th64 - 1 then
+				for gx in 0 ..< tw64 do
+					dst_row[gx as usize] = 0
+				end
+			else
+				dst_row[0] = 0
+				dst_row[(tw64 - 1) as usize] = 0
+				local src_off: u64 = (gy - 1) * (iw as u64)
+				for gx in 0 ..< (iw as u64) do
+					local p: u32 = r.scratch_px[src_off + gx]
+					local a: u32 = (p >> 24) & 0xFF
+					if a == 0 then
+						dst_row[(gx + 1) as usize] = 0
+					elseif is_sym then
+						// Pure white + exact alpha so GPU BLEND_ALPHA tints cleanly with zero dark fringes.
+						dst_row[(gx + 1) as usize] = (a << 24) | 0x00FFFFFF
+					elseif a == 255 then
+						dst_row[(gx + 1) as usize] = p
+					else
+						local cr: u32 = (((p >> 16) & 0xFF) * 255 + (a >> 1)) / a
+						local cg: u32 = (((p >> 8) & 0xFF) * 255 + (a >> 1)) / a
+						local cb: u32 = ((p & 0xFF) * 255 + (a >> 1)) / a
+						if cr > 255 then cr = 255 end
+						if cg > 255 then cg = 255 end
+						if cb > 255 then cb = 255 end
+						dst_row[(gx + 1) as usize] = (a << 24) | (cr << 16) | (cg << 8) | cb
+					end
+				end
+			end
+		end
+
+		r.icon_atlas_x = (ax + tw64 + 1) as u32
+		r.icon_atlas_y = ay as u32
+		if th64 > rowh then rowh = th64 end
+		r.icon_atlas_row_h = rowh as u32
+		r.icon_misses += 1
+
+		local inv_w: f32 = 1.0 / (r.icon_tex.width as f32)
+		local inv_h: f32 = 1.0 / (r.icon_tex.height as f32)
+		local ent: *IconEntry = &r.icon_entries[free_slot]
+		ent.key = key
+		ent.u0 = ((ax + 1) as f32) * inv_w
+		ent.v0 = ((ay + 1) as f32) * inv_h
+		ent.u1 = ((ax + 1 + (iw as u64)) as f32) * inv_w
+		ent.v1 = ((ay + 1 + (ih as u64)) as f32) * inv_h
+		ent.w = iw as u16
+		ent.h = ih as u16
+		if is_sym then ent.flags = 1 else ent.flags = 0 end
+		return ent
 	end
 
 	// Lookup or lazily rasterize a glyph into the R8 Bifrost atlas texture.
@@ -533,9 +794,14 @@ region text
 		r.quads_drawn = 0
 		r.quads_skipped = 0
 		r.glyphs_in_frame = 0
+		r.icons_in_frame = 0
 		if r.atlas_full_pending ~= 0 then
 			clear_glyph_atlas(r)
 			r.atlas_full_pending = 0
+		end
+		if r.icon_atlas_full_pending ~= 0 then
+			clear_icon_atlas(r)
+			r.icon_atlas_full_pending = 0
 		end
 
 		if (quads as u64) == 0 or count == 0 then
@@ -667,10 +933,74 @@ region text
 					r.vp3d_valid = 1
 					r.vp3d_slot = q.aux
 					r.vp3d_rect = { x = q.dst_x, y = q.dst_y, w = q.dst_w as u32, h = q.dst_h as u32 }
+					if q.tex_id ~= 0 then
+						local vp_ent: *const TexEntry = find_texture(r, q.tex_id)
+						if (vp_ent as u64) ~= 0 then
+							if ui2d.bind_texture(&r.ui, vp_ent.tex, quad_filter(q), 1) == bt.OK then
+								local vsp: ui2d.UiSprite = {
+									x         = q.dst_x as f32,
+									y         = q.dst_y as f32,
+									w         = q.dst_w as f32,
+									h         = q.dst_h as f32,
+									u0        = 0.0,
+									v0        = 0.0,
+									u1        = 1.0,
+									v1        = 1.0,
+									angle_rad = 0.0,
+									pivot_x   = 0.5,
+									pivot_y   = 0.5,
+									rgba      = argb_to_ui_rgba(q.color_argb),
+									flags     = 0,
+									_pad0     = 0,
+								}
+								rc = ui2d.sprite(&r.ui, &vsp)
+								if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+							end
+						end
+					end
 				end
 
 			elseif k == mtypes.QUAD_TEXTURED then
 				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+					local handled_icon: bool = false
+					if q.tex_id == r.icon_atlas_tex_id and q.aux ~= 0 and (r.icons_pack as u64) ~= 0 and (r.icon_tex as u64) ~= 0 then
+						local ie: *const IconEntry = resolve_icon(r, q.aux, q.dst_w as u32, q.dst_h as u32)
+						if (ie as u64) ~= 0 then
+							handled_icon = true
+							if ui2d.bind_texture(&r.ui, r.icon_tex, 1, 1) == bt.OK then
+								local irgba: u32 = argb_to_ui_rgba(q.color_argb)
+								if (ie.flags & 1) == 0 then
+									irgba = 0xFFFFFF00 | ((q.color_argb >> 24) & 0xFF)
+								end
+								local isp: ui2d.UiSprite = {
+									x         = q.dst_x as f32,
+									y         = q.dst_y as f32,
+									w         = q.dst_w as f32,
+									h         = q.dst_h as f32,
+									u0        = ie.u0,
+									v0        = ie.v0,
+									u1        = ie.u1,
+									v1        = ie.v1,
+									angle_rad = 0.0,
+									pivot_x   = 0.5,
+									pivot_y   = 0.5,
+									rgba      = irgba,
+									flags     = 0,
+									_pad0     = 0,
+								}
+								rc = ui2d.sprite(&r.ui, &isp)
+								if rc == bt.OK then
+									r.icons_in_frame += 1
+									r.quads_drawn += 1
+								else
+									r.quads_skipped += 1
+								end
+							else
+								r.quads_skipped += 1
+							end
+						end
+					end
+					if not handled_icon then
 					local ent: *const TexEntry = find_texture(r, q.tex_id)
 					if (ent as u64) ~= 0 then
 						if ui2d.bind_texture(&r.ui, ent.tex, quad_filter(q), 1) == bt.OK then
@@ -724,6 +1054,7 @@ region text
 					else
 						rc = emit_tinted_fallback(r, q)
 						if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+					end
 					end
 				end
 
