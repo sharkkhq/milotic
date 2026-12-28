@@ -10,7 +10,7 @@
 module_version 1, 0, 0
 
 import "std/arch/cpu.asm" as cpu
-import "std/draw2d/pixel.asm" as px2d
+import "std/draw2d/pixel.hydro" as px2d
 
 if_arch aarch64
 	// hydro: function swizzle_argb_rgba_row(pixels: *u32, count: u64)

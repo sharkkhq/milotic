@@ -4,7 +4,7 @@
 
 module_version 1, 0, 0
 
-import "std/draw2d/color.asm" as sc
+import "std/draw2d/color.hydro" as sc
 
 // ---- Theme, Accent, Shade & Neutral Palette Constants ----
 

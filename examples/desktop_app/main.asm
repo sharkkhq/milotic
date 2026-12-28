@@ -3,7 +3,7 @@
 // for Linux (ELF64 Wayland/X11), macOS (Mach-O 64 Cocoa), and Windows (PE32+ Win32/DWM).
 
 import "../../host/app_spine.asm" as spine
-import "std/font/glyf.asm" as font
+import "std/font/glyf.hydro" as font
 
 org spine.ORG_BASE
 
@@ -18,9 +18,9 @@ uiml_s:     incbin "./app.uiml"
 uiml_e:     byte 0
 css_s:      incbin "./app.css"
 css_e:      byte 0
-sdk_s:      incbin "../../sdk_ui.kbc"
+sdk_s:      incbin "sdk_ui.kbc"
 sdk_e:
-scr_s:      incbin "../../desktop_app.kbc"
+scr_s:      incbin "desktop_app.kbc"
 scr_e:
 align 16
 fonts_s:    emit font.default_pack

@@ -4,10 +4,10 @@
 
 module_version 1, 0, 0
 
-import "std/draw2d/blit.asm" as blit
-import "std/draw2d/color.asm" as color
-import "std/draw2d/surface.asm" as s2d
-import "std/math/fixed.asm" as math
+import "std/draw2d/blit.hydro" as blit
+import "std/draw2d/color.hydro" as color
+import "std/draw2d/surface.hydro" as s2d
+import "std/math/fixed.hydro" as math
 
 // ---- Constants & Struct Re-Exports ----
 

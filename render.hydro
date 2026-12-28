@@ -2,14 +2,14 @@
 // Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and VEX vectors
 // directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, std/font/glyf.asm, std/vex/vex.asm, and std/draw2d/blit.asm.
 
-import "std/draw2d/blit.asm" as blit
-import "std/math/fixed.asm" as math
+import "std/draw2d/blit.hydro" as blit
+import "std/math/fixed.hydro" as math
 import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
-import "std/font/glyf.asm" as font
-import "std/vex/vex.asm" as vec
+import "std/font/glyf.hydro" as font
+import "std/vex/vex.hydro" as vec
 import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types
 import "./css.hydro" as css

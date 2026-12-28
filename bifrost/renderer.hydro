@@ -7,13 +7,13 @@
 
 module_version 1, 0, 0
 
-import "std/draw2d/blit.asm" as blit
-import "std/math/fixed.asm" as math
+import "std/draw2d/blit.hydro" as blit
+import "std/math/fixed.hydro" as math
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
-import "std/bifrost/ui2d.asm" as ui2d
-import "std/font/glyf.asm" as font
-import "std/vex/vex.asm" as vec
+import "std/bifrost/ui2d.hydro" as ui2d
+import "std/font/glyf.hydro" as font
+import "std/vex/vex.hydro" as vec
 import "../types.hydro" as mtypes
 
 export const MODE_SHADOW: f32 = 6.0

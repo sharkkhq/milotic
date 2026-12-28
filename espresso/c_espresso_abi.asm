@@ -5,8 +5,8 @@
 
 import "../script/milotic_ext.asm" as mext
 import "espresso/lib.asm" as espr
-import "./bridge.asm" as ebridge
-import "./c_espresso_api.asm" as eapi
+import "./bridge.hydro" as ebridge
+import "./c_espresso_api.hydro" as eapi
 
 export milotic_espresso_sdk_js, function
 export milotic_espresso_footprint, function

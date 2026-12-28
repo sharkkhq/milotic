@@ -4,9 +4,9 @@
 
 module_version 1, 0, 0
 
-import "std/draw2d/blit.asm" as blit
-import "std/draw2d/blur.asm" as sb
-import "std/math/fixed.asm" as math
+import "std/draw2d/blit.hydro" as blit
+import "std/draw2d/blur.hydro" as sb
+import "std/math/fixed.hydro" as math
 
 // ---- Constants & Struct Re-Exports ----
 

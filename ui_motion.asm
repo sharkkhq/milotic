@@ -4,7 +4,7 @@
 
 module_version 1, 0, 0
 
-import "std/draw2d/motion.asm" as sm
+import "std/draw2d/motion.hydro" as sm
 
 // ---- Constants ----
 

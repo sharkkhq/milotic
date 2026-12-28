@@ -2,9 +2,9 @@
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md §4–§6
 // Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via std/draw2d/color.asm.
 
-import "std/math/fixed.asm" as math
+import "std/math/fixed.hydro" as math
 import "./ui_color.asm" as color
-import "std/scan.asm" as scan
+import "std/scan.hydro" as scan
 import "./types.hydro" as types
 
 // Selector-only family; typed inputs compile directly to their native tag.
@@ -87,6 +87,8 @@ struct CssScope
     first: u16
     count: u16
 end
+// Every open block owns at least one rule, so nesting needs no separate depth limit.
+const assert(types.MAX_RULES <= 1024)
 
 struct CssParser
     src:      *const u8
@@ -2068,8 +2070,6 @@ region text
     end
 
     function parse_rule(p: *CssParser): bool
-        // Every open block owns at least one rule, so nesting needs no separate depth limit.
-        const assert(types.MAX_RULES <= 1024)
         local scopes: [1024]CssScope
         local depth: u32 = 0
         while true do

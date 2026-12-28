@@ -4,29 +4,29 @@
 
 module_version 1, 0, 0
 
-import "std/mem.asm" as smem
+import "std/mem.hydro" as smem
 import "std/image/types.asm" as it
-import "std/image/image.asm" as img
-import "std/image/pixel.asm" as px
-import "std/image/png.asm" as png
-import "std/image/jpeg.asm" as jpeg
-import "std/image/webp.asm" as webp
-import "std/image/qoi.asm" as qoi
-import "std/image/gif.asm" as gif
-import "std/image/bmp.asm" as bmp
-import "std/image/ico.asm" as ico
-import "std/image/tga.asm" as tga
-import "std/image/pnm.asm" as pnm
-import "std/compress/deflate.asm" as deflate
-import "std/compress/gzip.asm" as gzip
-import "std/compress/lz4.asm" as lz4
-import "std/compress/lz4_frame.asm" as lz4f
-import "std/compress/zstd.asm" as zstd
-import "std/storage/spk.asm" as spk
-import "std/image/tex.asm" as tex
-import "std/image/tex_codec.asm" as tcodec
-import "std/image/scale.asm" as imgscale
-import "std/scene/mex.asm" as mex
+import "std/image/image.hydro" as img
+import "std/image/pixel.hydro" as px
+import "std/image/png.hydro" as png
+import "std/image/jpeg.hydro" as jpeg
+import "std/image/webp.hydro" as webp
+import "std/image/qoi.hydro" as qoi
+import "std/image/gif.hydro" as gif
+import "std/image/bmp.hydro" as bmp
+import "std/image/ico.hydro" as ico
+import "std/image/tga.hydro" as tga
+import "std/image/pnm.hydro" as pnm
+import "std/compress/deflate.hydro" as deflate
+import "std/compress/gzip.hydro" as gzip
+import "std/compress/lz4.hydro" as lz4
+import "std/compress/lz4_frame.hydro" as lz4f
+import "std/compress/zstd.hydro" as zstd
+import "std/storage/spk.hydro" as spk
+import "std/image/tex.hydro" as tex
+import "std/image/tex_codec.hydro" as tcodec
+import "std/image/scale.hydro" as imgscale
+import "std/scene/mex.hydro" as mex
 import "../types.hydro" as mtypes
 import "../c_api.hydro" as capi
 
@@ -978,11 +978,11 @@ region text
 			return it.OK as i32
 		elseif c == COMP_GZIP then
 			local opts: gzip.GzipCompressOpts = {
-				src     = desc.src as u64,
+				src     = desc.src,
 				src_len = desc.src_len as usize,
-				dst     = desc.dst as u64,
+				dst     = desc.dst,
 				dst_cap = desc.dst_capacity as usize,
-				scratch = desc.scratch as u64,
+				scratch = desc.scratch,
 				os_byte = gzip.OS_UNKNOWN as u8,
 				..0
 			}
@@ -1081,11 +1081,11 @@ region text
 			return it.OK as i32
 		elseif c == COMP_GZIP then
 			local opts: gzip.GzipDecompressOpts = {
-				src       = desc.src as u64,
+				src       = desc.src,
 				src_len   = desc.src_len as usize,
-				dst       = desc.dst as u64,
+				dst       = desc.dst,
 				dst_cap   = desc.dst_capacity as usize,
-				win32k    = desc.scratch as u64,
+				win32k    = desc.scratch,
 				max_ratio = max_ratio,
 				..0
 			}

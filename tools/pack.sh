@@ -113,10 +113,10 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/milotic_pack.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 TMP_ASM="$(asm_escape "$TMP")"
 
-make -C "$ROOT" hydro-host BUILD_DIR="$BUILD_DIR" SAPPHIRE="$SAPPHIRE" \
-    SAPPHIRE_ROOT="$SAPPHIRE_ROOT" KAHLUA_DIR="$(cd "$KAHLUA_DIR" && pwd)"
 [[ "$BUILD_DIR" = /* ]] || BUILD_DIR="$ROOT/$BUILD_DIR"
-GEN_ASM="$(asm_escape "$BUILD_DIR/gen")"
+mkdir -p "$BUILD_DIR/inc"
+ln -sfn "$(cd "$KAHLUA_DIR" && pwd)/kahlua" "$BUILD_DIR/inc/kahlua"
+ROOT_ASM="$(asm_escape "$ROOT")"
 
 # Precompile stripped KBC1 bytecode for sdk_ui.lua + optional app.lua
 "$KAHLUA_HOST" --check "$ROOT/kahlua/sdk_ui.lua"
@@ -157,7 +157,7 @@ if [[ -n "$ICONS" ]]; then
 fi
 
 cat > "$TMP/app_gen.asm" <<EOF
-import "${GEN_ASM}/host/app_spine.asm" as spine
+import "${ROOT_ASM}/host/app_spine.asm" as spine
 
 org spine.ORG_BASE
 

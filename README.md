@@ -22,9 +22,7 @@ The three repository skills use the same Save button example. For a complete app
 
 ## Repository Layout
 
-`make hydro` generates portable assembly under `build/gen/`, mirroring the source layout. Edit `.hydro` sources and handwritten assembly such as `c_abi.asm`, `simd_ops.asm` and `ui_*.asm` in the source tree. The build links handwritten files and assets into `build/gen/` so relative imports still work. `make clean` removes the build tree.
-
-For direct Sapphire builds, use `build/gen/c_abi.asm` after `make hydro` or `build/gen/host/app_spine.asm` after `make hydro-host`. Replace `build` with your `BUILD_DIR` if overridden. `tools/pack.sh` runs `make hydro-host` automatically.
+Sapphire compiles `.hydro` imports directly from the source tree. `make lib` builds the C ABI from `c_abi.asm`; `tools/pack.sh` imports `host/app_spine.asm` directly. No generated assembly tree is required. `BUILD_DIR` selects the output and include staging directory.
 
 | Path | Role |
 | :--- | :--- |

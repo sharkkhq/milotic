@@ -3,11 +3,11 @@
 // into a freestanding relocatable object / static library (libmilotic.a) with
 // zero libc calls, zero OS syscalls, and zero global mutable state.
 
-import "std/draw2d/blit.asm" as blit
-import "std/math/fixed.asm" as math
-import "std/mem.asm" as mem
+import "std/draw2d/blit.hydro" as blit
+import "std/math/fixed.hydro" as math
+import "std/mem.hydro" as mem
 import "./ui_color.asm" as color
-import "std/font/glyf.asm" as font
+import "std/font/glyf.hydro" as font
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
 import "./types.hydro" as types

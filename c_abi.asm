@@ -5,33 +5,33 @@
 //   - Zero libc calls, zero OS syscalls, zero global mutable state
 //   - Strictly STB_GLOBAL `milotic_*` public symbols (all internal symbols STB_LOCAL)
 
-import "std/mem.asm" as mem
-import "std/mem_simd.asm" as spmem
-import "std/scan.asm" as scan
+import "std/mem.hydro" as mem
+import "std/mem_simd.hydro" as spmem
+import "std/scan.hydro" as scan
 import "std/arch/cpu.asm" as cpu
-import "std/enc/codec.asm" as codec
-import "std/compress/deflate.asm" as deflate
-import "std/image/png.asm" as png
-import "std/draw2d/blit.asm" as blit
-import "std/math/fixed.asm" as math
+import "std/enc/codec.hydro" as codec
+import "std/compress/deflate.hydro" as deflate
+import "std/image/png.hydro" as png
+import "std/draw2d/blit.hydro" as blit
+import "std/math/fixed.hydro" as math
 import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
-import "std/font/glyf.asm" as font
-import "std/hash/crc32c.asm" as crc32c
-import "std/vex/vex.asm" as vec
-import "std/unicode.asm" as uprops
-import "./types.asm" as mtypes
-import "./render_sink.asm" as msink
-import "./signals.asm" as msignals
-import "./uiml.asm" as muiml
-import "./css.asm" as mcss
-import "./layout.asm" as mlay
-import "./desktop_preview.asm" as mprev
-import "./render.asm" as mren
-import "./milotic.asm" as milotic
-import "./c_api.asm" as capi
+import "std/font/glyf.hydro" as font
+import "std/hash/crc32c.hydro" as crc32c
+import "std/vex/vex.hydro" as vec
+import "std/unicode.hydro" as uprops
+import "./types.hydro" as mtypes
+import "./render_sink.hydro" as msink
+import "./signals.hydro" as msignals
+import "./uiml.hydro" as muiml
+import "./css.hydro" as mcss
+import "./layout.hydro" as mlay
+import "./desktop_preview.hydro" as mprev
+import "./render.hydro" as mren
+import "./milotic.hydro" as milotic
+import "./c_api.hydro" as capi
 import "./simd_ops.asm" as msimd
 
 // ============================================================================
@@ -358,7 +358,9 @@ region rodata, alloc, align=16
     emit mcss.rodata
     emit mlay.rodata
     emit mprev.rodata
+    emit mren.rodata
     emit milotic.rodata
+    emit capi.rodata
     emit msimd.rodata
     emit scan.rodata
 end
@@ -479,8 +481,6 @@ milotic_paint_quads:
     emit mlay.text
     emit mprev.text
     emit mren.text
-    emit mren.rodata
     emit milotic.text
     emit capi.text
-    emit capi.rodata
 end

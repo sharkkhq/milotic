@@ -2,31 +2,31 @@
 // Exports strictly STB_GLOBAL `milotic_bifrost_*` symbols (zero libc, zero globals, zero symbol collisions
 // with `libmilotic`, `libmilotic_kahlua`, `libmilotic_chai`, or `libmilotic_espresso`).
 
-import "std/mem.asm" as mem
-import "std/enc/codec.asm" as codec
-import "std/image/png.asm" as png
-import "std/compress/deflate.asm" as deflate
-import "std/draw2d/blit.asm" as blit
+import "std/mem.hydro" as mem
+import "std/enc/codec.hydro" as codec
+import "std/image/png.hydro" as png
+import "std/compress/deflate.hydro" as deflate
+import "std/draw2d/blit.hydro" as blit
 if_abi linux
 	import "std/os/linux.asm" as lnx
 end
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
-import "std/bifrost/ui2d.asm" as ui2d
-import "std/gpu/cpu/abi.asm" as cabi
+import "std/bifrost/ui2d.hydro" as ui2d
+import "std/gpu/cpu/abi.hydro" as cabi
 import "std/arch/cpu.asm" as cpu
-import "std/math/fixed.asm" as math
+import "std/math/fixed.hydro" as math
 import "../ui_color.asm" as color
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "../types.asm" as mtypes
-import "std/font/glyf.asm" as font
-import "std/vex/vex.asm" as vec
-import "std/hash/crc32c.asm" as crc32c
-import "std/bifrost/ui2d_shaders.asm" as uish
-import "./renderer.asm" as bfren
-import "./session.asm" as bfsess
+import "../types.hydro" as mtypes
+import "std/font/glyf.hydro" as font
+import "std/vex/vex.hydro" as vec
+import "std/hash/crc32c.hydro" as crc32c
+import "std/bifrost/ui2d_shaders.hydro" as uish
+import "./renderer.hydro" as bfren
+import "./session.hydro" as bfsess
 
 export milotic_bifrost_footprint, function
 export milotic_bifrost_init, function

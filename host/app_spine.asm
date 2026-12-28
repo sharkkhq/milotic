@@ -8,12 +8,12 @@
 // `linkedit`, and `bss` regions around their embedded `incbin` UIML / CSS / stripped KBC1 assets.
 
 import "std/host_exe.asm" as host
-import "std/mem.asm" as mem
+import "std/mem.hydro" as mem
 import "std/arch/cpu.asm" as scpu
-import "std/enc/codec.asm" as codec
-import "std/compress/deflate.asm" as deflate
-import "std/image/png.asm" as imgpng
-import "std/draw2d/blit.asm" as blit
+import "std/enc/codec.hydro" as codec
+import "std/compress/deflate.hydro" as deflate
+import "std/image/png.hydro" as imgpng
+import "std/draw2d/blit.hydro" as blit
 import "../simd_ops.asm" as simd_ops
 import "std/abi/window.asm" as wabi
 import "std/os/window.asm" as oswin
@@ -36,31 +36,31 @@ elseif_abi win64
 	import "std/os/win32_csd.asm" as wcsd
 end
 
-import "std/math/fixed.asm" as math
+import "std/math/fixed.hydro" as math
 import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "std/font/glyf.asm" as font
-import "std/hash/crc32c.asm" as crc32c
-import "std/vex/vex.asm" as vec
-import "std/unicode.asm" as uprops
-import "../types.asm" as mtypes
-import "../render_sink.asm" as msink
-import "../signals.asm" as msignals
-import "../uiml.asm" as muiml
-import "../css.asm" as mcss
-import "../layout.asm" as mlay
-import "../desktop_preview.asm" as mprev
-import "../render.asm" as mren
-import "../milotic.asm" as milotic
-import "../c_api.asm" as capi
+import "std/font/glyf.hydro" as font
+import "std/hash/crc32c.hydro" as crc32c
+import "std/vex/vex.hydro" as vec
+import "std/unicode.hydro" as uprops
+import "../types.hydro" as mtypes
+import "../render_sink.hydro" as msink
+import "../signals.hydro" as msignals
+import "../uiml.hydro" as muiml
+import "../css.hydro" as mcss
+import "../layout.hydro" as mlay
+import "../desktop_preview.hydro" as mprev
+import "../render.hydro" as mren
+import "../milotic.hydro" as milotic
+import "../c_api.hydro" as capi
 import "kahlua/lib.asm" as klua
-import "../kahlua/bridge.asm" as mbridge
-import "../kahlua/c_kahlua_api.asm" as kapi
+import "../kahlua/bridge.hydro" as mbridge
+import "../kahlua/c_kahlua_api.hydro" as kapi
 import "./os_bridge.asm" as osbridge
-import "./inspector.asm" as inspector
-import "./desktop.asm" as desktop
+import "./inspector.hydro" as inspector
+import "./desktop.hydro" as desktop
 
 ORG_BASE  = host.ORG_BASE
 PAGE_SIZE = host.PAGE_SIZE

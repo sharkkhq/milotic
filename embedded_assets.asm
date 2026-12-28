@@ -7,8 +7,8 @@
 //   - assets/core_icons.vpk: GPL-3.0 (derived from elementary/icons, see assets/ICONS_COPYING)
 //   - std/font/fonts.glyf: OFL-1.1 (Inter + Roboto Mono, see std/font/FONTS_LICENSE.txt)
 
-import "./c_api.asm" as capi
-import "std/font/glyf.asm" as font
+import "./c_api.hydro" as capi
+import "std/font/glyf.hydro" as font
 
 region icons_rodata, align=8
 default_icons_vpk:

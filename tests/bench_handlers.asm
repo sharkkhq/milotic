@@ -1,5 +1,5 @@
 import "../script/milotic_ext.asm" as ui
-import "./bench_hydro.asm" as hydro
+import "./bench_hydro.hydro" as hydro
 
 export sapphire_echo, function
 export hydro_echo, function

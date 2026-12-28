@@ -5,8 +5,8 @@ import "../milotic.hydro" as milotic
 import "../c_api.hydro" as api
 import "../render_sink.hydro" as sink
 import "../ui_surface.asm" as surf
-import "std/font/glyf.asm" as font
-import "std/math/fixed.asm" as math
+import "std/font/glyf.hydro" as font
+import "std/math/fixed.hydro" as math
 
 export struct State
     folded: *u64

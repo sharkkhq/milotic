@@ -1,6 +1,6 @@
 // Document-local state. Records and reusable value buffers live in the tree arena.
 import "./types.hydro" as types
-import "std/math/fixed.asm" as math
+import "std/math/fixed.hydro" as math
 
 export const UNSET: u32 = 0
 export const BOOL: u32 = 1

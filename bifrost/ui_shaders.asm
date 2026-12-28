@@ -8,8 +8,8 @@
 module_version 1, 0, 0
 
 import "std/bifrost/types.asm" as bt
-import "std/mem.asm" as smem
-import "std/bifrost/ui2d_shaders.asm" as uish
+import "std/mem.hydro" as smem
+import "std/bifrost/ui2d_shaders.hydro" as uish
 
 // hydro: function ui_fill_bundles(out_2_progs: *bt.Program, entries_10: *bt.ProgramEntry)
 contract ui_fill_bundles

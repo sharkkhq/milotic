@@ -6,12 +6,12 @@
 module_version 1, 0, 0
 
 import "std/bifrost/types.asm" as bt
-import "std/bifrost/resources.asm" as resources
+import "std/bifrost/resources.hydro" as resources
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
-import "std/mem.asm" as mem
-import "std/bifrost/ui2d.asm" as ui2d
-import "std/font/glyf.asm" as font
+import "std/mem.hydro" as mem
+import "std/bifrost/ui2d.hydro" as ui2d
+import "std/font/glyf.hydro" as font
 import "../types.hydro" as mtypes
 import "./renderer.hydro" as bfren
 

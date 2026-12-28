@@ -5,34 +5,34 @@
 //   - Strictly STB_GLOBAL `milotic_*` & `milotic_chai_*` symbols (all internals STB_LOCAL)
 
 import "std/arch/cpu.asm" as scpu
-import "std/image/png.asm" as png
-import "std/compress/deflate.asm" as deflate
-import "std/mem_simd.asm" as spmem
-import "std/draw2d/blit.asm" as blit
+import "std/image/png.hydro" as png
+import "std/compress/deflate.hydro" as deflate
+import "std/mem_simd.hydro" as spmem
+import "std/draw2d/blit.hydro" as blit
 import "../simd_ops.asm" as simd_ops
-import "std/math/fixed.asm" as math
+import "std/math/fixed.hydro" as math
 import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "std/font/glyf.asm" as font
-import "std/hash/crc32c.asm" as crc32c
-import "std/vex/vex.asm" as vec
-import "std/unicode.asm" as uprops
-import "../types.asm" as mtypes
-import "../render_sink.asm" as msink
-import "../signals.asm" as msignals
-import "../uiml.asm" as muiml
-import "../css.asm" as mcss
-import "../layout.asm" as mlay
-import "../desktop_preview.asm" as mprev
-import "../render.asm" as mren
-import "../milotic.asm" as milotic
-import "../c_api.asm" as capi
-import "../script/bridge_core.asm" as score
+import "std/font/glyf.hydro" as font
+import "std/hash/crc32c.hydro" as crc32c
+import "std/vex/vex.hydro" as vec
+import "std/unicode.hydro" as uprops
+import "../types.hydro" as mtypes
+import "../render_sink.hydro" as msink
+import "../signals.hydro" as msignals
+import "../uiml.hydro" as muiml
+import "../css.hydro" as mcss
+import "../layout.hydro" as mlay
+import "../desktop_preview.hydro" as mprev
+import "../render.hydro" as mren
+import "../milotic.hydro" as milotic
+import "../c_api.hydro" as capi
+import "../script/bridge_core.hydro" as score
 import "chai/lib.asm" as chai
-import "./bridge.asm" as chbridge
-import "./c_chai_api.asm" as chapi
+import "./bridge.hydro" as chbridge
+import "./c_chai_api.hydro" as chapi
 
 // ============================================================================
 // Public C ABI Exports: All `milotic_*` (UI) + All `milotic_chai_*` (Python 3.12)

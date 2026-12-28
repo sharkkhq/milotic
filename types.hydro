@@ -2,12 +2,12 @@
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md (finite v1 scope)
 // Freestanding, zero hidden heap allocations, pure integer, dual-arch portable (`sysv_x64` + `aapcs64`).
 
-import "std/draw2d/blit.asm" as blit
-import "std/mem_simd.asm" as smem
-import "std/unicode.asm" as uprops
-import "std/math/fixed.asm" as math
+import "std/draw2d/blit.hydro" as blit
+import "std/mem_simd.hydro" as smem
+import "std/unicode.hydro" as uprops
+import "std/math/fixed.hydro" as math
 import "./ui_color.asm" as color
-import "std/font/glyf.asm" as font
+import "std/font/glyf.hydro" as font
 import "./ui_motion.asm" as motion
 
 // ============================================================================
