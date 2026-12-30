@@ -1,0 +1,399 @@
+// Milotic elevation tiers and CPU pixel effects.
+module_version 1, 0, 0
+
+import "std/bifrost/pixel.hydro" as pixel
+import "std/bifrost/surface.hydro" as surface
+import "std/bifrost/color.hydro" as color
+import "std/math/fixed.hydro" as math
+
+export const BLUR_MAX_RADIUS: u32 = 128
+export const BLUR_FLAG_OPAQUE: u32 = 1
+export const BLUR_FLAG_HAS_GRADE: u32 = 2
+export const SAT_SHIFT: u32 = 8
+export const SAT_MASK: u32 = 0xFFF
+export const BRI_SHIFT: u32 = 20
+export const BRI_MASK: u32 = 0xFFF
+
+export const SHADOW_TIER_TOOLTIP: u32 = 0
+export const SHADOW_TIER_FLOATING: u32 = 1
+export const SHADOW_TIER_POPOVER: u32 = 2
+export const SHADOW_TIER_WINDOW_UNFOCUSED: u32 = 3
+export const SHADOW_TIER_WINDOW_FOCUSED: u32 = 4
+export const SHADOW_TIER_DIALOG: u32 = 5
+
+export struct ShadowSpec
+	x: i32
+	y: i32
+	width: i32
+	height: i32
+	corner_radius: i32
+	offset_y: i32
+	spread: i32
+	alpha: u32
+end
+const assert(sizeof(ShadowSpec) == 32)
+const assert(alignof(ShadowSpec) == 4)
+const assert(offsetof(ShadowSpec, x) == 0)
+const assert(offsetof(ShadowSpec, y) == 4)
+const assert(offsetof(ShadowSpec, width) == 8)
+const assert(offsetof(ShadowSpec, height) == 12)
+const assert(offsetof(ShadowSpec, corner_radius) == 16)
+const assert(offsetof(ShadowSpec, offset_y) == 20)
+const assert(offsetof(ShadowSpec, spread) == 24)
+const assert(offsetof(ShadowSpec, alpha) == 28)
+
+export struct ShadowSpecEx
+	x: i32
+	y: i32
+	width: i32
+	height: i32
+	corner_radius: i32
+	offset_y: i32
+	spread: i32
+	alpha: u32
+	offset_x: i32
+	color_rgb: u32
+end
+const assert(sizeof(ShadowSpecEx) == 40)
+const assert(alignof(ShadowSpecEx) == 4)
+const assert(offsetof(ShadowSpecEx, x) == 0)
+const assert(offsetof(ShadowSpecEx, y) == 4)
+const assert(offsetof(ShadowSpecEx, width) == 8)
+const assert(offsetof(ShadowSpecEx, height) == 12)
+const assert(offsetof(ShadowSpecEx, corner_radius) == 16)
+const assert(offsetof(ShadowSpecEx, offset_y) == 20)
+const assert(offsetof(ShadowSpecEx, spread) == 24)
+const assert(offsetof(ShadowSpecEx, alpha) == 28)
+const assert(offsetof(ShadowSpecEx, offset_x) == 32)
+const assert(offsetof(ShadowSpecEx, color_rgb) == 36)
+
+export type BlurBandSpec = pixel.BlurBand
+const assert(sizeof(BlurBandSpec) == 24)
+const assert(alignof(BlurBandSpec) == 8)
+const assert(offsetof(BlurBandSpec, pixels) == 0)
+const assert(offsetof(BlurBandSpec, width) == 8)
+const assert(offsetof(BlurBandSpec, height) == 12)
+const assert(offsetof(BlurBandSpec, stride_px) == 16)
+const assert(offsetof(BlurBandSpec, radius) == 20)
+
+export struct BlurPyramidPlan
+	shift_d: u32
+	r1: u32
+	r2: u32
+	r3: u32
+	dw: u32
+	dh: u32
+end
+const assert(sizeof(BlurPyramidPlan) == 24)
+const assert(alignof(BlurPyramidPlan) == 4)
+const assert(offsetof(BlurPyramidPlan, shift_d) == 0)
+const assert(offsetof(BlurPyramidPlan, r1) == 4)
+const assert(offsetof(BlurPyramidPlan, r2) == 8)
+const assert(offsetof(BlurPyramidPlan, r3) == 12)
+const assert(offsetof(BlurPyramidPlan, dw) == 16)
+const assert(offsetof(BlurPyramidPlan, dh) == 20)
+
+export struct BlurDownsampleSpec
+	dst_lin12: u64
+	box_x0: i32
+	box_y0: i32
+	box_w: u32
+	box_h: u32
+	shift_d: u32
+	flags: u32
+end
+const assert(sizeof(BlurDownsampleSpec) == 32)
+const assert(alignof(BlurDownsampleSpec) == 8)
+const assert(offsetof(BlurDownsampleSpec, dst_lin12) == 0)
+const assert(offsetof(BlurDownsampleSpec, box_x0) == 8)
+const assert(offsetof(BlurDownsampleSpec, box_y0) == 12)
+const assert(offsetof(BlurDownsampleSpec, box_w) == 16)
+const assert(offsetof(BlurDownsampleSpec, box_h) == 20)
+const assert(offsetof(BlurDownsampleSpec, shift_d) == 24)
+const assert(offsetof(BlurDownsampleSpec, flags) == 28)
+
+export struct BlurUpsampleSpec
+	src_lin12: u64
+	dw: u32
+	dh: u32
+	shift_d: u32
+	flags: u32
+	box_x0: i32
+	box_y0: i32
+	box_w: i32
+	box_h: i32
+	r_tl: u32
+	r_tr: u32
+	r_br: u32
+	r_bl: u32
+end
+const assert(sizeof(BlurUpsampleSpec) == 56)
+const assert(alignof(BlurUpsampleSpec) == 8)
+const assert(offsetof(BlurUpsampleSpec, src_lin12) == 0)
+const assert(offsetof(BlurUpsampleSpec, dw) == 8)
+const assert(offsetof(BlurUpsampleSpec, dh) == 12)
+const assert(offsetof(BlurUpsampleSpec, shift_d) == 16)
+const assert(offsetof(BlurUpsampleSpec, flags) == 20)
+const assert(offsetof(BlurUpsampleSpec, box_x0) == 24)
+const assert(offsetof(BlurUpsampleSpec, box_y0) == 28)
+const assert(offsetof(BlurUpsampleSpec, box_w) == 32)
+const assert(offsetof(BlurUpsampleSpec, box_h) == 36)
+const assert(offsetof(BlurUpsampleSpec, r_tl) == 40)
+const assert(offsetof(BlurUpsampleSpec, r_tr) == 44)
+const assert(offsetof(BlurUpsampleSpec, r_br) == 48)
+const assert(offsetof(BlurUpsampleSpec, r_bl) == 52)
+
+export struct BlurGaussRectSpec
+	box_x0: i32
+	box_y0: i32
+	box_w: i32
+	box_h: i32
+	r_tl: u32
+	r_tr: u32
+	r_br: u32
+	r_bl: u32
+	sigma_px: u32
+	flags: u32
+	scratch_ptr: u64
+	scratch_bytes: u64
+	src_x0: i32
+	src_y0: i32
+	src_w: u32
+	src_h: u32
+end
+const assert(sizeof(BlurGaussRectSpec) == 72)
+const assert(alignof(BlurGaussRectSpec) == 8)
+const assert(offsetof(BlurGaussRectSpec, box_x0) == 0)
+const assert(offsetof(BlurGaussRectSpec, box_y0) == 4)
+const assert(offsetof(BlurGaussRectSpec, box_w) == 8)
+const assert(offsetof(BlurGaussRectSpec, box_h) == 12)
+const assert(offsetof(BlurGaussRectSpec, r_tl) == 16)
+const assert(offsetof(BlurGaussRectSpec, r_tr) == 20)
+const assert(offsetof(BlurGaussRectSpec, r_br) == 24)
+const assert(offsetof(BlurGaussRectSpec, r_bl) == 28)
+const assert(offsetof(BlurGaussRectSpec, sigma_px) == 32)
+const assert(offsetof(BlurGaussRectSpec, flags) == 36)
+const assert(offsetof(BlurGaussRectSpec, scratch_ptr) == 40)
+const assert(offsetof(BlurGaussRectSpec, scratch_bytes) == 48)
+const assert(offsetof(BlurGaussRectSpec, src_x0) == 56)
+const assert(offsetof(BlurGaussRectSpec, src_y0) == 60)
+const assert(offsetof(BlurGaussRectSpec, src_w) == 64)
+const assert(offsetof(BlurGaussRectSpec, src_h) == 68)
+
+export struct ElevationSpec
+	x: i32
+	y: i32
+	width: i32
+	height: i32
+	corner_radius: i32
+	tier: u32
+	scale_q16: u32
+	alpha_u8: u32
+	focus_q16: u32
+end
+const assert(sizeof(ElevationSpec) == 36)
+const assert(alignof(ElevationSpec) == 4)
+const assert(offsetof(ElevationSpec, x) == 0)
+const assert(offsetof(ElevationSpec, y) == 4)
+const assert(offsetof(ElevationSpec, width) == 8)
+const assert(offsetof(ElevationSpec, height) == 12)
+const assert(offsetof(ElevationSpec, corner_radius) == 16)
+const assert(offsetof(ElevationSpec, tier) == 20)
+const assert(offsetof(ElevationSpec, scale_q16) == 24)
+const assert(offsetof(ElevationSpec, alpha_u8) == 28)
+const assert(offsetof(ElevationSpec, focus_q16) == 32)
+
+region rodata, align=8
+	emit color.rodata
+	emit math.rodata
+end
+
+region text, exec, align=16
+	emit pixel.blur
+	emit color.text
+	emit math.text
+	function _max(a: i64, b: i64): i64
+		if a > b then return a end
+		return b
+	end
+	function _row(p: u64, stride: u32, y: i64): *u32
+		return (p + y as u64 * stride as u64 * 4) as *u32
+	end
+
+	export function blur_box_separable(pixels: *u32, width: u32, height: u32, stride_px: u32, radius: u32, scratch_row: *u32)
+		pixel.box_separable(pixels, width, height, stride_px, radius, scratch_row)
+	end
+
+	export function draw_elevation_shadow_ex(surf: *surface.BlitSurface, spec: *const ShadowSpecEx)
+		if surf == nil or spec == nil or surf.pixels == 0 then return end
+		local spread = _max(0, spec.spread as i64)
+		local x0 = spec.x as i64 - spread; local y0 = spec.y as i64 - spread + spec.offset_y as i64
+		local w = spec.width as i64 + spread * 2; local h = spec.height as i64 + spread * 2
+		local col = color.premul_rgb(spec.color_rgb, spec.alpha)
+		for y in y0 ..< y0 + h do for x in x0 + spec.offset_x as i64 ..< x0 + spec.offset_x as i64 + w do
+			if x < surf.clip_x0 as i64 or y < surf.clip_y0 as i64 or x >= surf.clip_x1 as i64 or y >= surf.clip_y1 as i64 or x >= surf.width as i64 or y >= surf.height as i64 then continue end
+			local inside = x >= spec.x as i64 and y >= spec.y as i64 and x < spec.x as i64 + spec.width as i64 and y < spec.y as i64 + spec.height as i64
+			if inside then continue end
+			local p = _row(surf.pixels, surf.stride_px, y); p[x] = color.blend_over(p[x], col)
+		end end
+	end
+
+	export function draw_elevation_shadow(surf: *surface.BlitSurface, spec: *const ShadowSpec)
+		if spec == nil then return end
+		local e: ShadowSpecEx = { x = spec.x, y = spec.y, width = spec.width, height = spec.height, corner_radius = spec.corner_radius, offset_y = spec.offset_y, spread = spec.spread, alpha = spec.alpha, offset_x = 0, color_rgb = 0 }
+		draw_elevation_shadow_ex(surf, &e)
+	end
+
+	function _plan_pyramid(box_w: u32, box_h: u32, sigma_px: u32, out_plan: *BlurPyramidPlan)
+		if out_plan == nil then return end
+		out_plan.shift_d = 0; out_plan.r1 = 0; out_plan.r2 = 0; out_plan.r3 = 0; out_plan.dw = box_w; out_plan.dh = box_h
+		if box_w == 0 or box_h == 0 then out_plan.dw = 0; out_plan.dh = 0; return end
+		if sigma_px == 0 then return end
+		local shift: u32 = 0; local s = sigma_px >> 1
+		while s >= 3 and shift < 5 do shift += 1; s >>= 1 end
+		local d = 1 << shift
+		out_plan.shift_d = shift; out_plan.dw = (box_w + d - 1) >> shift; out_plan.dh = (box_h + d - 1) >> shift
+		local r = sigma_px / d
+		if r > 1 then r = (r - 1) / 2 end
+		out_plan.r1 = r; out_plan.r2 = r; out_plan.r3 = r
+	end
+	function _downsample_lin12(surf: *const surface.BlitSurface, spec: *const BlurDownsampleSpec)
+		if surf == nil or spec == nil or surf.pixels == 0 or spec.dst_lin12 == 0 or surf.width == 0 or surf.height == 0 then return end
+		local d = 1 << spec.shift_d; local w = (spec.box_w + d - 1) / d; local h = (spec.box_h + d - 1) / d
+		local dst = spec.dst_lin12 as *u16
+		for y in 0 ..< h do for x in 0 ..< w do
+			local a: u64 = 0; local rr: u64 = 0; local g: u64 = 0; local b: u64 = 0; local n: u64 = 0
+			for ky in 0 ..< d do for kx in 0 ..< d do
+				local sx = spec.box_x0 as i64 + x as i64 * d as i64 + kx as i64; local sy = spec.box_y0 as i64 + y as i64 * d as i64 + ky as i64
+				if sx < 0 then sx = 0 elseif sx >= surf.width as i64 then sx = surf.width as i64 - 1 end
+				if sy < 0 then sy = 0 elseif sy >= surf.height as i64 then sy = surf.height as i64 - 1 end
+				local v = _row(surf.pixels, surf.stride_px, sy)[sx]
+				a += ((v >> 24) * 4095 / 255) as u64; rr += color.to_linear12((v >> 16) & 255) as u64; g += color.to_linear12((v >> 8) & 255) as u64; b += color.to_linear12(v & 255) as u64; n += 1
+			end end
+			local o = (y as usize * w as usize + x as usize) * 4
+			dst[o] = ((rr + n / 2) / n) as u16; dst[o + 1] = ((g + n / 2) / n) as u16; dst[o + 2] = ((b + n / 2) / n) as u16; dst[o + 3] = ((a + n / 2) / n) as u16
+		end end
+	end
+	function _sample12(p: *u16, w: u32, h: u32, x: i64, y: i64): *u16
+		if x < 0 then x = 0 elseif x >= w as i64 then x = w as i64 - 1 end
+		if y < 0 then y = 0 elseif y >= h as i64 then y = h as i64 - 1 end
+		return &p[(y as usize * w as usize + x as usize) * 4]
+	end
+	function _pass12(p: *u16, w: u32, h: u32, r: u32, scratch: *u64, vertical: bool)
+		if r == 0 then return end
+		local rr = r as i64; local length = w as i64; local lines = h as i64
+		if vertical then length = h as i64; lines = w as i64 end
+		for line in 0 ..< lines do
+			for pos in 0 ..< length do
+				local a: u64 = 0; local b: u64 = 0; local c: u64 = 0; local d: u64 = 0; local n: u64 = 0
+				for k in pos - rr ..< pos + rr + 1 do
+					local v: *u16 = nil
+					if vertical then v = _sample12(p, w, h, line, k) else v = _sample12(p, w, h, k, line) end
+					a += v[0] as u64; b += v[1] as u64; c += v[2] as u64; d += v[3] as u64; n += 1
+				end
+				scratch[pos] = ((a + n / 2) / n) | (((b + n / 2) / n) << 16) | (((c + n / 2) / n) << 32) | (((d + n / 2) / n) << 48)
+			end
+			for pos in 0 ..< length do
+				local v: *u16 = nil
+				if vertical then v = _sample12(p, w, h, line, pos) else v = _sample12(p, w, h, pos, line) end
+				local s = scratch[pos]; v[0] = s as u16; v[1] = (s >> 16) as u16; v[2] = (s >> 32) as u16; v[3] = (s >> 48) as u16
+			end
+		end
+	end
+	function _lin12_3pass(buf_u16x4: *u16, dw: u32, dh: u32, radii_packed: u32, scratch_row: *u64)
+		if buf_u16x4 == nil or scratch_row == nil or dw == 0 or dh == 0 then return end
+		for pass in 0 as u32 ..< 3 do
+			local r = (radii_packed >> (pass * 8)) & 255
+			_pass12(buf_u16x4, dw, dh, r, scratch_row, false); _pass12(buf_u16x4, dw, dh, r, scratch_row, true)
+		end
+	end
+	function _upsample_lin12(surf: *surface.BlitSurface, spec: *const BlurUpsampleSpec)
+		if surf == nil or spec == nil or surf.pixels == 0 or spec.src_lin12 == 0 or spec.dw == 0 or spec.dh == 0 then return end
+		local src = spec.src_lin12 as *const u16; local d = 1 << spec.shift_d
+		for y in 0 ..< spec.box_h do for x in 0 ..< spec.box_w do
+			local xx = spec.box_x0 as i64 + x as i64; local yy = spec.box_y0 as i64 + y as i64
+			if xx < 0 or yy < 0 or xx >= surf.width as i64 or yy >= surf.height as i64 then continue end
+			local sx = x as u32 / d; local sy = y as u32 / d
+			if sx >= spec.dw then sx = spec.dw - 1 end
+			if sy >= spec.dh then sy = spec.dh - 1 end
+			local o = (sy as usize * spec.dw as usize + sx as usize) * 4
+			local v = 0xff000000 | (color.from_linear12(src[o] as u32) << 16) | (color.from_linear12(src[o + 1] as u32) << 8) | color.from_linear12(src[o + 2] as u32)
+			_row(surf.pixels, surf.stride_px, yy)[xx] = v
+		end end
+	end
+
+	export function blur_gaussian_css_rect(surf: *surface.BlitSurface, spec: *const BlurGaussRectSpec)
+		if surf == nil or spec == nil or spec.scratch_ptr == 0 or spec.box_w <= 0 or spec.box_h <= 0 then return end
+		local plan: BlurPyramidPlan; _plan_pyramid(spec.box_w as u32, spec.box_h as u32, spec.sigma_px, &plan)
+		local coarse = plan.dw as u64 * plan.dh as u64 * 8
+		if coarse > spec.scratch_bytes then return end
+		local ds: BlurDownsampleSpec = { dst_lin12 = spec.scratch_ptr, box_x0 = spec.box_x0, box_y0 = spec.box_y0, box_w = spec.box_w as u32, box_h = spec.box_h as u32, shift_d = plan.shift_d, flags = spec.flags }
+		_downsample_lin12(surf, &ds)
+		local row = plan.dw as u64
+		if plan.dh as u64 > row then row = plan.dh as u64 end
+		if coarse + row * 8 <= spec.scratch_bytes then
+			local radii = plan.r1 | (plan.r2 << 8) | (plan.r3 << 16)
+			_lin12_3pass(spec.scratch_ptr as *u16, plan.dw, plan.dh, radii, (spec.scratch_ptr + coarse) as *u64)
+		end
+		local us: BlurUpsampleSpec = { src_lin12 = spec.scratch_ptr, dw = plan.dw, dh = plan.dh, shift_d = plan.shift_d, flags = spec.flags, box_x0 = spec.box_x0, box_y0 = spec.box_y0, box_w = spec.box_w, box_h = spec.box_h, r_tl = spec.r_tl, r_tr = spec.r_tr, r_br = spec.r_br, r_bl = spec.r_bl }
+		_upsample_lin12(surf, &us)
+	end
+
+	function _lerp_q16(a: u32, b: u32, focus: u32): u32
+		if a >= b then return a end
+		return a + (((b - a) as u64 * focus as u64 + math.FIXED_HALF) >> 16) as u32
+	end
+	function _scaled_lerp(a: i32, b: i32, scale: u32, focus: u32): i32
+		local from = math.scale_q16_min1(a, scale) as u32
+		if focus == 0 then return from as i32 end
+		local to = math.scale_q16_min1(b, scale) as u32
+		return _lerp_q16(from, to, focus) as i32
+	end
+	function _alpha(a: u32, master: u32): u32
+		local v = a * master + 128
+		return (v + (v >> 8)) >> 8
+	end
+
+	export function resolve_elevation_layers(spec: *const ElevationSpec, out_ambient: *ShadowSpec, out_contact: *ShadowSpec)
+		if spec == nil or out_ambient == nil or out_contact == nil then return end
+		local tier = spec.tier
+		local scale = spec.scale_q16
+		if scale == 0 then scale = math.SCALE_ONE as u32 end
+		local alpha = spec.alpha_u8
+		if alpha > 255 then alpha = 255 end
+		local focus: u32 = 0
+		if tier == SHADOW_TIER_WINDOW_UNFOCUSED then
+			if spec.focus_q16 >= math.SCALE_ONE as u32 then tier = SHADOW_TIER_WINDOW_FOCUSED
+			else focus = spec.focus_q16 end
+		end
+
+		local ao: i32 = 12; local ap: i32 = 30; local aa: u32 = 60
+		local co: i32 = 1; local cs: i32 = 4; local ca: u32 = 22
+		if tier == SHADOW_TIER_TOOLTIP then
+			ao = 3; ap = 10; aa = 26; cs = 2; ca = 14
+		elseif tier == SHADOW_TIER_FLOATING then
+			ao = 4; ap = 12; aa = 34; cs = 2; ca = 14
+		elseif tier == SHADOW_TIER_POPOVER then
+			ao = 8; ap = 22; aa = 46; cs = 3; ca = 18
+		elseif tier == SHADOW_TIER_WINDOW_UNFOCUSED then
+			ao = 4; ap = 16; aa = 28; cs = 2; ca = 12
+		elseif tier == SHADOW_TIER_WINDOW_FOCUSED then
+			ao = 12; ap = 32; aa = 56; cs = 3; ca = 20
+		end
+
+		local ambient_offset = _scaled_lerp(ao, 12, scale, focus)
+		local ambient_spread = _scaled_lerp(ap, 32, scale, focus)
+		local ambient_alpha = _alpha(_lerp_q16(aa, 56, focus), alpha)
+		local contact_offset = math.scale_q16_min1(co, scale)
+		local contact_spread = _scaled_lerp(cs, 3, scale, focus)
+		local contact_alpha = _alpha(_lerp_q16(ca, 20, focus), alpha)
+
+		out_ambient.x = spec.x; out_contact.x = spec.x
+		out_ambient.y = spec.y; out_contact.y = spec.y
+		out_ambient.width = spec.width; out_contact.width = spec.width
+		out_ambient.height = spec.height; out_contact.height = spec.height
+		out_ambient.corner_radius = spec.corner_radius; out_contact.corner_radius = spec.corner_radius
+		out_contact.offset_y = contact_offset; out_contact.spread = contact_spread; out_contact.alpha = contact_alpha
+		out_ambient.offset_y = ambient_offset; out_ambient.spread = ambient_spread; out_ambient.alpha = ambient_alpha
+	end
+end

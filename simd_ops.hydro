@@ -1,0 +1,21 @@
+// simd_ops.hydro — Layer 1: Typed Runtime SIMD Pixel Dispatcher over Sapphire `std/bifrost/drivers/cpu_pixel_dispatch.hydro`
+// 100% freestanding, zero inline assembly, baseline-safe before AVX2 detection on x86-64, native NEON on AArch64.
+// Regions: text (transitive kernel/rodata/avx2 regions resolved via link plan or explicit emit)
+
+module_version 1, 0, 0
+
+import "std/bifrost/drivers/cpu_pixel_dispatch.hydro" as pxdisp
+
+region text, exec, align=16
+	export function swizzle_argb_rgba_row(pixels: *u32, count: u64)
+		pxdisp.swizzle_argb_rgba_row(pixels, count)
+	end
+
+	export function swizzle_argb_rgba_rect(pixels: *u32, stride_px: u64, width: u64, height: u64)
+		pxdisp.swizzle_argb_rgba_rect(pixels, stride_px, width, height)
+	end
+
+	export function fill_u32_rect(pixels: *u32, stride_px: u64, dims_wh: u64, color: u32)
+		pxdisp.fill_u32_rect(pixels, stride_px, dims_wh, color)
+	end
+end

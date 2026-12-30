@@ -1,0 +1,161 @@
+// ui_color.hydro — Milotic Theme Palette Helpers over Sapphire `std/bifrost/color.hydro`
+// 100% freestanding, zero OS, zero heap, zero inline assembly, 0 bytes emitted on import.
+// Regions: rodata, text
+
+module_version 1, 0, 0
+
+import "std/bifrost/color.hydro" as sc
+
+// ---- Theme, Accent, Shade & Neutral Palette Constants ----
+
+export const THEME_LIGHT: u32     = 0
+export const THEME_DARK: u32      = 1
+
+export const ACCENT_BLUE: u32     = 0
+export const ACCENT_PURPLE: u32   = 1
+export const ACCENT_PINK: u32     = 2
+export const ACCENT_RED: u32      = 3
+export const ACCENT_ORANGE: u32   = 4
+export const ACCENT_YELLOW: u32   = 5
+export const ACCENT_GREEN: u32    = 6
+export const ACCENT_GRAPHITE: u32 = 7
+export const ACCENT_COUNT: u32    = 8
+
+export const SHADE_100: u32       = 0
+export const SHADE_300: u32       = 1
+export const SHADE_500: u32       = 2
+export const SHADE_700: u32       = 3
+export const SHADE_900: u32       = 4
+export const SHADE_COUNT: u32     = 5
+
+export const ACCENT_DEFAULT: u32  = 0xFF3689E6    // Blue 500 safe fallback
+
+export const SILVER_100: u32      = 0xFFFAFAFA
+export const SILVER_300: u32      = 0xFFD4D4D4
+export const SILVER_500: u32      = 0xFFABACAE
+export const SILVER_700: u32      = 0xFF7E8087
+export const SILVER_900: u32      = 0xFF555761
+
+export const BLACK_100: u32       = 0xFF666666
+export const BLACK_300: u32       = 0xFF4D4D4D
+export const BLACK_500: u32       = 0xFF333333
+export const BLACK_700: u32       = 0xFF1A1A1A
+export const BLACK_900: u32       = 0xFF000000
+
+region rodata, align=8
+	emit sc.rodata
+
+	const ACCENT_PALETTE: [40]u32 = {
+		0xFF8CD5FF, 0xFF64BAFF, 0xFF3689E6, 0xFF0D52BF, 0xFF002E99,    // Blue
+		0xFFE4C6FA, 0xFFCD9EF7, 0xFFA56DE2, 0xFF7239B3, 0xFF452981,    // Purple
+		0xFFFE9AB8, 0xFFF4679D, 0xFFDE3E80, 0xFFBC245D, 0xFF910E38,    // Pink
+		0xFFFF8C82, 0xFFED5353, 0xFFC6262E, 0xFFA10705, 0xFF7A0000,    // Red
+		0xFFFFC27D, 0xFFFFA154, 0xFFF37329, 0xFFCC3B02, 0xFFA62100,    // Orange
+		0xFFFFF394, 0xFFFFE16B, 0xFFF9C440, 0xFFD48E15, 0xFFAD5F00,    // Yellow
+		0xFFD1FF82, 0xFF9BDB4D, 0xFF68B723, 0xFF3A9104, 0xFF206B00,    // Green
+		0xFF95A3AB, 0xFF667885, 0xFF485A6C, 0xFF273445, 0xFF0E141F,    // Graphite
+	}
+end
+
+region text, exec, align=16
+	emit sc.text
+
+	// ---- Re-exported helpers from std/bifrost/color.hydro ----
+
+	export function to_linear12(srgb_u8: u32): u32
+		return sc.to_linear12(srgb_u8)
+	end
+
+	export function from_linear12(lin12: u32): u32
+		return sc.from_linear12(lin12)
+	end
+
+	export function blend_straight_over(dst_argb: u32, src_rgb: u32, alpha_u8: u32): u32
+		return sc.blend_straight_over(dst_argb, src_rgb, alpha_u8)
+	end
+
+	export function blend_linear_over(dst_argb: u32, src_argb: u32, coverage_u8: u32): u32
+		return sc.blend_linear_over(dst_argb, src_argb, coverage_u8)
+	end
+
+	export function lerp_linear_rgb(c0_argb: u32, c1_argb: u32, t_u16: u32): u32
+		return sc.lerp_linear_rgb(c0_argb, c1_argb, t_u16)
+	end
+
+	export function contrast_lut_ptr(): *const u8
+		return sc.contrast_lut_ptr()
+	end
+
+	export function linear_lut_ptrs(): (*const u16, *const u8)
+		local a, b = sc.linear_lut_ptrs()
+		return a, b
+	end
+
+	export function contrast_ink(bg_argb: u32): u32
+		return sc.contrast_ink(bg_argb)
+	end
+
+	export function scale_alpha(argb: u32, alpha_u8: u32): u32
+		return sc.scale_alpha(argb, alpha_u8)
+	end
+
+	export function premul_rgb(rgb24: u32, alpha: u32): u32
+		return sc.premul_rgb(rgb24, alpha)
+	end
+
+	export function blend_over(dst_premul: u32, src_premul: u32): u32
+		return sc.blend_over(dst_premul, src_premul)
+	end
+
+	export function mul255(a: u32, b: u32): u32
+		local v: u32 = (a & 255) * (b & 255) + 128
+		return (v + (v >> 8)) >> 8
+	end
+
+	// ---- Milotic Theme Palette Helpers ----
+
+	export function accent_shade(accent_id: u32, shade_idx: u32): u32
+		if accent_id >= ACCENT_COUNT or shade_idx >= SHADE_COUNT then
+			return ACCENT_DEFAULT
+		end
+		local idx: u64 = accent_id as u64 * 5 + shade_idx as u64
+		return ACCENT_PALETTE[idx]
+	end
+
+	export function fill_highlight(theme: u32): u32
+		if theme == THEME_DARK then
+			return 0x10B0B0B0
+		end
+		return 0x18FFFFFF
+	end
+
+	export function suggested_hover_bottom(c500: u32, c700: u32): u32
+		return sc.lerp_linear_rgb(c500, c700, 42598)
+	end
+
+	export function dim_for_backdrop(argb: u32, theme: u32): u32
+		local orig_a: u32 = argb & 0xFF000000
+		local target: u32 = 0xFF9A9A9A
+		if theme == THEME_DARK then
+			target = 0xFF5A5A5A
+		end
+		local blended: u32 = sc.lerp_linear_rgb(argb, target, 49152)
+		return (blended & 0x00FFFFFF) | orig_a
+	end
+
+	export function lerp_accent_shade(from_accent: u32, to_accent: u32, shade_idx: u32, t_q16: u32): u32
+		if from_accent == to_accent or t_q16 >= 65536 then
+			return accent_shade(to_accent, shade_idx)
+		end
+		if t_q16 == 0 then
+			return accent_shade(from_accent, shade_idx)
+		end
+		local c0: u32 = accent_shade(from_accent, shade_idx)
+		local c1: u32 = accent_shade(to_accent, shade_idx)
+		local t: u32 = t_q16
+		if t > 65535 then
+			t = 65535
+		end
+		return sc.lerp_linear_rgb(c0, c1, t)
+	end
+end

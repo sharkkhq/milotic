@@ -2,15 +2,15 @@
 // Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and VEX vectors
 // directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, std/font/glyf.asm, std/vex/vex.asm, and std/draw2d/blit.asm.
 
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
 import "std/math/fixed.hydro" as math
-import "./ui_color.asm" as color
-import "./ui_motion.asm" as motion
-import "./ui_surface.asm" as surf
-import "./ui_effects.asm" as effects
+import "./ui_color.hydro" as color
+import "./ui_motion.hydro" as motion
+import "./ui_surface.hydro" as surf
+import "./ui_effects.hydro" as effects
 import "std/font/glyf.hydro" as font
 import "std/vex/vex.hydro" as vec
-import "./simd_ops.asm" as simd_ops
+import "./simd_ops.hydro" as simd_ops
 import "./types.hydro" as types
 import "./css.hydro" as css
 import "./render_sink.hydro" as sink
@@ -150,7 +150,7 @@ region text
     function eff_opacity(op: u8, alpha_u8: u8): u8
         if alpha_u8 == 255 then return op end
         if alpha_u8 == 0 or op == 0 then return 0 end
-        return blit.mul255(op as u32, alpha_u8 as u32) as u8
+        return color.mul255(op as u32, alpha_u8 as u32) as u8
     end
 
     function q16_to_alpha_u8(q16: u32): u32
@@ -246,7 +246,7 @@ region text
 
     // Outer bottom specular catch-light beneath recessed wells, troughs & pressed controls
     function paint_catch_light_color(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, sc: u32, op: u8, cl: u32)
-        local cl_a: u32 = blit.mul255(cl >> 24, op as u32)
+        local cl_a: u32 = color.mul255(cl >> 24, op as u32)
         if cl_a == 0 then return end
         local cl_sh: effects.ShadowSpecEx = {
             x = r.x, y = r.y, width = r.w, height = r.h,
@@ -317,7 +317,7 @@ region text
                 corner_radius = kr,
                 offset_y = math.scale_q16_min1(1, sc),
                 spread = math.scale_q16_min1(2, sc),
-                alpha = blit.mul255(sh_a, op as u32),
+                alpha = color.mul255(sh_a, op as u32),
             }
             if ksh.alpha > 0 then
                 sink.draw_shadow(ctx, &ksh)
@@ -387,7 +387,7 @@ region text
             local sh: effects.ShadowSpec = {
                 x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = cr,
                 offset_y = bdr_px as i32, spread = bdr_px as i32,
-                alpha = blit.mul255(sh_sub, op as u32),
+                alpha = color.mul255(sh_sub, op as u32),
             }
             if sh.alpha > 0 then sink.draw_shadow(ctx, &sh) end
         else
@@ -454,7 +454,7 @@ region text
         if st == 2 then
             paint_catch_light(tree, ctx, r, rad, sc, alpha_u8 as u8)
         else
-            local sh_a: u32 = blit.mul255(css.token_color(tree, css.TOK_SHADOW_SUBTLE) >> 24, alpha_u8)
+            local sh_a: u32 = color.mul255(css.token_color(tree, css.TOK_SHADOW_SUBTLE) >> 24, alpha_u8)
             if sh_a > 0 then
                 local sh0: effects.ShadowSpec = {
                     x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
@@ -514,7 +514,7 @@ region text
         if state == 2 then
             paint_catch_light(tree, ctx, r, rad, sc, alpha_u8 as u8)
         else
-            local sh_a: u32 = blit.mul255(css.token_color(tree, css.TOK_SHADOW_SUBTLE) >> 24, alpha_u8)
+            local sh_a: u32 = color.mul255(css.token_color(tree, css.TOK_SHADOW_SUBTLE) >> 24, alpha_u8)
             if sh_a > 0 then
                 local sh0: effects.ShadowSpec = {
                     x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
@@ -771,7 +771,7 @@ region text
                             pixels[row_off + (px as u64)] = 0
                         elseif cov_q8 < 256 then
                             local p: u32 = pixels[row_off + (px as u64)]
-                            local a: u32 = blit.mul255((p >> 24) & 0xFF, cov_q8 as u32)
+                            local a: u32 = color.mul255((p >> 24) & 0xFF, cov_q8 as u32)
                             pixels[row_off + (px as u64)] = (a << 24) | (p & 0x00FFFFFF)
                         end
                     end
@@ -1771,7 +1771,7 @@ region text
                     local color_px = lerp_argb_u8(top, bot, fy)
                     local idx = base + (x as u64)
                     local sa = div255_u32((color_px >> 24) * alpha)
-                    pixels[idx] = blit.blend_over(pixels[idx], blit.premul_rgb(color_px & 0x00FFFFFF, sa))
+                    pixels[idx] = color.blend_over(pixels[idx], color.premul_rgb(color_px & 0x00FFFFFF, sa))
                 end
                 u += du; v += dv
             end
@@ -3043,9 +3043,9 @@ region text
                     local a: i64 = a_q16 >> 16
                     if a < 1 then a = 1 end
                     if a > 255 then a = 255 end
-                    local src_p: u32 = blit.premul_rgb(gs.fill_rgb, a as u32)
+                    local src_p: u32 = color.premul_rgb(gs.fill_rgb, a as u32)
                     local idx: u64 = ((py as u64) * stride) + (x_px as u64)
-                    pixels[idx] = blit.blend_over(pixels[idx], src_p)
+                    pixels[idx] = color.blend_over(pixels[idx], src_p)
                     a_q16 -= da_q16
                     py += 1
                 end
@@ -3085,9 +3085,9 @@ region text
                     local a: i64 = a_q16 >> 16
                     if a < 1 then a = 1 end
                     if a > 255 then a = 255 end
-                    local src_p: u32 = blit.premul_rgb(gs.fill_rgb, a as u32)
+                    local src_p: u32 = color.premul_rgb(gs.fill_rgb, a as u32)
                     local idx: u64 = ((py as u64) * stride) + (cx as u64)
-                    pixels[idx] = blit.blend_over(pixels[idx], src_p)
+                    pixels[idx] = color.blend_over(pixels[idx], src_p)
                     a_q16 -= da_q16
                     py += 1
                 end
@@ -3298,11 +3298,11 @@ region text
                     gs1.stroke_argb = apply_opacity(c1_rgb | 0xFF000000, op)
                     gs1.fill_rgb = c1_rgb
                     if dark then
-                        gs1.alpha_top = blit.mul255(0x3C, op as u32)
-                        gs1.alpha_bot = blit.mul255(0x16, op as u32)
+                        gs1.alpha_top = color.mul255(0x3C, op as u32)
+                        gs1.alpha_bot = color.mul255(0x16, op as u32)
                     else
-                        gs1.alpha_top = blit.mul255(0x2E, op as u32)
-                        gs1.alpha_bot = blit.mul255(0x10, op as u32)
+                        gs1.alpha_top = color.mul255(0x2E, op as u32)
+                        gs1.alpha_bot = color.mul255(0x10, op as u32)
                     end
                     gs1.dash_on_q8 = 0
                     gs1.dash_per_q8 = 0
@@ -3317,11 +3317,11 @@ region text
                     gs2.stroke_argb = apply_opacity(c2_rgb | 0xE8000000, op)
                     gs2.fill_rgb = c2_rgb
                     if dark then
-                        gs2.alpha_top = blit.mul255(0x24, op as u32)
-                        gs2.alpha_bot = blit.mul255(0x0E, op as u32)
+                        gs2.alpha_top = color.mul255(0x24, op as u32)
+                        gs2.alpha_bot = color.mul255(0x0E, op as u32)
                     else
-                        gs2.alpha_top = blit.mul255(0x1E, op as u32)
-                        gs2.alpha_bot = blit.mul255(0x0A, op as u32)
+                        gs2.alpha_top = color.mul255(0x1E, op as u32)
+                        gs2.alpha_bot = color.mul255(0x0A, op as u32)
                     end
                     if dashed_s2 then
                         local dash_u: i32 = math.scale_q16_min1(4, sc)
@@ -3428,10 +3428,10 @@ region text
     function scale_premul(px: u32, op: u32): u32
         if op >= 255 then return px end
         if op == 0 or px == 0 then return 0 end
-        local a: u32 = blit.mul255((px >> 24) & 0xFF, op)
-        local r: u32 = blit.mul255((px >> 16) & 0xFF, op)
-        local g: u32 = blit.mul255((px >> 8) & 0xFF, op)
-        local b: u32 = blit.mul255(px & 0xFF, op)
+        local a: u32 = color.mul255((px >> 24) & 0xFF, op)
+        local r: u32 = color.mul255((px >> 16) & 0xFF, op)
+        local g: u32 = color.mul255((px >> 8) & 0xFF, op)
+        local b: u32 = color.mul255(px & 0xFF, op)
         return (a << 24) | (r << 16) | (g << 8) | b
     end
 
@@ -3613,9 +3613,9 @@ region text
                             if t_lin > 255 then t_lin = 255 end
                             st_u32 = (((t_lin * t_lin) + 128) >> 8) as u32
                         end
-                        local sa: u32 = blit.mul255(sh_alpha_max, st_u32)
+                        local sa: u32 = color.mul255(sh_alpha_max, st_u32)
                         if sa > 0 then
-                            dst = blit.blend_over(dst, sa << 24)
+                            dst = color.blend_over(dst, sa << 24)
                             touched = true
                         end
                     end
@@ -3627,9 +3627,9 @@ region text
                     if rcov_q16 > 0 then
                         if rcov_q16 > 65536 then rcov_q16 = 65536 end
                         local rcov_u8: u32 = (((rcov_q16 * 255) + 32768) >> 16) as u32
-                        local ra: u32 = blit.mul255(rcov_u8, base_op_u32)
+                        local ra: u32 = color.mul255(rcov_u8, base_op_u32)
                         if ra > 0 then
-                            dst = blit.blend_over(dst, blit.premul_rgb(accent500_rgb, ra))
+                            dst = color.blend_over(dst, color.premul_rgb(accent500_rgb, ra))
                             touched = true
                         end
                     end
@@ -3640,7 +3640,7 @@ region text
                     local cov_q16: i64 = 32768 - d_card
                     if cov_q16 > 65536 then cov_q16 = 65536 end
                     local cov_u8: u32 = (((cov_q16 * 255) + 32768) >> 16) as u32
-                    local final_op: u32 = blit.mul255(cov_u8, base_op_u32)
+                    local final_op: u32 = color.mul255(cov_u8, base_op_u32)
                     if final_op > 0 then
                         local card_px: u32 = matte_col
                         local d_inner: i64 = 0
@@ -3653,7 +3653,7 @@ region text
                             local v_q16: i64 = (((ly + inner_hh_q16) * v_step_q16) >> 16) - 32768
                             local samp: u32 = sample_premul_bilinear(src_px, p.src_w, p.src_h, u_q16, v_q16)
                             if is_framed then
-                                local photo_px: u32 = blit.blend_over(vellum_col, samp)
+                                local photo_px: u32 = color.blend_over(vellum_col, samp)
                                 local cov_in_q16: i64 = 32768 - d_inner
                                 if cov_in_q16 < 0 then cov_in_q16 = 0 end
                                 if cov_in_q16 > 65536 then cov_in_q16 = 65536 end
@@ -3668,9 +3668,9 @@ region text
                                     if w_well_q16 > 0 then
                                         if w_well_q16 > 65536 then w_well_q16 = 65536 end
                                         local w_well_u8: u32 = (((w_well_q16 * 255) + 32768) >> 16) as u32
-                                        local wa: u32 = blit.mul255(well_hair_a, w_well_u8)
+                                        local wa: u32 = color.mul255(well_hair_a, w_well_u8)
                                         if wa > 0 then
-                                            card_px = blit.blend_over(card_px, wa << 24)
+                                            card_px = color.blend_over(card_px, wa << 24)
                                         end
                                     end
                                 end
@@ -3685,9 +3685,9 @@ region text
                             if w_key_q16 > 0 then
                                 if w_key_q16 > 65536 then w_key_q16 = 65536 end
                                 local w_key_u8: u32 = (((w_key_q16 * 255) + 32768) >> 16) as u32
-                                local ka: u32 = blit.mul255(keyline_a, w_key_u8)
+                                local ka: u32 = color.mul255(keyline_a, w_key_u8)
                                 if ka > 0 then
-                                    card_px = blit.blend_over(card_px, ka << 24)
+                                    card_px = color.blend_over(card_px, ka << 24)
                                 end
                             end
                         end
@@ -3696,7 +3696,7 @@ region text
                             card_px = scale_premul(card_px, final_op)
                         end
 
-                        dst = blit.blend_over(dst, card_px)
+                        dst = color.blend_over(dst, card_px)
                         touched = true
                     end
                 end
@@ -3833,8 +3833,8 @@ region text
             local card_y: i32 = spec.iy + (((spec.ih - sh_dy) - ch) >> 1)
             local card_r: i32 = i32_max(1, math.scale_q16(2, sc))
             if is_framed then
-                local sh_a_max: u32 = blit.mul255(48, spec.base_op as u32)
-                if dark_g then sh_a_max = blit.mul255(96, spec.base_op as u32) end
+                local sh_a_max: u32 = color.mul255(48, spec.base_op as u32)
+                if dark_g then sh_a_max = color.mul255(96, spec.base_op as u32) end
                 local sh_g: effects.ShadowSpec = {
                     x = card_x, y = card_y, width = cw, height = ch,
                     corner_radius = card_r, offset_y = sh_dy, spread = sh_blur_px,
@@ -3910,13 +3910,13 @@ region text
             rp.vellum_col   = 0xFF2B2D31
             rp.keyline_a    = 0x80
             rp.well_hair_a  = 0x2E
-            rp.sh_alpha_max = blit.mul255(96, rp.base_op)
+            rp.sh_alpha_max = color.mul255(96, rp.base_op)
         else
             rp.matte_col    = 0xFFFFFFFF
             rp.vellum_col   = 0xFFF4F4F2
             rp.keyline_a    = 0x24
             rp.well_hair_a  = 0x0F
-            rp.sh_alpha_max = blit.mul255(48, rp.base_op)
+            rp.sh_alpha_max = color.mul255(48, rp.base_op)
         end
         rp.is_framed = spec.framed
         if is_sel then rp.is_sel = 1 end
@@ -4106,9 +4106,9 @@ region text
                         if w_bdr_q16 > 0 then
                             if w_bdr_q16 > 65536 then w_bdr_q16 = 65536 end
                             local w_bdr_u8: u32 = (((w_bdr_q16 * 255) + 32768) >> 16) as u32
-                            local ba: u32 = blit.mul255(115, w_bdr_u8)
+                            local ba: u32 = color.mul255(115, w_bdr_u8)
                             if ba > 0 then
-                                col = blit.blend_over(col, blit.premul_rgb(0x00987124, ba))
+                                col = color.blend_over(col, color.premul_rgb(0x00987124, ba))
                             end
                         end
                         if cov_u8 < 255 then
@@ -4208,7 +4208,7 @@ region text
             if w_lip_q16 > 0 then
                 if w_lip_q16 > 65536 then w_lip_q16 = 65536 end
                 local w_lip_u8: u32 = (((w_lip_q16 * 255) + 32768) >> 16) as u32
-                lip_a = blit.mul255(0x90, w_lip_u8)
+                lip_a = color.mul255(0x90, w_lip_u8)
             end
 
             local row_off: u64 = (py as u64) * stride
@@ -4232,9 +4232,9 @@ region text
                             if t_sh > 255 then t_sh = 255 end
                             t_sh = ((t_sh * t_sh) + 128) >> 8
                         end
-                        local sa: u32 = blit.mul255(blit.mul255(0x24, t_sh as u32), dst_a)
+                        local sa: u32 = color.mul255(color.mul255(0x24, t_sh as u32), dst_a)
                         if sa > 0 then
-                            dst = blit.blend_over(dst, sa << 24)
+                            dst = color.blend_over(dst, sa << 24)
                             touched = true
                         end
                     end
@@ -4248,21 +4248,21 @@ region text
                     if cov_u8 > 0 then
                         local col: u32 = flap_fill
                         if lip_a > 0 and d_flap < -32768 then
-                            col = blit.blend_over(col, blit.premul_rgb(0x00FFFFFF, lip_a))
+                            col = color.blend_over(col, color.premul_rgb(0x00FFFFFF, lip_a))
                         end
                         local w_bdr_q16: i64 = d_flap + 98304
                         if w_bdr_q16 > 0 then
                             if w_bdr_q16 > 65536 then w_bdr_q16 = 65536 end
                             local w_bdr_u8: u32 = (((w_bdr_q16 * 255) + 32768) >> 16) as u32
-                            local ba: u32 = blit.mul255(0x88, w_bdr_u8)
+                            local ba: u32 = color.mul255(0x88, w_bdr_u8)
                             if ba > 0 then
-                                col = blit.blend_over(col, blit.premul_rgb(0x00987124, ba))
+                                col = color.blend_over(col, color.premul_rgb(0x00987124, ba))
                             end
                         end
                         if cov_u8 < 255 then
                             col = scale_premul(col, cov_u8)
                         end
-                        dst = blit.blend_over(dst, col)
+                        dst = color.blend_over(dst, col)
                         touched = true
                     end
                 end

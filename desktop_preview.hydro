@@ -2,11 +2,11 @@
 // Shared across Settings (Appearance, Wallpaper, Dock, Displays, Hot Corners) and Onboarding.
 // 100% freestanding, pure-integer, dual-arch portable (`sysv_x64` + `aapcs64`), zero heap allocations.
 
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
 import "std/math/fixed.hydro" as math
-import "./ui_color.asm" as color
-import "./ui_motion.asm" as motion
-import "./ui_surface.asm" as surf
+import "./ui_color.hydro" as color
+import "./ui_motion.hydro" as motion
+import "./ui_surface.hydro" as surf
 import "std/font/glyf.hydro" as font
 import "std/vex/vex.hydro" as vec
 import "./types.hydro" as types
@@ -92,7 +92,7 @@ region text
     function eff_op(a: u8, b: u8): u8
         if b == 255 then return a end
         if a == 0 or b == 0 then return 0 end
-        return blit.mul255(a as u32, b as u32) as u8
+        return color.mul255(a as u32, b as u32) as u8
     end
 
     function set_rect(r: *types.Rect, x: i32, y: i32, w: i32, h: i32)

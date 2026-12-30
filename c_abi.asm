@@ -12,12 +12,14 @@ import "std/arch/cpu.asm" as cpu
 import "std/enc/codec.hydro" as codec
 import "std/compress/deflate.hydro" as deflate
 import "std/image/png.hydro" as png
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
+import "std/bifrost/drivers/cpu_pixel.hydro" as px
+import "std/bifrost/drivers/cpu_pixel_dispatch.hydro" as pxdisp
 import "std/math/fixed.hydro" as math
-import "./ui_color.asm" as color
-import "./ui_motion.asm" as motion
-import "./ui_surface.asm" as surf
-import "./ui_effects.asm" as effects
+import "./ui_color.hydro" as color
+import "./ui_motion.hydro" as motion
+import "./ui_surface.hydro" as surf
+import "./ui_effects.hydro" as effects
 import "std/font/glyf.hydro" as font
 import "std/hash/crc32c.hydro" as crc32c
 import "std/vex/vex.hydro" as vec
@@ -32,7 +34,7 @@ import "./desktop_preview.hydro" as mprev
 import "./render.hydro" as mren
 import "./milotic.hydro" as milotic
 import "./c_api.hydro" as capi
-import "./simd_ops.asm" as msimd
+import "./simd_ops.hydro" as msimd
 
 // ============================================================================
 // Public C ABI Symbol Exports (Zero-Byte Aliases -> Section-Relative STT_FUNC)
@@ -361,7 +363,7 @@ region rodata, alloc, align=16
     emit mren.rodata
     emit milotic.rodata
     emit capi.rodata
-    emit msimd.rodata
+    emit px.rodata
     emit scan.rodata
 end
 
@@ -455,11 +457,12 @@ milotic_paint_quads:
     emit scan.text
     emit scan.text_simd
     emit cpu.text
-    emit msimd.text
+    emit px.text
     if_arch x86_64
-        emit msimd.text_dispatch
-        emit msimd.text_avx2
+        emit px.text_avx2
     end
+    emit pxdisp.text
+    emit msimd.text
     emit blit.text
     emit deflate.text
     emit codec.text

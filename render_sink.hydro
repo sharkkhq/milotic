@@ -5,13 +5,14 @@
 //   - RENDER_BACKEND_GPU_QUADS -> caller-owned UiQuadBatch (zero heap allocations, ctx.surface may be NULL)
 
 import "std/mem.hydro" as mem
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
 import "std/math/fixed.hydro" as math
-import "./ui_surface.asm" as surf
-import "./ui_effects.asm" as effects
+import "./ui_color.hydro" as color
+import "./ui_surface.hydro" as surf
+import "./ui_effects.hydro" as effects
 import "std/font/glyf.hydro" as font
 import "std/vex/vex.hydro" as vec
-import "./simd_ops.asm" as simd_ops
+import "./simd_ops.hydro" as simd_ops
 import "./types.hydro" as types
 
 export struct NineSliceSpec
@@ -364,7 +365,7 @@ region text
         if alpha > 255 then alpha = 255 end
 
         if ((spec.sep_argb >> 24) & 0xFF) ~= 0 and x_start > spec.x then
-            local sa: u32 = blit.mul255((spec.sep_argb >> 24) & 0xFF, alpha)
+            local sa: u32 = color.mul255((spec.sep_argb >> 24) & 0xFF, alpha)
             if sa > 0 then
                 local sep_c: u32 = (sa << 24) | (spec.sep_argb & 0x00FFFFFF)
                 local sq: types.UiQuadInstance = {
@@ -387,7 +388,7 @@ region text
             local sw: i32 = sx1 - sx0
             if sw <= 0 then continue end
             local col: u32 = spec.colors[i as u64]
-            local ca: u32 = blit.mul255((col >> 24) & 0xFF, alpha)
+            local ca: u32 = color.mul255((col >> 24) & 0xFF, alpha)
             if ca == 0 then continue end
             local eff_col: u32 = (ca << 24) | (col & 0x00FFFFFF)
             local r_tr: i32 = 0
@@ -975,10 +976,10 @@ region text
             elseif keep_q8 < 256 then
                 local p: u32 = pixels[idx]
                 local k: u32 = keep_q8 as u32
-                local na: u32 = blit.mul255((p >> 24) & 0xFF, k)
-                local nr: u32 = blit.mul255((p >> 16) & 0xFF, k)
-                local ng: u32 = blit.mul255((p >> 8) & 0xFF, k)
-                local nb: u32 = blit.mul255(p & 0xFF, k)
+                local na: u32 = color.mul255((p >> 24) & 0xFF, k)
+                local nr: u32 = color.mul255((p >> 16) & 0xFF, k)
+                local ng: u32 = color.mul255((p >> 8) & 0xFF, k)
+                local nb: u32 = color.mul255(p & 0xFF, k)
                 pixels[idx] = (na << 24) | (nr << 16) | (ng << 8) | nb
             end
         end

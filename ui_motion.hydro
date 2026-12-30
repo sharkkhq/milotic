@@ -1,0 +1,488 @@
+// ui_motion.hydro — Milotic UI Motion Helpers over Sapphire `std/bifrost/motion.hydro`
+// 100% freestanding, pure integer, zero inline assembly, 0 bytes emitted on import.
+// Regions: text
+
+module_version 1, 0, 0
+
+import "std/bifrost/motion.hydro" as sm
+
+// ---- Constants ----
+
+export const Q16_ONE: u32               = sm.Q16_ONE
+export const FRAME_NS: u64              = 16000000
+export const SCROLL_HALF_LIFE_MS: u32   = 45
+export const SCROLL_SETTLE_Q8: u32      = 64
+export const DURATION_FAST_MS: u32      = 90
+export const DURATION_STANDARD_MS: u32  = 120
+export const DURATION_EMPHASIS_MS: u32  = 160
+export const DURATION_WALLPAPER_MS: u32 = 220
+
+export const APPEAR_MORPH_NS: u64        = 160000000
+export const SCROLLBAR_SETTLE_Q16: u32   = 512
+export const SCROLLBAR_SHOW_HL_MS: u32   = 35
+export const SCROLLBAR_HIDE_HL_MS: u32   = 110
+export const SCROLLBAR_EXPAND_HL_MS: u32 = 45
+export const TWEEN_SEED_Q16: u32         = 4096
+
+export const TWEEN_FLAG_ACTIVE: u32  = 1
+export const TWEEN_FLAG_CLOSING: u32 = 2
+
+export const TWEEN_STEP_CHANGED: u32        = 1
+export const TWEEN_STEP_FINISHED_CLOSE: u32 = 2
+export const TWEEN_STEP_ACTIVE: u32         = 4
+
+// ---- Struct Re-Export & Milotic UI Motion Structs ----
+
+export type SmoothScroller = sm.SmoothScroller
+
+export struct ScrollbarSpec
+	track_pos:    i32
+	track_len:    i32
+	min_thumb:    i32
+	inverted:     u32
+	viewport_len: u32
+	content_len:  u32
+	pos_q8:       i32
+	_pad:         u32
+end
+
+const assert(sizeof(ScrollbarSpec) == 32)
+const assert(alignof(ScrollbarSpec) == 4)
+const assert(offsetof(ScrollbarSpec, track_pos) == 0)
+const assert(offsetof(ScrollbarSpec, track_len) == 4)
+const assert(offsetof(ScrollbarSpec, min_thumb) == 8)
+const assert(offsetof(ScrollbarSpec, inverted) == 12)
+const assert(offsetof(ScrollbarSpec, viewport_len) == 16)
+const assert(offsetof(ScrollbarSpec, content_len) == 20)
+const assert(offsetof(ScrollbarSpec, pos_q8) == 24)
+const assert(offsetof(ScrollbarSpec, _pad) == 28)
+
+export struct Tween
+	val_q16:    u32
+	from_q16:   u32
+	target_q16: u32
+	flags:      u32
+	start_ns:   u64
+	dur_ns:     u64
+end
+
+const assert(sizeof(Tween) == 32)
+const assert(alignof(Tween) == 8)
+const assert(offsetof(Tween, val_q16) == 0)
+const assert(offsetof(Tween, from_q16) == 4)
+const assert(offsetof(Tween, target_q16) == 8)
+const assert(offsetof(Tween, flags) == 12)
+const assert(offsetof(Tween, start_ns) == 16)
+const assert(offsetof(Tween, dur_ns) == 24)
+
+export struct AppearanceMorph
+	theme:        u32
+	prev_theme:   u32
+	accent:       u32
+	prev_accent:  u32
+	progress_q16: u32
+	active:       u32
+	start_ns:     u64
+end
+
+const assert(sizeof(AppearanceMorph) == 32)
+const assert(alignof(AppearanceMorph) == 8)
+const assert(offsetof(AppearanceMorph, theme) == 0)
+const assert(offsetof(AppearanceMorph, prev_theme) == 4)
+const assert(offsetof(AppearanceMorph, accent) == 8)
+const assert(offsetof(AppearanceMorph, prev_accent) == 12)
+const assert(offsetof(AppearanceMorph, progress_q16) == 16)
+const assert(offsetof(AppearanceMorph, active) == 20)
+const assert(offsetof(AppearanceMorph, start_ns) == 24)
+
+region text, exec, align=16
+	emit sm.text
+
+	// ---- Re-exported helpers from std/bifrost/motion.hydro ----
+
+	export function ease_out_cubic(t_q16: u32): u32
+		return sm.ease_out_cubic(t_q16)
+	end
+
+	export function ease_in_out_cubic(t_q16: u32): u32
+		return sm.ease_in_out_cubic(t_q16)
+	end
+
+	export function ease_out_quad(t_q16: u32): u32
+		return sm.ease_out_quad(t_q16)
+	end
+
+	export function progress_q16(elapsed_ns: u64, duration_ns: u64): u32
+		return sm.progress_q16(elapsed_ns, duration_ns)
+	end
+
+	export function lerp_i32(start: i32, end_val: i32, t_q16: u32): i32
+		return sm.lerp_i32(start, end_val, t_q16)
+	end
+
+	export function lerp_u32(start: u32, end_val: u32, t_q16: u32): u32
+		return sm.lerp_u32(start, end_val, t_q16)
+	end
+
+	export function step_toward_q16(cur: i32, target: i32, dt_ms: u32, half_life_ms: u32): i32
+		return sm.step_toward_q16(cur, target, dt_ms, half_life_ms)
+	end
+
+	export function scroller_init(s: *SmoothScroller, min_q8: i32, max_q8: i32)
+		sm.scroller_init(s, min_q8, max_q8)
+	end
+
+	export function scroller_set_bounds(s: *SmoothScroller, min_q8: i32, max_q8: i32)
+		sm.scroller_set_bounds(s, min_q8, max_q8)
+	end
+
+	export function scroller_impulse(s: *SmoothScroller, delta_q8: i32, now_ns: u64, reduce_motion: u32): u32
+		return sm.scroller_impulse(s, delta_q8, now_ns, reduce_motion)
+	end
+
+	export function scroller_jump(s: *SmoothScroller, pos_q8: i32)
+		sm.scroller_jump(s, pos_q8)
+	end
+
+	export function scroller_step(s: *SmoothScroller, now_ns: u64): u32
+		return sm.scroller_step(s, now_ns)
+	end
+
+	// ---- Milotic UI Motion Helpers ----
+
+	export function wheel_delta_q8(raw_dy: i32, units_per_notch: i32, min_step_q8: i32): i32
+		if raw_dy == 0 or units_per_notch <= 0 then
+			return 0
+		end
+		local neg: bool = raw_dy < 0
+		local abs_dy: u64 = 0
+		if neg then
+			abs_dy = (-(raw_dy as i64)) as u64
+		else
+			abs_dy = raw_dy as u64
+		end
+		local mag: u64 = (abs_dy * units_per_notch as u64 * 256) / 120
+		if min_step_q8 > 0 and mag < min_step_q8 as u64 then
+			mag = min_step_q8 as u64
+		end
+		if neg then
+			return (-(mag as i64)) as i32
+		end
+		return mag as i32
+	end
+
+	export function scrollbar_thumb(spec: *const ScrollbarSpec): (i32, i32)
+		if spec == nil then
+			return 0, 0
+		end
+		local track_pos: i64 = spec.track_pos as i64
+		local track_len: i64 = spec.track_len as i64
+		local vp: u64 = spec.viewport_len as u64
+		local ct: u64 = spec.content_len as u64
+		if track_len <= 0 or vp == 0 or ct <= vp then
+			return track_pos as i32, 0
+		end
+
+		local thumb_len: i64 = ((track_len as u64 * vp) / ct) as i64
+		local min_t: i64 = spec.min_thumb as i64
+		if min_t > 0 and thumb_len < min_t then
+			thumb_len = min_t
+		end
+		if thumb_len > track_len then
+			thumb_len = track_len
+		end
+
+		local travel: i64 = track_len - thumb_len
+		local max_scroll_q8: u64 = (ct - vp) << 8
+
+		local pos_v: u64 = 0
+		if spec.pos_q8 > 0 then
+			pos_v = spec.pos_q8 as u64
+			if pos_v > max_scroll_q8 then
+				pos_v = max_scroll_q8
+			end
+		end
+
+		local off: i64 = 0
+		if travel > 0 and max_scroll_q8 > 0 then
+			off = ((pos_v * travel as u64) / max_scroll_q8) as i64
+		end
+
+		local thumb_pos: i64 = track_pos
+		if spec.inverted ~= 0 then
+			thumb_pos = track_pos + travel - off
+		else
+			thumb_pos = track_pos + off
+		end
+		return thumb_pos as i32, thumb_len as i32
+	end
+
+	export function scrollbar_drag_pos_q8(spec: *const ScrollbarSpec, pointer: i32, drag_offset: i32): i32
+		if spec == nil then
+			return 0
+		end
+		local _, thumb_len = scrollbar_thumb(spec)
+		if thumb_len <= 0 then
+			return 0
+		end
+		local travel: i64 = spec.track_len as i64 - thumb_len as i64
+		if travel <= 0 then
+			return 0
+		end
+		local rel: i64 = pointer as i64 - drag_offset as i64 - spec.track_pos as i64
+		if rel < 0 then
+			rel = 0
+		elseif rel > travel then
+			rel = travel
+		end
+		if spec.inverted ~= 0 then
+			rel = travel - rel
+		end
+		local ct: u64 = spec.content_len as u64
+		local vp: u64 = spec.viewport_len as u64
+		if ct <= vp then
+			return 0
+		end
+		local max_scroll_q8: u64 = (ct - vp) << 8
+		local res: u64 = (rel as u64 * max_scroll_q8) / travel as u64
+		if res > 0x7FFFFFFF then
+			res = 0x7FFFFFFF
+		end
+		return res as i32
+	end
+
+	export function tween_init(tw: *Tween, initial_q16: u32)
+		if tw == nil then
+			return
+		end
+		local init_v: u32 = initial_q16
+		if init_v > Q16_ONE then
+			init_v = Q16_ONE
+		end
+		tw.val_q16 = init_v
+		tw.from_q16 = init_v
+		tw.target_q16 = init_v
+		tw.flags = 0
+		tw.start_ns = 0
+		tw.dur_ns = 0
+	end
+
+	export function tween_set(tw: *Tween, target_q16: u32, dur_ns: u64, now_ns: u64, reduce_motion: u32)
+		if tw == nil then
+			return
+		end
+		local tgt: u32 = target_q16
+		if tgt > Q16_ONE then
+			tgt = Q16_ONE
+		end
+		local cur: u32 = tw.val_q16
+		if reduce_motion ~= 0 or dur_ns == 0 or now_ns == 0 or cur == tgt then
+			tw.val_q16 = tgt
+			tw.from_q16 = tgt
+			tw.target_q16 = tgt
+			tw.flags = 0
+			tw.start_ns = 0
+			tw.dur_ns = 0
+			return
+		end
+		tw.from_q16 = cur
+		tw.target_q16 = tgt
+		tw.start_ns = now_ns
+		tw.dur_ns = dur_ns
+		local flags: u32 = TWEEN_FLAG_ACTIVE
+		if tgt == 0 then
+			flags = flags | TWEEN_FLAG_CLOSING
+		end
+		tw.flags = flags
+		if cur == 0 and tgt == Q16_ONE then
+			tw.val_q16 = TWEEN_SEED_Q16
+		end
+	end
+
+	export function tween_snap(tw: *Tween)
+		if tw == nil then
+			return
+		end
+		local tgt: u32 = tw.target_q16
+		tw.val_q16 = tgt
+		tw.from_q16 = tgt
+		tw.flags = 0
+		tw.start_ns = 0
+		tw.dur_ns = 0
+	end
+
+	export function tween_step(tw: *Tween, now_ns: u64, reduce_motion: u32): u32
+		if tw == nil then
+			return 0
+		end
+		local flags: u32 = tw.flags
+		if (flags & TWEEN_FLAG_ACTIVE) == 0 then
+			return 0
+		end
+		local old_val: u32 = tw.val_q16
+		local was_close: bool = (flags & TWEEN_FLAG_CLOSING) ~= 0
+		local dur: u64 = tw.dur_ns
+
+		if reduce_motion == 0 and dur > 0 then
+			local elapsed: u64 = 0
+			if now_ns > tw.start_ns then
+				elapsed = now_ns - tw.start_ns
+			end
+			if elapsed < dur then
+				local p: u32 = sm.progress_q16(elapsed, dur)
+				local e: u32 = sm.ease_out_cubic(p)
+				local v: u32 = sm.lerp_u32(tw.from_q16, tw.target_q16, e)
+				if tw.from_q16 == 0 and tw.target_q16 == Q16_ONE and v < TWEEN_SEED_Q16 then
+					v = TWEEN_SEED_Q16
+				end
+				tw.val_q16 = v
+				local mask: u32 = TWEEN_STEP_ACTIVE
+				if v ~= old_val then
+					mask = mask | TWEEN_STEP_CHANGED
+				end
+				return mask
+			end
+		end
+
+		local tgt: u32 = tw.target_q16
+		tw.val_q16 = tgt
+		tw.from_q16 = tgt
+		tw.flags = 0
+		tw.start_ns = 0
+		tw.dur_ns = 0
+		local mask: u32 = 0
+		if tgt ~= old_val then
+			mask = mask | TWEEN_STEP_CHANGED
+		end
+		if was_close then
+			mask = mask | TWEEN_STEP_FINISHED_CLOSE
+		end
+		return mask
+	end
+
+	export function tween_alpha_u8(tw: *const Tween): u32
+		if tw == nil then
+			return 0
+		end
+		local v: u64 = (tw.val_q16 as u64 * 255 + 32768) >> 16
+		if v > 255 then
+			v = 255
+		end
+		return v as u32
+	end
+
+	export function appear_init(m: *AppearanceMorph, theme: u32, accent: u32)
+		if m == nil then
+			return
+		end
+		m.theme = theme
+		m.prev_theme = theme
+		m.accent = accent
+		m.prev_accent = accent
+		m.progress_q16 = Q16_ONE
+		m.active = 0
+		m.start_ns = 0
+	end
+
+	export function appear_set(m: *AppearanceMorph, new_theme: u32, new_accent: u32, now_ns: u64, reduce_motion: u32): u32
+		if m == nil then
+			return 0
+		end
+		if new_theme == m.theme and new_accent == m.accent then
+			return 0
+		end
+		if reduce_motion ~= 0 or now_ns == 0 then
+			m.theme = new_theme
+			m.prev_theme = new_theme
+			m.accent = new_accent
+			m.prev_accent = new_accent
+			m.progress_q16 = Q16_ONE
+			m.active = 0
+			m.start_ns = 0
+			return 1
+		end
+		m.prev_theme = m.theme
+		m.prev_accent = m.accent
+		m.theme = new_theme
+		m.accent = new_accent
+		m.progress_q16 = TWEEN_SEED_Q16
+		m.active = 1
+		m.start_ns = now_ns
+		return 1
+	end
+
+	export function appear_step(m: *AppearanceMorph, now_ns: u64, reduce_motion: u32): u32
+		if m == nil or m.active == 0 then
+			return 0
+		end
+		local old_prog: u32 = m.progress_q16
+		if reduce_motion == 0 then
+			local elapsed: u64 = 0
+			if now_ns > m.start_ns then
+				elapsed = now_ns - m.start_ns
+			end
+			if elapsed < APPEAR_MORPH_NS then
+				local p: u32 = sm.progress_q16(elapsed, APPEAR_MORPH_NS)
+				local e: u32 = sm.ease_out_cubic(p)
+				if e < TWEEN_SEED_Q16 then
+					e = TWEEN_SEED_Q16
+				end
+				m.progress_q16 = e
+				if e ~= old_prog then
+					return 1
+				end
+				return 0
+			end
+		end
+		m.prev_theme = m.theme
+		m.prev_accent = m.accent
+		m.progress_q16 = Q16_ONE
+		m.active = 0
+		return 1
+	end
+
+	export function appear_snap(m: *AppearanceMorph)
+		if m == nil then
+			return
+		end
+		m.prev_theme = m.theme
+		m.prev_accent = m.accent
+		m.progress_q16 = Q16_ONE
+		m.active = 0
+		m.start_ns = 0
+	end
+
+	export function appear_theme_dark_q16(m: *const AppearanceMorph): u32
+		if m == nil then
+			return 0
+		end
+		local cur_dark: u32 = 0
+		if m.theme ~= 0 then
+			cur_dark = 1
+		end
+		if m.active == 0 then
+			if cur_dark ~= 0 then
+				return Q16_ONE
+			end
+			return 0
+		end
+		local prev_dark: u32 = 0
+		if m.prev_theme ~= 0 then
+			prev_dark = 1
+		end
+		if cur_dark == prev_dark then
+			if cur_dark ~= 0 then
+				return Q16_ONE
+			end
+			return 0
+		end
+		local prog: u32 = m.progress_q16
+		if prog > Q16_ONE then
+			prog = Q16_ONE
+		end
+		if cur_dark == 0 then
+			return Q16_ONE - prog
+		end
+		return prog
+	end
+end

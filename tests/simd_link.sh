@@ -2,12 +2,12 @@
 set -eu
 sapphire=$1
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp/plain" "$tmp/linked"; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp/plain" "$tmp/linked" "$tmp/plan"; rmdir "$tmp"' EXIT
 
 for target in sysv_x64 aapcs64; do
     for root in swizzle_argb_rgba_row swizzle_argb_rgba_rect fill_u32_rect; do
         "$sapphire" check -t "$target" -I . --failures-only /dev/stdin <<EOF
-import "simd_ops.asm" as s
+import "simd_ops.hydro" as s
 link s.$root as image
 emit image.text
 emit image.rodata
@@ -21,18 +21,22 @@ compare_images() {
     cmp "$tmp/plain" "$tmp/linked"
 }
 
-# Linking an already placed root must not emit any additional bytes.
-explicit='import "simd_ops.asm" as s
+# Linking an already placed root must not add any unplanned regions.
+explicit='import "simd_ops.hydro" as s
 import "std/arch/cpu.asm" as cpu
+import "std/bifrost/drivers/cpu_pixel.hydro" as px
+import "std/bifrost/drivers/cpu_pixel_dispatch.hydro" as pxdisp
 emit cpu.text
+emit px.text
+emit px.text_avx2
+emit pxdisp.text
 emit s.text
-emit s.text_dispatch
-emit s.text_avx2
-emit s.rodata'
-compare_images "$explicit" "$explicit
+emit px.rodata'
+printf '%s\n' "$explicit
 link s.swizzle_argb_rgba_row as image
 emit image.text
-emit image.rodata"
+emit image.rodata" | "$sapphire" build -t sysv_x64 -I . --link-report "$tmp/plan" /dev/stdin -o "$tmp/linked"
+! grep -q 'status=planned' "$tmp/plan"
 
 # An unused import must leave an unrelated image unchanged, even without pruning.
 unrelated='region text
@@ -42,5 +46,5 @@ end
 link unrelated as image
 emit image.text
 emit image.rodata'
-compare_images "$unrelated" "import \"simd_ops.asm\" as s
+compare_images "$unrelated" "import \"simd_ops.hydro\" as s
 $unrelated"

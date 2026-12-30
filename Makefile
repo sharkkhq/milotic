@@ -50,7 +50,7 @@ CINC_STAGE := $(BUILD_DIR)/inc/chai
 EINC_STAGE := $(BUILD_DIR)/inc/espresso
 
 HYDRO_SRCS          := types.hydro signals.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
-CORE_INPUTS         := simd_ops.asm ui_color.asm ui_effects.asm ui_surface.asm ui_motion.asm $(SAPPHIRE_ROOT)/std/font/glyf.hydro $(SAPPHIRE_ROOT)/std/font/fonts.glyf
+CORE_INPUTS         := simd_ops.hydro ui_color.hydro ui_effects.hydro ui_surface.hydro ui_motion.hydro $(SAPPHIRE_ROOT)/std/font/glyf.hydro $(SAPPHIRE_ROOT)/std/font/fonts.glyf
 ASM_OBJS            := $(HYDRO_SRCS) $(CORE_INPUTS)
 KAHLUA_HYDRO_SRCS   := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS     := $(KAHLUA_HYDRO_SRCS)
@@ -392,21 +392,36 @@ test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_
 	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target aapcs64 --gpu cpu_a64_neon $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_a64 tests/bifrost_milotic_main.asm
 	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target sysv_x64 --gpu amd_rdna2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_amd tests/bifrost_milotic_main.asm
 	chmod +x $(BUILD_DIR)/bifrost_test_cpu_sse2 $(BUILD_DIR)/bifrost_test_cpu_avx2 $(BUILD_DIR)/bifrost_test_cpu_a64 $(BUILD_DIR)/bifrost_test_amd
-	@H_SSE2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
-	 H_AVX2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
-	 echo "  Bifrost CPU SSE2: $$H_SSE2"; \
-	 echo "  Bifrost CPU AVX2: $$H_AVX2"; \
-	 test "$$H_SSE2" = "$$H_AVX2" || (echo "[FAIL] SSE2 != AVX2" >&2; exit 1); \
-	 if command -v qemu-aarch64 >/dev/null 2>&1; then \
-	   H_A64=$$(qemu-aarch64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
+	@if [ "$(HOST_TARGET)" = "aapcs64" ]; then \
+	   H_A64=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
 	   echo "  Bifrost CPU NEON: $$H_A64"; \
-	   test "$$H_SSE2" = "$$H_A64" || (echo "[FAIL] SSE2 != NEON" >&2; exit 1); \
+	   if command -v qemu-x86_64 >/dev/null 2>&1; then \
+	     H_SSE2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
+	     H_AVX2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
+	     echo "  Bifrost CPU SSE2: $$H_SSE2"; \
+	     echo "  Bifrost CPU AVX2: $$H_AVX2"; \
+	     test "$$H_A64" = "$$H_SSE2" || (echo "[FAIL] NEON != SSE2" >&2; exit 1); \
+	     test "$$H_A64" = "$$H_AVX2" || (echo "[FAIL] NEON != AVX2" >&2; exit 1); \
+	   else \
+	     echo "  Bifrost CPU SSE2/AVX2: skipped (qemu-x86_64 not installed on arm64 host)"; \
+	   fi; \
+	 else \
+	   H_SSE2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
+	   H_AVX2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
+	   echo "  Bifrost CPU SSE2: $$H_SSE2"; \
+	   echo "  Bifrost CPU AVX2: $$H_AVX2"; \
+	   test "$$H_SSE2" = "$$H_AVX2" || (echo "[FAIL] SSE2 != AVX2" >&2; exit 1); \
+	   if command -v qemu-aarch64 >/dev/null 2>&1; then \
+	     H_A64=$$(qemu-aarch64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
+	     echo "  Bifrost CPU NEON: $$H_A64"; \
+	     test "$$H_SSE2" = "$$H_A64" || (echo "[FAIL] SSE2 != NEON" >&2; exit 1); \
+	   fi; \
+	   if [ -c /dev/dri/renderD128 ] || [ -c /dev/dri/renderD129 ]; then \
+	     H_AMD=$$($(abspath $(BUILD_DIR))/bifrost_test_amd); \
+	     echo "  Bifrost AMD RDNA2: $$H_AMD"; \
+	   fi; \
 	 fi; \
-	 if [ -c /dev/dri/renderD128 ] || [ -c /dev/dri/renderD129 ]; then \
-	   H_AMD=$$($(abspath $(BUILD_DIR))/bifrost_test_amd); \
-	   echo "  Bifrost AMD RDNA2: $$H_AMD"; \
-	 fi; \
-	 echo "[PASS] Milotic Bifrost Ergo renderer verified across C ABI (static+shared), SSE2, AVX2, ARM64 NEON & live AMD GPU"
+	 echo "[PASS] Milotic Bifrost Ergo renderer verified"
 
 test-vapor: $(KLIB_A)
 	@test -n "$(VAPOR_DIR)" && test -f "$(VAPOR_DIR)/build/libvapor.a" || (echo "[FAIL] sharkkhq/vapor not built; set VAPOR_DIR=/path/to/vapor" >&2; exit 1)
@@ -486,9 +501,9 @@ example-chai: $(CLIB_A)
 
 check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS) | $(INC_STAGE)
 	sh tests/simd_link.sh "$(SAPPHIRE)"
-	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) c_abi.asm
-	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi.asm
-	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.asm
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) c_abi.asm
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi.asm
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.asm
 
 clean:
 	rm -rf $(BUILD_DIR)

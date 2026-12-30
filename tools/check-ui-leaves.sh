@@ -17,7 +17,7 @@ if git grep -n 'user/lib/gfx/' -- '*.asm' '*.hydro'; then
 else
     [[ $? == 1 ]] || exit 1
 fi
-for module in ui_color.asm ui_effects.asm ui_surface.asm ui_motion.asm; do
+for module in ui_color.hydro ui_effects.hydro ui_surface.hydro ui_motion.hydro; do
     awk '/^[[:space:]]*(import|include)[[:space:]]/ && $2 !~ /^"std\// {bad=1}
          /^[[:space:]]*region[[:space:]]+(data|bss)([,[:space:]]|$)/ {bad=1}
          bad {print FILENAME ":" FNR ": unexpected leaf dependency or mutable region: " $0; exit 1}' "$module"

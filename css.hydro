@@ -3,7 +3,7 @@
 // Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via std/draw2d/color.asm.
 
 import "std/math/fixed.hydro" as math
-import "./ui_color.asm" as color
+import "./ui_color.hydro" as color
 import "std/scan.hydro" as scan
 import "./types.hydro" as types
 

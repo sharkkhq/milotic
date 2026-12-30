@@ -4,7 +4,7 @@
 
 import "std/math/fixed.hydro" as math
 import "std/font/glyf.hydro" as font
-import "./ui_motion.asm" as motion
+import "./ui_motion.hydro" as motion
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
 import "./uiml.hydro" as uiml

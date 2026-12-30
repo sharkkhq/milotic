@@ -3,13 +3,13 @@
 // into a freestanding relocatable object / static library (libmilotic.a) with
 // zero libc calls, zero OS syscalls, and zero global mutable state.
 
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
 import "std/math/fixed.hydro" as math
 import "std/mem.hydro" as mem
-import "./ui_color.asm" as color
+import "./ui_color.hydro" as color
 import "std/font/glyf.hydro" as font
-import "./ui_surface.asm" as surf
-import "./ui_effects.asm" as effects
+import "./ui_surface.hydro" as surf
+import "./ui_effects.hydro" as effects
 import "./types.hydro" as types
 import "./signals.hydro" as signals
 import "./css.hydro" as css
@@ -17,7 +17,7 @@ import "./layout.hydro" as lay
 import "./render_sink.hydro" as sink
 import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
-import "./simd_ops.asm" as simd_ops
+import "./simd_ops.hydro" as simd_ops
 
 // Sensible default arena limits when MiloticLimits == NULL or a field is 0
 export const DEF_MAX_NODES: u32        = 1024

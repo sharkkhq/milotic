@@ -6,7 +6,7 @@ import "std/mem.hydro" as mem
 import "std/enc/codec.hydro" as codec
 import "std/image/png.hydro" as png
 import "std/compress/deflate.hydro" as deflate
-import "std/draw2d/blit.hydro" as blit
+import "std/bifrost/surface.hydro" as blit
 if_abi linux
 	import "std/os/linux.asm" as lnx
 end
@@ -17,9 +17,9 @@ import "std/bifrost/ui2d.hydro" as ui2d
 import "std/gpu/cpu/abi.hydro" as cabi
 import "std/arch/cpu.asm" as cpu
 import "std/math/fixed.hydro" as math
-import "../ui_color.asm" as color
-import "../ui_surface.asm" as surf
-import "../ui_effects.asm" as effects
+import "../ui_color.hydro" as color
+import "../ui_surface.hydro" as surf
+import "../ui_effects.hydro" as effects
 import "../types.hydro" as mtypes
 import "std/font/glyf.hydro" as font
 import "std/vex/vex.hydro" as vec

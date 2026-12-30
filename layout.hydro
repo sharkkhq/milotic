@@ -11,7 +11,7 @@
 //     Sweep 4 (Top-Down):  assign final (box_pt.y, box_pt.h, box_px.y, box_px.h) with headroom-weighted Bresenham shrink
 
 import "std/math/fixed.hydro" as math
-import "./ui_motion.asm" as motion
+import "./ui_motion.hydro" as motion
 import "std/font/glyf.hydro" as font
 import "./types.hydro" as types
 
