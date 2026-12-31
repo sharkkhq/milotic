@@ -2255,8 +2255,18 @@ region text
         return parse_impl(sheet, src, src_len, out_diag, 0)
     end
 
+    export function parse_span(sheet: *types.Stylesheet, src: *const types.ByteSpan, out_diag: *types.Diagnostic): u32
+        if src == nil then return types.ERR_INVALID_ARG end
+        return parse_impl(sheet, src.ptr, src.len, out_diag, 0)
+    end
+
     export function parse_append(sheet: *types.Stylesheet, src: *const u8, src_len: u64, out_diag: *types.Diagnostic): u32
         return parse_impl(sheet, src, src_len, out_diag, 1)
+    end
+
+    export function parse_append_span(sheet: *types.Stylesheet, src: *const types.ByteSpan, out_diag: *types.Diagnostic): u32
+        if src == nil then return types.ERR_INVALID_ARG end
+        return parse_impl(sheet, src.ptr, src.len, out_diag, 1)
     end
 
     // ========================================================================

@@ -927,6 +927,12 @@ region text
         return true
     end
 
+    // Borrowed-span entry point (zero retention; preserves C ptr/len `parse` signature)
+    export function parse_span(tree: *types.Tree, src: *const types.ByteSpan, out_diag: *types.Diagnostic): u32
+        if src == nil then return types.ERR_INVALID_ARG end
+        return parse(tree, src.ptr, src.len, out_diag)
+    end
+
     // Public API: Parse strict UIML v1 source into a pre-initialized Tree
     export function parse(tree: *types.Tree, src: *const u8, src_len: u64, out_diag: *types.Diagnostic): u32
         if (tree as u64) == 0 or (src as u64) == 0 then

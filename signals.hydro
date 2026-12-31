@@ -191,6 +191,11 @@ region text
         return link
     end
 
+    export function get_span(tree: *const types.Tree, name: *const types.ByteSpan, result: *Value): u32
+        if name == nil then return types.ERR_INVALID_ARG end
+        return get(tree, name.ptr, name.len, result)
+    end
+
     export function get(tree: *const types.Tree, name: *const u8, len: u64, result: *Value): u32
         if (tree as u64) == 0 or (result as u64) == 0 or not valid(name, len) then return types.ERR_INVALID_ARG end
         result.kind = UNSET

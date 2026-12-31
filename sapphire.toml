@@ -1,10 +1,41 @@
-# Milotic Sapphire v2 Project Manifest
-
+# Milotic UI Toolkit — Sapphire 2.1 Project Manifest
 [project]
 name = "milotic"
-targets = ["sysv_x64", "aapcs64"]
+default = "core"
+targets = ["sysv_x64", "aapcs64", "darwin_x64", "darwin_a64", "win64_x64", "win64_a64"]
 opt = "safe"
+prune = true
+
+[bin.core]
+entry = "c_abi.hydro"
+out = "build/milotic.o"
+emit = "obj"
+opt = "safe"
+prune = true
+
+[bin.media]
+entry = "media/c_media_abi.hydro"
+out = "build/milotic_media.o"
+emit = "obj"
+opt = "safe"
+prune = true
+
+[bin.bifrost_x64]
+entry = "bifrost/c_bifrost_abi_x64.hydro"
+out = "build/milotic_bifrost_x64.o"
+targets = ["sysv_x64", "darwin_x64", "win64_x64"]
+emit = "obj"
+opt = "safe"
+prune = true
+
+[bin.bifrost_a64]
+entry = "bifrost/c_bifrost_abi_a64.hydro"
+out = "build/milotic_bifrost_arm64.o"
+targets = ["aapcs64", "darwin_a64", "win64_a64"]
+emit = "obj"
+opt = "safe"
+prune = true
 
 [check]
-profile = "fast"
-failures_only = true
+profile = "strict"
+max_steps = 200000

@@ -112,6 +112,17 @@ end
 
 region text
 
+	export function is_valid_ident_span(s: *const mtypes.ByteSpan): bool
+		if s == nil then return false end
+		return is_valid_ident(s.ptr, s.len)
+	end
+
+	export function parse_hex_color_span(s: *const mtypes.ByteSpan): (u32, bool)
+		if s == nil then return 0, false end
+		local rgb, ok = parse_hex_color(s.ptr, s.len)
+		return rgb, ok
+	end
+
 	export function copy_bytes(dst: *u8, src: *const u8, len: u64)
 		for i in 0 ..< len do
 			dst[i] = src[i]

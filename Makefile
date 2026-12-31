@@ -116,21 +116,38 @@ KLIB_SO         := $(BUILD_DIR)/libmilotic_kahlua.so
 KOBJ_X64        := $(BUILD_DIR)/milotic_kahlua_x64.o
 KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
+KOBJ_DARWIN_A64 := $(BUILD_DIR)/milotic_kahlua_darwin_a64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
+
+OBJ_DARWIN_A64  := $(BUILD_DIR)/milotic_darwin_a64.o
+OBJ_WIN64_X64   := $(BUILD_DIR)/milotic_win64_x64.obj
+MOBJ_DARWIN_A64 := $(BUILD_DIR)/milotic_media_darwin_a64.o
+MOBJ_WIN64_X64  := $(BUILD_DIR)/milotic_media_win64_x64.obj
+BOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_bifrost_darwin_x64.o
+BOBJ_DARWIN_A64 := $(BUILD_DIR)/milotic_bifrost_darwin_a64.o
+BOBJ_WIN64_X64  := $(BUILD_DIR)/milotic_bifrost_win64_x64.obj
+BOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_bifrost_win64_a64.obj
 
 CLIB_OBJ        := $(BUILD_DIR)/milotic_chai.o
 CLIB_A          := $(BUILD_DIR)/libmilotic_chai.a
 CLIB_SO         := $(BUILD_DIR)/libmilotic_chai.so
 COBJ_X64        := $(BUILD_DIR)/milotic_chai_x64.o
 COBJ_ARM64      := $(BUILD_DIR)/milotic_chai_arm64.o
+COBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_chai_darwin_x64.o
+COBJ_DARWIN_A64 := $(BUILD_DIR)/milotic_chai_darwin_a64.o
+COBJ_WIN64_X64  := $(BUILD_DIR)/milotic_chai_win64_x64.obj
+COBJ_WIN64_A64  := $(BUILD_DIR)/milotic_chai_win64_a64.obj
 
-EBRIDGE_OBJ     := $(BUILD_DIR)/milotic_espresso_bridge.o
-EBRIDGE_X64     := $(BUILD_DIR)/milotic_espresso_bridge_x64.o
-EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
-ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
-ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
+EBRIDGE_OBJ        := $(BUILD_DIR)/milotic_espresso_bridge.o
+EBRIDGE_X64        := $(BUILD_DIR)/milotic_espresso_bridge_x64.o
+EBRIDGE_ARM64      := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
+EBRIDGE_DARWIN_X64 := $(BUILD_DIR)/milotic_espresso_bridge_darwin_x64.o
+EBRIDGE_DARWIN_A64 := $(BUILD_DIR)/milotic_espresso_bridge_darwin_a64.o
+EBRIDGE_WIN64_A64  := $(BUILD_DIR)/milotic_espresso_bridge_win64_a64.obj
+ELIB_A             := $(BUILD_DIR)/libmilotic_espresso.a
+ELIB_SO            := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-abi check-determinism check-all test bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-bindings check-backends check-abi check-determinism check-proofs check-all test bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 all: lib test
 
@@ -170,11 +187,19 @@ $(OBJ_DARWIN_X64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.c
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.hydro
 
+$(OBJ_DARWIN_A64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(INC_FLAGS) -o $@ c_abi.hydro
+
+$(OBJ_WIN64_X64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_x64 $(INC_FLAGS) -o $@ c_abi.hydro
+
 $(OBJ_WIN64_A64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.hydro
 
-lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_WIN64_A64) $(LIB_A) $(LIB_SO)
+lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_DARWIN_A64) $(OBJ_WIN64_X64) $(OBJ_WIN64_A64) $(LIB_A) $(LIB_SO)
 
 # ---- Optional Batteries-Included Milotic + Kahlua Lua 5.5 Package ----
 
@@ -205,11 +230,15 @@ $(KOBJ_DARWIN_X64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) 
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 
+$(KOBJ_DARWIN_A64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
+
 $(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 
-kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
+kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_DARWIN_A64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
 test: $(LIB_A) $(LIB_SO)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/height_index_test.c -o $(BUILD_DIR)/height_index_test
@@ -366,11 +395,19 @@ $(MOBJ_DARWIN_X64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 
+$(MOBJ_DARWIN_A64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
+
+$(MOBJ_WIN64_X64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_x64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
+
 $(MOBJ_WIN64_A64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 
-media-all: $(MOBJ_X64) $(MOBJ_ARM64) $(MOBJ_DARWIN_X64) $(MOBJ_WIN64_A64) $(MLIB_A) $(MLIB_SO)
+media-all: $(MOBJ_X64) $(MOBJ_ARM64) $(MOBJ_DARWIN_X64) $(MOBJ_DARWIN_A64) $(MOBJ_WIN64_X64) $(MOBJ_WIN64_A64) $(MLIB_A) $(MLIB_SO)
 
 test-media: $(LIB_A) $(MLIB_A) $(MLIB_SO)
 	@mkdir -p $(BUILD_DIR)
@@ -404,7 +441,23 @@ $(BOBJ_ARM64): bifrost/c_bifrost_abi_a64.hydro $(BIFROST_ASM_OBJS)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_a64.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
+$(BOBJ_DARWIN_X64): bifrost/c_bifrost_abi_x64.hydro $(BIFROST_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_x64.hydro
+
+$(BOBJ_DARWIN_A64): bifrost/c_bifrost_abi_a64.hydro $(BIFROST_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_a64.hydro
+
+$(BOBJ_WIN64_X64): bifrost/c_bifrost_abi_x64.hydro $(BIFROST_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_x64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_x64.hydro
+
+$(BOBJ_WIN64_A64): bifrost/c_bifrost_abi_a64.hydro $(BIFROST_ASM_OBJS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_a64.hydro
+
+bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BOBJ_DARWIN_X64) $(BOBJ_DARWIN_A64) $(BOBJ_WIN64_X64) $(BOBJ_WIN64_A64) $(BLIB_A) $(BLIB_SO)
 
 test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) tests/bifrost_milotic_rt.hydro tests/bifrost_milotic_main_a64.hydro tests/bifrost_milotic_main_x64.hydro
 	@mkdir -p $(BUILD_DIR)
@@ -465,6 +518,18 @@ $(EBRIDGE_ARM64): espresso/c_espresso_abi.hydro $(ESPRESSO_ASM_OBJS) espresso/sd
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.hydro
 
+$(EBRIDGE_DARWIN_X64): espresso/c_espresso_abi_x64.hydro $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi_x64.hydro
+
+$(EBRIDGE_DARWIN_A64): espresso/c_espresso_abi.hydro $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.hydro
+
+$(EBRIDGE_WIN64_A64): espresso/c_espresso_abi.hydro $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.hydro
+
 $(ELIB_A): $(LIB_OBJ) $(EBRIDGE_OBJ)
 	rm -f $@ && $(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
 
@@ -473,7 +538,7 @@ $(ELIB_SO): $(LIB_OBJ) $(EBRIDGE_OBJ)
 
 espresso: $(ELIB_A) $(ELIB_SO)
 
-espresso-all: $(OBJ_X64) $(OBJ_ARM64) $(EBRIDGE_X64) $(EBRIDGE_ARM64) $(ELIB_A) $(ELIB_SO)
+espresso-all: $(OBJ_X64) $(OBJ_ARM64) $(EBRIDGE_X64) $(EBRIDGE_ARM64) $(EBRIDGE_DARWIN_X64) $(EBRIDGE_DARWIN_A64) $(EBRIDGE_WIN64_A64) $(ELIB_A) $(ELIB_SO)
 
 test-espresso: $(ELIB_A) $(ELIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_espresso_test.c $(ELIB_A) -o $(BUILD_DIR)/c_espresso_test_static
@@ -502,6 +567,22 @@ $(COBJ_ARM64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_AS
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
+$(COBJ_DARWIN_X64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
+
+$(COBJ_DARWIN_A64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_a64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
+
+$(COBJ_WIN64_X64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_x64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
+
+$(COBJ_WIN64_A64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
+
 $(CLIB_A): $(CLIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
@@ -510,7 +591,7 @@ $(CLIB_SO): $(CLIB_OBJ)
 
 chai: $(CLIB_A) $(CLIB_SO)
 
-chai-all: $(COBJ_X64) $(COBJ_ARM64) $(CLIB_A) $(CLIB_SO)
+chai-all: $(COBJ_X64) $(COBJ_ARM64) $(COBJ_DARWIN_X64) $(COBJ_DARWIN_A64) $(COBJ_WIN64_X64) $(COBJ_WIN64_A64) $(CLIB_A) $(CLIB_SO)
 
 test-chai: $(CLIB_A) $(CLIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_chai_test.c $(CLIB_A) -o $(BUILD_DIR)/c_chai_test_static
@@ -532,6 +613,31 @@ check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS)
 check-leaves:
 	SAPPHIRE="$(SAPPHIRE)" bash tools/check-ui-leaves.sh
 
+check-bindings:
+	@if [ -n "$(KAHLUA_DIR)" ] && [ -d "$(KAHLUA_DIR)/kahlua" ]; then \
+		$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target $(HOST_TARGET) $(KINC_FLAGS) kahlua/c_kahlua_abi.hydro; \
+	fi
+	@if [ -n "$(CHAI_DIR)" ] && [ -d "$(CHAI_DIR)/chai" ]; then \
+		$(MAKE) --no-print-directory BUILD_DIR=$(BUILD_DIR) chai; \
+		if command -v readelf >/dev/null 2>&1 && readelf -d "$(CLIB_SO)" | grep -q TEXTREL; then \
+			echo "[FAIL] $(CLIB_SO) contains DT_TEXTREL" >&2; exit 1; \
+		fi; \
+	fi
+	@if [ -n "$(ESPRESSO_DIR)" ] && [ -d "$(ESPRESSO_DIR)/espresso" ]; then \
+		$(MAKE) --no-print-directory BUILD_DIR=$(BUILD_DIR) espresso; \
+		if command -v readelf >/dev/null 2>&1 && readelf -d "$(ELIB_SO)" | grep -q TEXTREL; then \
+			echo "[FAIL] $(ELIB_SO) contains DT_TEXTREL" >&2; exit 1; \
+		fi; \
+	fi
+	@echo "[PASS] Scripting binding roots checked"
+
+check-backends:
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64 $(INC_FLAGS) bifrost/c_bifrost_abi_x64.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi_a64.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --prune --failures-only --target sysv_x64 $(INC_FLAGS) tests/bifrost_milotic_main_x64.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --prune --failures-only --target aapcs64 $(INC_FLAGS) tests/bifrost_milotic_main_a64.hydro
+	@echo "[PASS] Bifrost backend roots checked"
+
 check-abi: $(LIB_SO) $(MLIB_SO) $(BLIB_SO)
 	@for so in $(LIB_SO) $(MLIB_SO) $(BLIB_SO); do \
 		if command -v readelf >/dev/null 2>&1 && readelf -d "$$so" | grep -q TEXTREL; then \
@@ -548,7 +654,15 @@ check-determinism: c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.c
 	rm -f $(BUILD_DIR)/det1.o $(BUILD_DIR)/det2.o
 	@echo "[PASS] Deterministic object emission verified"
 
-check-all: check check-leaves check-abi check-determinism
+check-proofs: tests/milotic_proofs.asm tests/p2_spans_types_test.hydro
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) prove --target sysv_x64,aapcs64 tests/milotic_proofs.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/p2_spans_types_test tests/p2_spans_types_test.hydro
+	chmod +x $(BUILD_DIR)/p2_spans_types_test
+	$(abspath $(BUILD_DIR))/p2_spans_types_test
+	@echo "[PASS] Local SMT proofs & P2 spans/distinct-types verified"
+
+check-all: check check-leaves check-bindings check-backends check-abi check-determinism check-proofs
 
 clean:
 	rm -rf $(BUILD_DIR)

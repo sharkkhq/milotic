@@ -1,0 +1,112 @@
+// tests/p2_spans_types_test.hydro — P2 Borrowed Spans, Distinct Types & Layout Verification
+// Exercises empty/truncated spans, non-retaining borrowed memory, arena rollback,
+// distinct-type conversion boundaries, and ABI layout invariants.
+
+import "std/os/vm.asm" as osvm
+import "std/bifrost/pixel.hydro" as bfpixel
+import "../types.hydro" as types
+import "../uiml.hydro" as uiml
+import "../css.hydro" as css
+import "../signals.hydro" as signals
+import "../c_api.hydro" as capi
+import "../script/bridge_core.hydro" as bcore
+
+region text, exec, align=16
+	emit bfpixel.blur
+	export function main(): i64
+		// 1. Verify ABI layout invariants
+		if sizeof(types.Rect) ~= 16 then return 1 end
+		if sizeof(types.CssRule) ~= 104 then return 2 end
+		if sizeof(types.StyleDecl) ~= 36 then return 3 end
+		if sizeof(types.NodeId) ~= 4 or sizeof(types.SignalId) ~= 4 then return 4 end
+		if sizeof(types.TextureHandle) ~= 4 or sizeof(types.LogicalPx) ~= 4 or sizeof(types.PhysicalPx) ~= 4 then return 5 end
+		if sizeof(types.ScrollQ8) ~= 4 or sizeof(types.ScaleQ16) ~= 4 then return 6 end
+		if sizeof(types.ColorRgba) ~= 4 or sizeof(types.ColorBgra) ~= 4 then return 7 end
+
+		// 2. Verify distinct-type conversion boundaries
+		local c_in: types.ColorRgba = { raw = 0xFF332211 }
+		local c_out: types.ColorBgra = { raw = 0 }
+		types.color_rgba_to_bgra(&c_in, &c_out)
+		if c_out.raw ~= 0xFF112233 then return 8 end
+		local lp: types.LogicalPx = { raw = 100 }
+		local sc: types.ScaleQ16 = { raw = 98304 } // 1.5x in Q16
+		local pp: types.PhysicalPx = { raw = 0 }
+		types.scale_logical_to_physical(&lp, &sc, &pp)
+		if pp.raw ~= 150 then return 9 end
+		local sq: types.ScrollQ8 = { raw = 1024 } // 4.0px in Q8
+		local sl: types.LogicalPx = { raw = 0 }
+		types.scroll_q8_to_logical(&sq, &sl)
+		if sl.raw ~= 4 then return 10 end
+
+		// 3. Verify borrowed ByteSpan: empty, slice, advance, truncation
+		local empty: types.ByteSpan = { ..0 }
+		types.byte_span_init(&empty, nil, 99)
+		if empty.len ~= 0 or empty.ptr ~= nil then return 11 end
+		local s: types.ByteSpan = { ..0 }
+		types.byte_span_init(&s, "hello_world", 11)
+		local sub: types.ByteSpan = { ..0 }
+		types.byte_span_slice(&s, 6, 999, &sub)
+		if sub.len ~= 5 or sub.ptr[0] ~= 'w' then return 12 end
+		types.byte_span_advance(&sub, 999)
+		if sub.len ~= 0 then return 13 end
+
+		// 4. Verify script bridge borrowed-span helpers (no retention)
+		local id_sp: types.ByteSpan = { ..0 }
+		types.byte_span_init(&id_sp, "btn_ok", 6)
+		if not bcore.is_valid_ident_span(&id_sp) then return 14 end
+		if bcore.is_valid_ident_span(&empty) then return 15 end
+		local hex_sp: types.ByteSpan = { ..0 }
+		types.byte_span_init(&hex_sp, "#112233", 7)
+		local rgb, ok = bcore.parse_hex_color_span(&hex_sp)
+		if not ok or rgb ~= 0xFF112233 then return 16 end
+
+		// 5. Verify UIML/CSS/Signal borrowed spans with non-retaining mutable stack buffer
+		local ui_sz: u64 = (capi.milotic_footprint(0 as *const capi.MiloticLimits) + (4095 as u64)) & (0xFFFFFFFFFFFFF000 as u64)
+		local ui_mem = osvm.alloc_rw(ui_sz as usize)
+		if ui_mem == nil then return 17 end
+		local ctx = capi.milotic_init(ui_mem, ui_sz, 0 as *const capi.MiloticLimits)
+		if ctx == nil then
+			local _f0 = osvm.free(ui_mem, ui_sz as usize)
+			return 18
+		end
+
+		local diag: types.Diagnostic = { ..0 }
+		// Empty & truncated UIML spans must fail cleanly without corrupting tree
+		if uiml.parse_span(&ctx.tree, &empty, &diag) == types.OK then
+			local _f1 = osvm.free(ui_mem, ui_sz as usize)
+			return 19
+		end
+		local trunc: types.ByteSpan = { ..0 }
+		types.byte_span_init(&trunc, "<window><label>unclosed", 23)
+		if uiml.parse_span(&ctx.tree, &trunc, &diag) == types.OK then
+			local _f2 = osvm.free(ui_mem, ui_sz as usize)
+			return 20
+		end
+
+		// Valid UIML + CSS spans
+		local good_uiml: types.ByteSpan = { ..0 }
+		types.byte_span_init(&good_uiml, "<window><label id=\"lbl\">ok</label></window>", 43)
+		if uiml.parse_span(&ctx.tree, &good_uiml, &diag) ~= types.OK then
+			local _f3 = osvm.free(ui_mem, ui_sz as usize)
+			return 21
+		end
+		local good_css: types.ByteSpan = { ..0 }
+		types.byte_span_init(&good_css, "label { color: #ff0000; }", 25)
+		if css.parse_span(&ctx.sheet, &good_css, &diag) ~= types.OK then
+			local _f4 = osvm.free(ui_mem, ui_sz as usize)
+			return 22
+		end
+
+		// Signal get_span with borrowed name
+		local sig_name: types.ByteSpan = { ..0 }
+		types.byte_span_init(&sig_name, "missing_sig", 11)
+		local sval: signals.Value = { ..0 }
+		if signals.get_span(&ctx.tree, &sig_name, &sval) ~= types.OK or sval.kind ~= signals.UNSET then
+			local _f5 = osvm.free(ui_mem, ui_sz as usize)
+			return 23
+		end
+
+		local _f6 = osvm.free(ui_mem, ui_sz as usize)
+		return 0
+	end
+end

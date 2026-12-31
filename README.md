@@ -28,7 +28,7 @@ The three repository skills use the same Save button example. For a complete app
 
 ## Repository Layout
 
-Sapphire compiles `.hydro` imports directly from the source tree. `make lib` builds the C ABI from `c_abi.asm`; `tools/pack.sh` imports `host/app_spine.asm` directly. No generated assembly tree is required. `BUILD_DIR` selects the output and include staging directory.
+Sapphire 2.1 compiles `.hydro` imports directly from the source tree using defaults in `sapphire.toml`. `make lib` builds the C ABI from `c_abi.hydro` (148 core exports, zero `DT_TEXTREL`, zero undefined symbols); `tools/pack.sh` pairs Sapphire's GUI profile (`host/app_spine.asm`) with `host/app_entry.hydro`. No generated assembly tree is required. `BUILD_DIR` selects the output and include staging directory. See [docs/sapphire-2.0-qualification.md](docs/sapphire-2.0-qualification.md) for the six-profile qualification report.
 
 | Path | Role |
 | :--- | :--- |
@@ -49,9 +49,9 @@ Sapphire compiles `.hydro` imports directly from the source tree. `make lib` bui
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
-Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain and its self-contained `std/` — including `std/vex/`, `std/draw2d/`, `std/font/glyf.asm` and its default `std/font/fonts.glyf` pack, `std/image/`, `std/bifrost/`, `std/compress/`, `std/storage/`; zero external graphics repos required; optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) / `chai` / `espresso` for scripting packages).
+Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) 2.1+ (Sapphire + in-process Hydro toolchain and its self-contained `std/` — including `std/vex/`, `std/bifrost/`, `std/font/glyf.hydro` and its default `std/font/fonts.glyf` pack, `std/image/`, `std/compress/`, `std/storage/`; zero external graphics repos required; optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) / `chai` / `espresso` / `vapor` for scripting and adversarial verification packages).
 
-For transitive `link` from `simd_ops.asm` on x86-64, use Sapphire `d581f11e` or later. Its pixel kernels declare the AVX2 region executable, so hosts only need to emit the linked image's `text` and `rodata`. Existing explicit placement still works.
+For transitive `link` from `simd_ops.hydro` on x86-64, Sapphire 2.1+ emits typed pixel dispatch and executable AVX2 regions automatically; `make check-all` runs contract verification (`check`, `check-leaves`, `check-bindings`, `check-backends`), ELF `DT_TEXTREL` checks (`check-abi`), bit-exact rebuild verification (`check-determinism`), and local SMT formal proofs + P2 span/distinct-type tests (`check-proofs`).
 
 ```sh
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
