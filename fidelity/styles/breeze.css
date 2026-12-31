@@ -6,12 +6,12 @@
 
 /* Built-in semantic palette: shared by authored rules and native controls so
  * application overlays override both uniformly. */
-@color accent                   #3DAEE9;
+@color accent                   light-dark(#3DAEE9, #3DAEE9);
 @color accent-100               light-dark(#C2E8FA, #C2E8FA);
 @color accent-300               light-dark(#79C9F0, #79C9F0);
-@color accent-500               #3DAEE9;
-@color accent-700               #2980B9;
-@color accent-900               #1D6FA5;
+@color accent-500               light-dark(#3DAEE9, #3DAEE9);
+@color accent-700               light-dark(#2980B9, #2980B9);
+@color accent-900               light-dark(#1D6FA5, #1D6FA5);
 @color accent-text              light-dark(#155D8E, #79C9F0);
 @color accent-bg                light-dark(#3DAEE938, #3DAEE945);
 @color accent-border            #3DAEE9;
@@ -306,14 +306,15 @@ check-box, radio-button {
     color: @text-primary;
     background: @view-bg;
     border: 1pt @border-strong;
+    accent-color: @accent-700;
     shadow: none;
 }
 check-box { border-radius: 2pt; }
 radio-button { border-radius: 11pt; }
 check-box:active, radio-button:active { background: @active-tint; }
 check-box:checked, radio-button:checked {
-    background: @accent;
-    border: 1pt @accent-700;
+    background: @accent-700;
+    border: 1pt @accent-900;
     accent-color: #FFFFFF;
 }
 switch:disabled, check-box:disabled, radio-button:disabled, slider:disabled, progress-bar:disabled { opacity: 0.45; cursor: default; }

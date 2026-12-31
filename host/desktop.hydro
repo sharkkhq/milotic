@@ -1167,12 +1167,9 @@ region text
         end
 
         // Initial HiDPI scale & OS appearance probe
-        // Note: Win32 PerMonitorV2 delivers physical px; macOS delivers Cocoa points (scale backing fb);
-        // Linux Wayland/X11 delivers surface-local 1:1 coords matching client_w x client_h.
-        if spec.platform_id ~= PLAT_LINUX then
-            local sc: u32 = oswin.backing_scale(&rt.win)
-            if sc >= 128 then rt.scale_q8 = sc end
-        end
+        // Query host HiDPI backing scale across all platforms (Win32 DPI, macOS Retina, Wayland/X11 scale).
+        local sc: u32 = oswin.backing_scale(&rt.win)
+        if sc >= 128 and sc <= 1024 then rt.scale_q8 = sc end
         capi.milotic_set_scale(ui, rt.scale_q8 << 8, 0)
 
         local now_ns: u64 = ostime.clock_monotonic_ns()
@@ -1221,12 +1218,12 @@ region text
                 local vp_h_pt: i32 = ch as i32
                 local fb_w: u32 = cw
                 local fb_h: u32 = ch
-                if rt.platform_id == PLAT_WIN64 then
-                    vp_w_pt = px_to_pt(cw as i32, rt.scale_q8)
-                    vp_h_pt = px_to_pt(ch as i32, rt.scale_q8)
-                elseif rt.platform_id == PLAT_DARWIN then
+                if rt.platform_id == PLAT_DARWIN then
                     fb_w = pt_to_px(cw, rt.scale_q8)
                     fb_h = pt_to_px(ch, rt.scale_q8)
+                else
+                    vp_w_pt = px_to_pt(cw as i32, rt.scale_q8)
+                    vp_h_pt = px_to_pt(ch as i32, rt.scale_q8)
                 end
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
@@ -1266,7 +1263,9 @@ region text
                 end
 
                 if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
+                    local fb_resized: bool = (fb_w ~= rt.fb_w or fb_h ~= rt.fb_h)
                     if ensure_fb(rt, fb_w, fb_h) then
+                        if fb_resized then ui.tree.dirty_full = 1 end
                         local hover: i32 = -1
                         if profile and pointer_inside and not dev.dragging and not tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
                             hover = capi.milotic_inspect_pick(ui, rt.last_x_pt, rt.last_y_pt)
@@ -1347,9 +1346,10 @@ region text
                     capi.milotic_set_maximized(ui, is_max)
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_RESIZE then
-                    if rt.platform_id ~= PLAT_LINUX and iev.c >= 128 then
+                    if iev.c >= 128 and iev.c <= 1024 and (iev.c as u32) ~= rt.scale_q8 then
                         rt.scale_q8 = iev.c as u32
                         capi.milotic_set_scale(ui, rt.scale_q8 << 8, ui.tree.text_scale as u32)
+                        ui.tree.dirty_full = 1
                     end
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_APPEARANCE then
@@ -1357,7 +1357,7 @@ region text
                 elseif iev.kind == wabi.EV_POINTER_MOTION then
                     local x_pt: i32 = iev.a
                     local y_pt: i32 = iev.b
-                    if rt.platform_id == PLAT_WIN64 then
+                    if rt.platform_id ~= PLAT_DARWIN then
                         x_pt = px_to_pt(iev.a, rt.scale_q8)
                         y_pt = px_to_pt(iev.b, rt.scale_q8)
                     end
@@ -1380,7 +1380,7 @@ region text
                 elseif iev.kind == wabi.EV_POINTER_BUTTON then
                     local x_pt: i32 = iev.a
                     local y_pt: i32 = iev.b
-                    if rt.platform_id == PLAT_WIN64 then
+                    if rt.platform_id ~= PLAT_DARWIN then
                         x_pt = px_to_pt(iev.a, rt.scale_q8)
                         y_pt = px_to_pt(iev.b, rt.scale_q8)
                     end

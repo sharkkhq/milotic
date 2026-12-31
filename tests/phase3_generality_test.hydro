@@ -214,7 +214,7 @@ region text, exec, align=16
 		local lu_light_trough: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
 		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
 		local lu_dark_trough: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
-		if lu_light_trough ~= 0xFFD6D3C6 or lu_dark_trough ~= 0xFF444A53 then
+		if lu_light_trough ~= 0xFFD6D2C2 or lu_dark_trough ~= 0xFF252A33 then
 			local _flu2 = osvm.free(ui_mem, ui_sz as usize)
 			return 29
 		end
@@ -227,13 +227,13 @@ region text, exec, align=16
 		end
 		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
 		local trough_light: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
-		if trough_light == 0xFFD6D3C6 then
+		if trough_light == 0xFFD6D2C2 then
 			local _f10 = osvm.free(ui_mem, ui_sz as usize)
 			return 31
 		end
 		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
 		local trough_dark: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
-		if trough_dark == trough_light or trough_dark == 0xFF444A53 then
+		if trough_dark == trough_light or trough_dark == 0xFF252A33 then
 			local _f11 = osvm.free(ui_mem, ui_sz as usize)
 			return 32
 		end

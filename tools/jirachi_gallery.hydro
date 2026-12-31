@@ -8,6 +8,7 @@
 module_version 1, 0, 0
 
 import "../c_api.hydro" as capi
+import "../css.hydro" as mcss
 import "../embedded_assets.hydro" as assets
 import "../types.hydro" as mtypes
 import "std/bifrost/pixel.hydro" as bfpixel
@@ -68,6 +69,16 @@ struct GalleryState
 	reduce_motion: u32
 	win_w:         i32
 	win_h:         i32
+	fb_w:          i32
+	fb_h:          i32
+	prev_w_px:     i32
+	prev_h_px:     i32
+	scale_q8:      u32
+	env_scale_q8:  u32
+	user_zoom_q8:  u32
+	cli_scale_set: u32
+	is_macos:      u32
+	force_full:    u32
 	fb_ptr:        *u32
 	fb_cap:        usize
 	prev_ptr:      *u32
@@ -908,20 +919,128 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bo
 	return true
 end
 
+function px_to_pt(px: i32, scale_q8: u32): i32
+	local s: i64 = scale_q8 as i64
+	if s < 128 then s = 256 end
+	if px >= 0 then return (((px as i64) * 256 + (s >> 1)) / s) as i32 end
+	return (((px as i64) * 256 - (s >> 1)) / s) as i32
+end
+
+function pt_to_px(pt: u32, scale_q8: u32): u32
+	local s: u64 = scale_q8 as u64
+	if s < 128 then s = 256 end
+	local r: u64 = ((pt as u64) * s + 128) >> 8
+	if r < 1 then return 1 end
+	return r as u32
+end
+
+function effective_scale_q8(st: *const GalleryState): u32
+	local bs: u32 = st.scale_q8
+	if bs < 128 then bs = 256 end
+	local uz: u32 = st.user_zoom_q8
+	if uz < 128 then uz = 256 end
+	local eff: u32 = (((bs as u64) * (uz as u64) + 128) >> 8) as u32
+	if eff < 128 then eff = 128 end
+	if eff > 1024 then eff = 1024 end
+	return eff
+end
+
+function parse_decimal_scale_q8(s: *const u8): u32
+	if (s as usize) == 0 or s[0] == 0 then return 0 end
+	local whole: u64 = 0
+	local frac: u64 = 0
+	local frac_div: u64 = 1
+	local in_frac: bool = false
+	local got_digit: bool = false
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c == 46 and not in_frac then
+			in_frac = true
+		elseif c >= 48 and c <= 57 then
+			got_digit = true
+			if not in_frac then
+				whole = whole * 10 + ((c - 48) as u64)
+				if whole > 8 then return 0 end
+			elseif frac_div < 1000 then
+				frac = frac * 10 + ((c - 48) as u64)
+				frac_div = frac_div * 10
+			end
+		else
+			// Reject trailing non-whitespace garbage (e.g. "2garbage" or "1.5.2")
+			while s[i] == 32 or s[i] == 9 do
+				i = i + 1
+			end
+			if s[i] ~= 0 then return 0 end
+			break
+		end
+		i = i + 1
+	end
+	if not got_digit then return 0 end
+	local q8: u64 = whole * 256 + ((frac * 256 + (frac_div >> 1)) / frac_div)
+	if q8 < 128 or q8 > 1024 then return 0 end
+	return q8 as u32
+end
+
+function lookup_env_scale_q8(envp_u64: u64): u32
+	if envp_u64 == 0 then return 0 end
+	local envp: **const u8 = envp_u64 as **const u8
+	local keys: [3]*const u8
+	keys[0] = "MILOTIC_SCALE="
+	keys[1] = "GDK_SCALE="
+	keys[2] = "QT_SCALE_FACTOR="
+	local k: usize = 0
+	while k < 3 do
+		local kl: usize = sstr.len(keys[k])
+		local i: usize = 0
+		while (envp[i] as usize) ~= 0 do
+			local ent: *const u8 = envp[i]
+			local j: usize = 0
+			local matched: bool = true
+			while j < kl do
+				if ent[j] ~= keys[k][j] then
+					matched = false
+					break
+				end
+				j = j + 1
+			end
+			if matched then
+				local sc: u32 = parse_decimal_scale_q8(((ent as usize) + kl) as *const u8)
+				if sc >= 128 then return sc end
+			end
+			i = i + 1
+		end
+		k = k + 1
+	end
+	return 0
+end
+
+function apply_scale(st: *GalleryState)
+	local eff: u32 = effective_scale_q8(st)
+	capi.milotic_set_scale(st.chrome, eff << 8, 0)
+	capi.milotic_set_scale(st.preview, eff << 8, 0)
+	st.chrome.tree.dirty_full = 1
+	st.preview.tree.dirty_full = 1
+	st.force_full = 1
+	st.need_present = 1
+end
+
 function apply_appearance(st: *GalleryState, now_ns: u64)
 	if st.has_policy ~= 0 then
 		capi.milotic_set_host_policy(st.chrome, &st.policy)
 		capi.milotic_set_host_policy(st.preview, &st.policy)
 	end
-	capi.milotic_set_scale(st.chrome, 65536, 0)
+	local eff: u32 = effective_scale_q8(st)
+	capi.milotic_set_scale(st.chrome, eff << 8, 0)
 	capi.milotic_set_appearance(st.chrome, st.theme, st.accent, now_ns)
 	capi.milotic_set_backdrop(st.chrome, 0)
 	capi.milotic_set_reduce_motion(st.chrome, st.reduce_motion)
 
-	capi.milotic_set_scale(st.preview, 65536, 0)
+	capi.milotic_set_scale(st.preview, eff << 8, 0)
 	capi.milotic_set_appearance(st.preview, st.theme, st.accent, now_ns)
 	capi.milotic_set_backdrop(st.preview, st.backdrop)
 	capi.milotic_set_reduce_motion(st.preview, st.reduce_motion)
+	st.force_full = 1
 	st.need_present = 1
 end
 
@@ -978,15 +1097,17 @@ function load_active_specimen(st: *GalleryState): bool
 		err_str("\n")
 		return false
 	end
+	st.force_full = 1
 	st.need_present = 1
 	return true
 end
 
-function ensure_buffers(st: *GalleryState): bool
-	if st.win_w <= SIDEBAR_W + 32 or st.win_h <= HEADER_H + 32 then
+function ensure_buffers(st: *GalleryState, fb_w: i32, fb_h: i32, pw_px: i32, ph_px: i32): bool
+	if fb_w <= 0 or fb_h <= 0 or pw_px <= 0 or ph_px <= 0 then
 		return false
 	end
-	local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
+	local resized: bool = (fb_w ~= st.fb_w) or (fb_h ~= st.fb_h) or (pw_px ~= st.prev_w_px) or (ph_px ~= st.prev_h_px)
+	local fb_bytes: usize = (fb_w as usize) * (fb_h as usize) * 4
 	if fb_bytes > st.fb_cap then
 		if (st.fb_ptr as usize) ~= 0 and st.fb_cap > 0 then
 			vm.free(st.fb_ptr as *u8, st.fb_cap)
@@ -997,10 +1118,9 @@ function ensure_buffers(st: *GalleryState): bool
 			return false
 		end
 		st.fb_cap = fb_bytes
+		resized = true
 	end
-	local pw: i32 = st.win_w - SIDEBAR_W
-	local ph: i32 = st.win_h - HEADER_H
-	local prev_bytes: usize = (pw as usize) * (ph as usize) * 4
+	local prev_bytes: usize = (pw_px as usize) * (ph_px as usize) * 4
 	if prev_bytes > st.prev_cap then
 		if (st.prev_ptr as usize) ~= 0 and st.prev_cap > 0 then
 			vm.free(st.prev_ptr as *u8, st.prev_cap)
@@ -1011,49 +1131,115 @@ function ensure_buffers(st: *GalleryState): bool
 			return false
 		end
 		st.prev_cap = prev_bytes
+		resized = true
+	end
+	if resized then
+		st.fb_w = fb_w
+		st.fb_h = fb_h
+		st.prev_w_px = pw_px
+		st.prev_h_px = ph_px
+		st.force_full = 1
 	end
 	return true
 end
 
-function render_gallery_frame(st: *GalleryState, now_ns: u64): bool
-	if not ensure_buffers(st) then
-		return false
+function fill_u32_solid(dst: *u32, count: usize, argb: u32)
+	local i: usize = 0
+	while i < count do
+		dst[i] = argb
+		i = i + 1
 	end
-	local pw: i32 = st.win_w - SIDEBAR_W
-	local ph: i32 = st.win_h - HEADER_H
+end
 
-	capi.milotic_tick(st.chrome, st.win_w, st.win_h, now_ns)
-	capi.milotic_tick(st.preview, pw, ph, now_ns)
+// Returns (ok, did_paint)
+function render_gallery_frame(st: *GalleryState, now_ns: u64): (bool, bool)
+	local eff: u32 = effective_scale_q8(st)
+	local vp_w_pt: i32 = st.win_w
+	local vp_h_pt: i32 = st.win_h
+	local fb_w: i32 = st.win_w
+	local fb_h: i32 = st.win_h
+	if st.is_macos ~= 0 then
+		// macOS delivers Cocoa points in win_w/win_h: size backing fb by backing scale only,
+		// and scale logical viewport by user zoom.
+		local bs: u32 = st.scale_q8
+		if bs < 128 then bs = 256 end
+		local uz: u32 = st.user_zoom_q8
+		if uz < 128 then uz = 256 end
+		fb_w = pt_to_px(st.win_w as u32, bs) as i32
+		fb_h = pt_to_px(st.win_h as u32, bs) as i32
+		vp_w_pt = px_to_pt(st.win_w, uz)
+		vp_h_pt = px_to_pt(st.win_h, uz)
+	else
+		vp_w_pt = px_to_pt(st.win_w, eff)
+		vp_h_pt = px_to_pt(st.win_h, eff)
+	end
+	if vp_w_pt < 32 then vp_w_pt = 32 end
+	if vp_h_pt < 32 then vp_h_pt = 32 end
 
-	local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
-	smem.zero(st.fb_ptr as *u8, fb_bytes)
-	capi.milotic_paint(st.chrome, st.fb_ptr, st.win_w, st.win_h, st.win_w)
-
-	// Seed preview buffer with the chrome's @window-bg slot so transparent/rounded
-	// specimen pixels composite in linear light over the gallery canvas instead of black.
-	local y: usize = 0
-	local hu: usize = ph as usize
-	local row_bytes: usize = (pw as usize) * 4
-	local dst_stride: usize = st.win_w as usize
-	local src_stride: usize = pw as usize
-	while y < hu do
-		local fb_off: usize = ((y + (HEADER_H as usize)) * dst_stride + (SIDEBAR_W as usize)) * 4
-		local pv_off: usize = (y * src_stride) * 4
-		smem.copy(((st.prev_ptr as usize) + pv_off) as *u8, ((st.fb_ptr as usize) + fb_off) as *const u8, row_bytes)
-		y = y + 1
+	local sidebar_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
+	local header_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
+	local pw_px: i32 = fb_w - sidebar_px
+	local ph_px: i32 = fb_h - header_px
+	local pw_pt: i32 = vp_w_pt - SIDEBAR_W
+	local ph_pt: i32 = vp_h_pt - HEADER_H
+	local has_preview: bool = (pw_px >= 16 and ph_px >= 16 and pw_pt >= 16 and ph_pt >= 16)
+	local alloc_pw: i32 = pw_px
+	local alloc_ph: i32 = ph_px
+	if not has_preview then
+		alloc_pw = 16
+		alloc_ph = 16
 	end
 
-	capi.milotic_paint(st.preview, st.prev_ptr, pw, ph, pw)
-
-	// Blit live specimen preview back into (SIDEBAR_W, HEADER_H)
-	y = 0
-	while y < hu do
-		local dst_off: usize = ((y + (HEADER_H as usize)) * dst_stride + (SIDEBAR_W as usize)) * 4
-		local src_off: usize = (y * src_stride) * 4
-		smem.copy(((st.fb_ptr as usize) + dst_off) as *u8, ((st.prev_ptr as usize) + src_off) as *const u8, row_bytes)
-		y = y + 1
+	if not ensure_buffers(st, fb_w, fb_h, alloc_pw, alloc_ph) then
+		return false, false
 	end
-	return true
+
+	local full: bool = st.force_full ~= 0
+	if full then
+		st.chrome.tree.dirty_full = 1
+		st.preview.tree.dirty_full = 1
+	end
+
+	local ct: u32 = capi.milotic_tick(st.chrome, vp_w_pt, vp_h_pt, now_ns)
+	local pt: u32 = 0
+	if has_preview then
+		pt = capi.milotic_tick(st.preview, pw_pt, ph_pt, now_ns)
+	end
+
+	local chrome_dirty: bool = full or (ct & capi.FRAME_REDRAW) ~= 0 or st.chrome.tree.dirty_full ~= 0 or st.chrome.tree.dirty_count > 0
+	local prev_dirty: bool = has_preview and (full or (pt & capi.FRAME_REDRAW) ~= 0 or st.preview.tree.dirty_full ~= 0 or st.preview.tree.dirty_count > 0)
+
+	// Paint chrome incrementally onto persistent st.fb_ptr (NEVER zero live pixels!)
+	if chrome_dirty then
+		capi.milotic_paint(st.chrome, st.fb_ptr, fb_w, fb_h, fb_w)
+	end
+
+	// Seed preview with opaque @window-bg and paint OVER it so translucent/rounded
+	// specimen pixels composite in linear light with zero flicker and zero alpha drift.
+	if prev_dirty then
+		local bg_px: u32 = mcss.token_color(&st.chrome.tree, mcss.TOK_WINDOW_BG) | 0xFF000000
+		fill_u32_solid(st.prev_ptr, (pw_px as usize) * (ph_px as usize), bg_px)
+		st.preview.tree.dirty_full = 1
+		capi.milotic_paint_over(st.preview, st.prev_ptr, pw_px, ph_px, pw_px)
+	end
+
+	// Blit live specimen preview back into (sidebar_px, header_px) whenever either layer updated
+	if has_preview and (chrome_dirty or prev_dirty) then
+		local y: usize = 0
+		local hu: usize = ph_px as usize
+		local row_bytes: usize = (pw_px as usize) * 4
+		local dst_stride: usize = fb_w as usize
+		local src_stride: usize = pw_px as usize
+		while y < hu do
+			local dst_off: usize = ((y + (header_px as usize)) * dst_stride + (sidebar_px as usize)) * 4
+			local src_off: usize = (y * src_stride) * 4
+			smem.copy(((st.fb_ptr as usize) + dst_off) as *u8, ((st.prev_ptr as usize) + src_off) as *const u8, row_bytes)
+			y = y + 1
+		end
+	end
+
+	st.force_full = 0
+	return true, (chrome_dirty or prev_dirty)
 end
 
 // ---- Chrome Event Dispatch ----
@@ -1186,6 +1372,22 @@ function run_interactive(st: *GalleryState): i64
 		return 1
 	end
 
+	if win.backend_id == wabi.WIN_BACKEND_MACOS then
+		st.is_macos = 1
+	end
+	if st.cli_scale_set == 0 then
+		local esc: u32 = lookup_env_scale_q8(st.envp)
+		if esc >= 128 then st.env_scale_q8 = esc end
+		local bsc: u32 = oswin.backing_scale(&win)
+		if bsc >= 128 and bsc <= 1024 then
+			st.scale_q8 = bsc
+		end
+		if st.scale_q8 == wabi.WIN_SCALE_1X and st.is_macos == 0 and st.env_scale_q8 >= 128 then
+			st.scale_q8 = st.env_scale_q8
+		end
+	end
+	apply_scale(st)
+
 	st.running = 1
 	st.need_present = 1
 
@@ -1195,30 +1397,28 @@ function run_interactive(st: *GalleryState): i64
 		if win_cw > 0 and win_ch > 0 then
 			local nw: i32 = win_cw as i32
 			local nh: i32 = win_ch as i32
-			if nw < SIDEBAR_W + 64 then nw = SIDEBAR_W + 64 end
-			if nw > 4096 then nw = 4096 end
-			if nh < HEADER_H + 64 then nh = HEADER_H + 64 end
-			if nh > 4096 then nh = 4096 end
+			if nw > 16384 then nw = 16384 end
+			if nh > 16384 then nh = 16384 end
 			if nw ~= st.win_w or nh ~= st.win_h then
 				st.win_w = nw
 				st.win_h = nh
+				st.force_full = 1
 				st.need_present = 1
 			end
 		end
 		local now_ns: u64 = ostime.clock_monotonic_ns()
-		if st.need_present ~= 0 then
-			if render_gallery_frame(st, now_ns) then
-				local surf: wabi.Surface = {
-					pixels = st.fb_ptr as u64,
-					width = st.win_w as u32,
-					height = st.win_h as u32,
-					stride_bytes = (st.win_w as u32) * 4,
-					_reserved = 0,
-					byte_len = (st.win_w as u64) * (st.win_h as u64) * 4,
-				}
-				oswin.present(&win, &surf, 0 as *const wabi.DamageRect, wabi.WIN_PRESENT_OPAQUE)
-				st.need_present = 0
-			end
+		local ok_r, did_paint = render_gallery_frame(st, now_ns)
+		if ok_r and (did_paint or st.need_present ~= 0) then
+			local surf: wabi.Surface = {
+				pixels = st.fb_ptr as u64,
+				width = st.fb_w as u32,
+				height = st.fb_h as u32,
+				stride_bytes = (st.fb_w as u32) * 4,
+				_reserved = 0,
+				byte_len = (st.fb_w as u64) * (st.fb_h as u64) * 4,
+			}
+			oswin.present(&win, &surf, 0 as *const wabi.DamageRect, wabi.WIN_PRESENT_OPAQUE)
+			st.need_present = 0
 		end
 
 		local wait_ns: u64 = capi.milotic_next_anim_delay_ns(st.preview, now_ns)
@@ -1235,14 +1435,12 @@ function run_interactive(st: *GalleryState): i64
 			st.running = 0
 			break
 		end
-		oswin.check_resize(&win, 4096, 4096)
-		if wait_ns > 0 then
-			st.need_present = 1
-		end
+		oswin.check_resize(&win, 16384, 16384)
 
 		local iev: wabi.InputEvent
 		while oswin.next_event(&win, &iev) > 0 do
 			local ev_ns: u64 = ostime.clock_monotonic_ns()
+			local eff: u32 = effective_scale_q8(st)
 			if iev.kind == wabi.EV_CLOSE then
 				st.running = 0
 			elseif iev.kind == wabi.EV_EXPOSE then
@@ -1250,37 +1448,82 @@ function run_interactive(st: *GalleryState): i64
 			elseif iev.kind == wabi.EV_RESIZE then
 				local nw: i32 = iev.a
 				local nh: i32 = iev.b
-				if nw < SIDEBAR_W + 64 then nw = SIDEBAR_W + 64 end
-				if nw > 4096 then nw = 4096 end
-				if nh < HEADER_H + 64 then nh = HEADER_H + 64 end
-				if nh > 4096 then nh = 4096 end
-				st.win_w = nw
-				st.win_h = nh
-				st.need_present = 1
+				if nw > 16384 then nw = 16384 end
+				if nh > 16384 then nh = 16384 end
+				if nw > 0 and nh > 0 then
+					st.win_w = nw
+					st.win_h = nh
+				end
+				if st.cli_scale_set == 0 and iev.c >= 128 and iev.c <= 1024 then
+					local next_sc: u32 = iev.c as u32
+					if next_sc == wabi.WIN_SCALE_1X and st.is_macos == 0 and st.env_scale_q8 >= 128 then
+						next_sc = st.env_scale_q8
+					end
+					if next_sc ~= st.scale_q8 then
+						st.scale_q8 = next_sc
+						apply_scale(st)
+					else
+						st.force_full = 1
+						st.need_present = 1
+					end
+				else
+					st.force_full = 1
+					st.need_present = 1
+				end
 			elseif iev.kind == wabi.EV_POINTER_MOTION then
-				st.last_x = iev.a
-				st.last_y = iev.b
+				local x_pt: i32 = iev.a
+				local y_pt: i32 = iev.b
+				local in_preview: bool = false
+				if st.is_macos ~= 0 then
+					local uz: u32 = st.user_zoom_q8
+					if uz < 128 then uz = 256 end
+					x_pt = px_to_pt(iev.a, uz)
+					y_pt = px_to_pt(iev.b, uz)
+					in_preview = (x_pt >= SIDEBAR_W and y_pt >= HEADER_H)
+				else
+					local sb_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
+					local hd_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
+					in_preview = (iev.a >= sb_px and iev.b >= hd_px)
+					x_pt = px_to_pt(iev.a, eff)
+					y_pt = px_to_pt(iev.b, eff)
+				end
+				st.last_x = x_pt
+				st.last_y = y_pt
 				if st.drag_target == 2 then
-					capi.milotic_pointer_move(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H)
+					capi.milotic_pointer_move(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H)
 				elseif st.drag_target == 1 then
-					capi.milotic_pointer_move(st.chrome, iev.a, iev.b)
-				elseif iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
+					capi.milotic_pointer_move(st.chrome, x_pt, y_pt)
+				elseif in_preview then
 					capi.milotic_pointer_leave(st.chrome)
-					capi.milotic_pointer_move(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H)
+					capi.milotic_pointer_move(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H)
 				else
 					capi.milotic_pointer_leave(st.preview)
-					capi.milotic_pointer_move(st.chrome, iev.a, iev.b)
+					capi.milotic_pointer_move(st.chrome, x_pt, y_pt)
 				end
-				st.need_present = 1
 			elseif iev.kind == wabi.EV_POINTER_LEAVE then
 				if st.drag_target == 0 then
 					capi.milotic_pointer_leave(st.chrome)
 					capi.milotic_pointer_leave(st.preview)
-					st.need_present = 1
 				end
 			elseif iev.kind == wabi.EV_POINTER_BUTTON then
-				st.last_x = iev.a
-				st.last_y = iev.b
+				local x_pt: i32 = iev.a
+				local y_pt: i32 = iev.b
+				local in_preview: bool = false
+				if st.is_macos ~= 0 then
+					local uz: u32 = st.user_zoom_q8
+					if uz < 128 then uz = 256 end
+					x_pt = px_to_pt(iev.a, uz)
+					y_pt = px_to_pt(iev.b, uz)
+					in_preview = (x_pt >= SIDEBAR_W and y_pt >= HEADER_H)
+				else
+					local sb_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
+					local hd_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
+					in_preview = (iev.a >= sb_px and iev.b >= hd_px)
+					x_pt = px_to_pt(iev.a, eff)
+					y_pt = px_to_pt(iev.b, eff)
+				end
+				st.last_x = x_pt
+				st.last_y = y_pt
 				local mbtn: u32 = 0
 				if iev.c == wabi.BTN_LEFT then mbtn = 1
 				elseif iev.c == wabi.BTN_RIGHT then mbtn = 2
@@ -1292,7 +1535,7 @@ function run_interactive(st: *GalleryState): i64
 					if (iev.flags & wabi.EVF_PRESS) ~= 0 then
 						is_down = 1
 						if st.buttons_held == 0 then
-							if iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
+							if in_preview then
 								st.drag_target = 2
 								st.preview_focus = 1
 							else
@@ -1305,19 +1548,18 @@ function run_interactive(st: *GalleryState): i64
 						st.buttons_held = st.buttons_held & (~bit)
 					end
 					if st.drag_target == 2 then
-						capi.milotic_pointer_button(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H, mbtn, is_down)
+						capi.milotic_pointer_button(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H, mbtn, is_down)
 					elseif st.drag_target == 1 then
-						capi.milotic_pointer_button(st.chrome, iev.a, iev.b, mbtn, is_down)
-					elseif iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
-						capi.milotic_pointer_button(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H, mbtn, is_down)
+						capi.milotic_pointer_button(st.chrome, x_pt, y_pt, mbtn, is_down)
+					elseif in_preview then
+						capi.milotic_pointer_button(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H, mbtn, is_down)
 					else
-						capi.milotic_pointer_button(st.chrome, iev.a, iev.b, mbtn, is_down)
+						capi.milotic_pointer_button(st.chrome, x_pt, y_pt, mbtn, is_down)
 					end
 					if st.buttons_held == 0 then
 						st.drag_target = 0
 					end
 					drain_chrome_events(st, ev_ns)
-					st.need_present = 1
 				end
 			elseif iev.kind == wabi.EV_POINTER_AXIS then
 				if st.last_x >= SIDEBAR_W and st.last_y >= HEADER_H then
@@ -1325,24 +1567,40 @@ function run_interactive(st: *GalleryState): i64
 				else
 					capi.milotic_scroll(st.chrome, st.last_x, st.last_y, iev.b, iev.a)
 				end
-				st.need_present = 1
 			elseif iev.kind == wabi.EV_KEY then
 				local hid: u32 = oswin.evdev_to_hid(iev.a)
-				local mods: u32 = (iev.b as u32) & (~(2 as u32))
+				local raw_mods: u32 = iev.b as u32
+				local mods: u32 = raw_mods & (~(2 as u32))
 				local pressed: u32 = 0
 				if (iev.flags & wabi.EVF_PRESS) ~= 0 then pressed = 1 end
-				if st.preview_focus ~= 0 then
-					capi.milotic_key(st.preview, hid, 0, mods, pressed)
-				else
-					capi.milotic_key(st.chrome, hid, 0, mods, pressed)
-					drain_chrome_events(st, ev_ns)
+				local handled_zoom: bool = false
+				if pressed ~= 0 and (raw_mods & wabi.MOD_CTRL) ~= 0 then
+					if hid == 0x2E or hid == 0x57 then
+						if st.user_zoom_q8 + 32 <= 768 then st.user_zoom_q8 = st.user_zoom_q8 + 32 else st.user_zoom_q8 = 768 end
+						apply_scale(st)
+						handled_zoom = true
+					elseif hid == 0x2D or hid == 0x56 then
+						if st.user_zoom_q8 >= 160 then st.user_zoom_q8 = st.user_zoom_q8 - 32 else st.user_zoom_q8 = 128 end
+						apply_scale(st)
+						handled_zoom = true
+					elseif hid == 0x27 or hid == 0x62 then
+						st.user_zoom_q8 = 256
+						apply_scale(st)
+						handled_zoom = true
+					end
 				end
-				st.need_present = 1
+				if not handled_zoom then
+					if st.preview_focus ~= 0 then
+						capi.milotic_key(st.preview, hid, 0, mods, pressed)
+					else
+						capi.milotic_key(st.chrome, hid, 0, mods, pressed)
+						drain_chrome_events(st, ev_ns)
+					end
+				end
 			elseif iev.kind == wabi.EV_TEXT then
 				if st.preview_focus ~= 0 and iev.a ~= 0 then
 					local mods: u32 = (iev.b as u32) & (~(2 as u32))
 					capi.milotic_key(st.preview, 0, iev.a as u32, mods, 1)
-					st.need_present = 1
 				end
 			end
 		end
@@ -1372,6 +1630,8 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	local opt_accent: u32 = 0
 	local opt_backdrop: u32 = 0
 	local opt_reduce_motion: u32 = 0
+	local opt_scale_q16: i32 = 65536
+	local opt_cli_scale_set: u32 = 0
 
 	local i: u64 = 1
 	while i < argc do
@@ -1440,8 +1700,15 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 				err_str("[ERROR] invalid --reduce-motion\n")
 				return 2
 			end
+		elseif sstr.eq(arg, "--scale-q16") and (i + 1) < argc then
+			i = i + 1
+			if not parse_pos_i32(argv[i], 32768, 262144, &opt_scale_q16) then
+				err_str("[ERROR] invalid --scale-q16\n")
+				return 2
+			end
+			opt_cli_scale_set = 1
 		else
-			err_str("Usage: jirachi_gallery [--catalog P] [--css P] [--fonts P] [--icons P] [--specimen ID] [--title T] [--policy pantheon|kde|win32|macos] [--theme light|dark] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--width W] [--height H] [--headless-ppm P]\n")
+			err_str("Usage: jirachi_gallery [--catalog P] [--css P] [--fonts P] [--icons P] [--specimen ID] [--title T] [--policy pantheon|kde|win32|macos] [--theme light|dark] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--width W] [--height H] [--scale-q16 S] [--headless-ppm P]\n")
 			return 2
 		end
 		i = i + 1
@@ -1455,6 +1722,10 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	local st: *GalleryState = st_mem as *GalleryState
 	st.win_w = opt_w
 	st.win_h = opt_h
+	st.scale_q8 = (opt_scale_q16 >> 8) as u32
+	st.user_zoom_q8 = 256
+	st.cli_scale_set = opt_cli_scale_set
+	st.force_full = 1
 	st.theme = opt_theme
 	st.accent = opt_accent
 	st.backdrop = opt_backdrop
@@ -1582,23 +1853,24 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	elseif exit_code == 0 then
 		apply_appearance(st, 0)
 		if (headless_ppm as usize) ~= 0 then
-			if not render_gallery_frame(st, 1000000000) then
+			local ok_r, _did_p = render_gallery_frame(st, 1000000000)
+			if not ok_r then
 				err_str("[ERROR] headless gallery render failed\n")
 				exit_code = 1
-			elseif not write_ppm_argb(headless_ppm, st.fb_ptr as *const u32, st.win_w, st.win_h) then
+			elseif not write_ppm_argb(headless_ppm, st.fb_ptr as *const u32, st.fb_w, st.fb_h) then
 				err_str("[ERROR] failed to write PPM: ")
 				err_str(headless_ppm)
 				err_str("\n")
 				exit_code = 1
 			else
-				local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
+				local fb_bytes: usize = (st.fb_w as usize) * (st.fb_h as usize) * 4
 				local h: u64 = fnv1a64_bytes(st.fb_ptr as *const u8, fb_bytes)
 				out_str("[OK] gallery specimen=")
 				out_str(&st.catalog.items[st.active_idx].id[0])
 				out_str(" (")
-				out_i64(st.win_w as i64)
+				out_i64(st.fb_w as i64)
 				out_str("x")
-				out_i64(st.win_h as i64)
+				out_i64(st.fb_h as i64)
 				out_str(") hash=")
 				out_hex16(h)
 				out_str("\n")

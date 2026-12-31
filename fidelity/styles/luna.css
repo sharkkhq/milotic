@@ -82,9 +82,9 @@
 @color xp-hover-border          light-dark(#F8B330, #E59A28);
 @color xp-hover-highlight       light-dark(#FDD889, #FFBD65);
 @color xp-pressed-bottom        light-dark(#E8E5D8, #373D45);
-@color xp-green-top             #58C858;
-@color xp-green-bottom          #288A28;
-@color xp-green-border          #1B5E1B;
+@color xp-green-top             #2F842F;
+@color xp-green-bottom          #1F6A1F;
+@color xp-green-border          #144B14;
 @color xp-tab-border            light-dark(#919B9C, #4A5A70);
 @color xp-tab-accent            light-dark(#E68B2C, #F08A1D);
 @color xp-title-trim            light-dark(#003DD1, #15181D);
