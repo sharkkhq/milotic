@@ -84,8 +84,8 @@ BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_x64.hydro
 endif
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(ASM_OBJS) $(MEDIA_HYDRO_SRCS)
-HOST_HYDRO_SRCS   := host/os_bridge.hydro host/inspector.hydro host/desktop.hydro
-HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS) host/app_entry.hydro host/app_spine.asm
+HOST_HYDRO_SRCS   := host/scale.hydro host/os_bridge.hydro host/inspector.hydro host/desktop.hydro
+HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS) host/app_entry.hydro host/app_spine.asm host/window_spine.asm
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
 
 BLIB_OBJ        := $(BUILD_DIR)/milotic_bifrost.o
@@ -240,7 +240,7 @@ $(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $
 
 kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_DARWIN_A64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
-test: $(LIB_A) $(LIB_SO)
+test: $(LIB_A) $(LIB_SO) test-host-scale
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/height_index_test.c -o $(BUILD_DIR)/height_index_test
 	$(abspath $(BUILD_DIR))/height_index_test
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/virtual_test.c $(LIB_A) -o $(BUILD_DIR)/virtual_test
@@ -261,9 +261,9 @@ $(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INP
 style-fidelity: $(BUILD_DIR)/style_fidelity
 
 GALLERY_ASSETS := $(wildcard tools/gallery/*.css tools/gallery/*/*.uiml tools/gallery/*/*.vex)
-$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(GALLERY_ASSETS) $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
+$(BUILD_DIR)/jirachi_gallery: tools/gallery_main.asm tools/jirachi_gallery.hydro host/window_spine.asm host/scale.hydro $(GALLERY_ASSETS) $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/jirachi_gallery.hydro
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) $(if $(filter darwin_%,$(HOST_TARGET)),--sign-macho) -o $@ tools/gallery_main.asm
 	@chmod +x $@
 
 jirachi-gallery: $(BUILD_DIR)/jirachi_gallery
@@ -274,6 +274,8 @@ CHAI_BIN ?= chai
 verify-gallery: $(BUILD_DIR)/jirachi_gallery
 	@test -f "$(JIRACHI_CATALOG)" || (echo "[FAIL] Jirachi catalog not found at $(JIRACHI_CATALOG)" >&2; exit 1)
 	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen controls --theme light --accent blue --headless-ppm "$(BUILD_DIR)/gallery_controls_light.ppm"
+	MILOTIC_SCALE=2 GDK_SCALE=3 "$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen controls --theme light --accent blue --headless-ppm "$(BUILD_DIR)/gallery_controls_env.ppm"
+	cmp $(BUILD_DIR)/gallery_controls_light.ppm $(BUILD_DIR)/gallery_controls_env.ppm
 	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen emerald-shell --theme dark --accent purple --backdrop 1 --reduce-motion 1 --headless-ppm "$(BUILD_DIR)/gallery_emerald_dark.ppm"
 	"$(CHAI_BIN)" tests/gallery.py "$(abspath $(BUILD_DIR))" "$(JIRACHI_CATALOG)" "$(SAPPHIRE_ROOT)/std/font/fonts.glyf"
 
@@ -380,12 +382,19 @@ STUDIO_CROSS_EMU := qemu-aarch64
 STUDIO_CROSS_BIN := $(abspath $(BUILD_DIR))/milotic_studio_aapcs64
 endif
 
-test-desktop: desktop-app-all
+.PHONY: test-host-scale
+test-host-scale: tests/host_scale_test.hydro host/scale.hydro
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/host_scale_test $<
+	@chmod +x $(BUILD_DIR)/host_scale_test
+	$(abspath $(BUILD_DIR))/host_scale_test
+
+test-desktop: desktop-app-all test-host-scale
 	$(STUDIO_HOST) --headless-ppm $(BUILD_DIR)/studio_host_csd.ppm --headless-png $(BUILD_DIR)/studio_host_csd.png --macos-csd --light
 	$(STUDIO_HOST) --headless-ppm $(BUILD_DIR)/studio_host_ssd.ppm --native-chrome --dark
 	$(STUDIO_HOST) --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_host.ppm
 	$(STUDIO_HOST) --portable-chrome --headless-ppm $(BUILD_DIR)/portable_host.ppm
-	$(STUDIO_HOST) --headless-ppm $(BUILD_DIR)/auto_host.ppm --light
+	MILOTIC_SCALE=2 GDK_SCALE=3 $(STUDIO_HOST) --headless-ppm $(BUILD_DIR)/auto_host.ppm --light
 	cmp $(BUILD_DIR)/studio_host_csd.ppm $(BUILD_DIR)/auto_host.ppm
 	cmp $(BUILD_DIR)/auto_host.ppm $(BUILD_DIR)/portable_host.ppm
 	@! cmp -s $(BUILD_DIR)/inspect_host.ppm $(BUILD_DIR)/portable_host.ppm

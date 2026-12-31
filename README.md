@@ -41,7 +41,7 @@ Sapphire 2.1 compiles `.hydro` imports directly from the source tree using defau
 | `kahlua/`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) with W^X JIT & zero-copy `KBC1` bytecode |
 | `chai/`, `include/milotic_chai.h` | Optional batteries-included Milotic + Chai Python 3.12 package (`libmilotic_chai.a` / `.so`) with Tier-1.5 JIT |
 | `espresso/`, `include/milotic_espresso.h` | Optional batteries-included Milotic + Espresso ES2025 JS package (`libmilotic_espresso.a` / `.so`) with Promise microtasks |
-| `host/desktop.hydro`, `host/app_spine.asm`, `host/os_bridge.asm`, `tools/pack.sh` | Cross-platform standalone native desktop runner & packager (Linux Wayland/X11, macOS AppKit/Mach-O, Windows Win32/DWM PE32+) with optional custom CSD or native OS SSD chrome |
+| `host/desktop.hydro`, `host/app_spine.asm`, `host/window_spine.asm`, `host/os_bridge.hydro`, `tools/pack.sh` | Cross-platform standalone native desktop runner & packager (Linux Wayland/X11, macOS AppKit/Mach-O, Windows Win32/DWM PE32+) with optional custom CSD or native OS SSD chrome |
 | `docs/uiml-and-css.md` | Normative UIML v1 & Scoped CSS v1 specification |
 | `docs/porting.md` | Platform porting guide (Linux/Wayland/X11/SDL, macOS, Windows, bare-metal) |
 | `tests/c_api_test.c`, `tests/c_bifrost_test.c`, `tests/c_kahlua_test.c`, `tests/c_chai_test.c`, `tests/c_espresso_test.c` | Standalone C verification suites (static PIE + shared `.so`) |
@@ -83,6 +83,16 @@ make test-desktop
 
 Desktop headers default to 36pt (32pt with `class="compact"`) and grow for taller content. `auto` uses left-side close, minimize and maximize traffic lights on Linux and macOS, and right-side controls on Windows. `--chrome portable` pins traffic lights on every platform and embeds Sapphire's `std/font/fonts.glyf` unless `--fonts` overrides it. At runtime `--portable-chrome` changes only the controls; `--pantheon` restores split buttons. Match viewport, scale, theme and assets for comparable renders; the OS still controls the outer surface. Add `--icons assets/core_icons.vpk` for the optional GPL-3.0 VEX pack (see `assets/ICONS_COPYING`); otherwise the MIT procedural icons remain available. See Sapphire's `std/font/FONTS_LICENSE.txt` for font redistribution.
 
+### Desktop and gallery scaling
+
+Interactive window sizes are requested in logical points, including the detached inspector. Sapphire reports pixels on Linux and Windows, and points on macOS. Each window tracks its own backing scale, even when the display changes without a resize. On macOS only the backing scale determines framebuffer size.
+
+Use Sapphire `25532df4` or later for logical window sizing. On Wayland, Sapphire follows the compositor's fractional or integer scale. If WSLg hides Windows scaling, Sapphire can match the active output to unscaled monitor geometry in `/mnt/wslg/weston.log`. Without a reliable match, use `MILOTIC_SCALE=1.5` for 150%; do not enlarge the stylesheet or also multiply the requested window size. X11 uses the screen-wide `Xft.dpi` at startup.
+
+The gallery's `--scale-q16` (65536 = 1x) takes precedence over `MILOTIC_SCALE` (decimal 0.5-4), then the native display scale. Linux hosts receive an environment vector; only there do they read `MILOTIC_SCALE`, or fall back to `GDK_SCALE` then `QT_SCALE_FACTOR` at native 1x. These are alternatives, not multipliers. Gallery keyboard zoom (`Ctrl++`, `Ctrl+-`, `Ctrl+0`; Command on macOS) is separate; resetting it restores the selected base scale.
+
+Headless captures use pixel dimensions and ignore display and environment scaling. The gallery still honors an explicit `--scale-q16`. Run `make test-host-scale` for the display-independent policy and coordinate tests.
+
 ### Inspect a running UI
 
 ```sh
@@ -91,7 +101,7 @@ build/milotic_studio --inspect --app-css examples/desktop_app/app.css
 build/milotic_studio --inspect-id lbl-count --headless-png build/count.png
 ```
 
-`--app-css PATH` replaces the packaged app stylesheet, keeping the packaged base. Save your edits and press **F5** to reload without resetting the document, scripts or focus. There is no file polling. Bad edits print diagnostics to stderr and leave the last good styles active. An initial load failure exits with status 8. Without `--app-css`, F5 remains an app key. These CLI options require a launcher that forwards arguments (Linux and macOS; `host/app_spine.asm` currently passes none on Windows).
+`--app-css PATH` replaces the packaged app stylesheet, keeping the packaged base. Save your edits and press **F5** to reload without resetting the document, scripts or focus. There is no file polling. Bad edits print diagnostics to stderr and leave the last good styles active. An initial load failure exits with status 8. Without `--app-css`, F5 remains an app key. These CLI options require a launcher that forwards arguments (Linux and macOS; `host/window_spine.asm` currently passes none on Windows).
 
 Press **F12** to toggle the inspector in a font-enabled desktop app. Hover to preview, click an Elements row to pin it, or use the top-left picker to select a widget without activating it. Toggle the picker off to return to hover. Click a disclosure triangle to fold a subtree or the breadcrumb strip to select the parent. Drag the dotted grip or empty toolbar to any window edge. The inspector spans the content edge below the full-width window header. The application reflows into the remaining space. Start directly on an edge with `--inspect-dock top|right|bottom|left`. Narrow docks stack the tree above the details pane. Scroll the two panes independently.
 

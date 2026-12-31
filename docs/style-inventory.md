@@ -77,6 +77,8 @@ build/jirachi_gallery --css fidelity/styles/breeze.css
 build/jirachi_gallery --css fidelity/styles/luna.css
 ```
 
+`tools/gallery_main.asm` uses the same native GUI startup and host procedure tables as packaged applications. Interactive `--width` and `--height` are logical points, while `--headless-ppm` dimensions are pixels. Keep desktop scaling separate from the stylesheet; see [display scale and overrides](../README.md#desktop-and-gallery-scaling).
+
 The gallery recognizes these stylesheet filenames and chooses the corresponding KDE or Win32 host preset unless `--policy` overrides it. The gallery owns the single draggable caption and the toolbar below it. **Examples** opens the catalog; the native layouts start with that sidebar closed. `--specimen files`, `settings` and `editor` use the embedded compositions in `tools/gallery/breeze/` (Dolphin, System Settings, Kate) and `tools/gallery/luna/` (Explorer, Display Properties, Notepad). These are interactive design specimens, not working file managers or editors. Other pages reuse the shared catalog documents without a second set of window controls.
 
 The visual targets are [Plasma 6.3 Breeze metrics](https://github.com/KDE/breeze/blob/Plasma/6.3/kstyle/breezemetrics.h), [Breeze Light colors](https://github.com/KDE/breeze/blob/Plasma/6.3/colors/BreezeLight.colors) and the [Windows XP Visual Guidelines](https://ia801607.us.archive.org/20/items/XPGuidelines/GUIXP.pdf). Folder illustrations are original VEX. The gallery uses the configured GLYF fonts and VPK icons, not proprietary system assets. Luna's dark palette is an adaptation, not a shipping XP scheme. `make verify-gallery` uses Chai (`CHAI_BIN=...` to override) to check the rendered compositions, not native OS reference images.
