@@ -52,7 +52,7 @@
 @color tab-hover-bg             light-dark(#E8EAEC, #363C42);
 @color text-primary             light-dark(#232629, #EFF0F1);
 @color text-secondary           light-dark(#6E7780, #A1A9B1);
-@color text-backdrop            light-dark(#5B656B, #95A5A6);
+@color text-backdrop            light-dark(#535C63, #BDC3C7);
 @color text-disabled            light-dark(#95A5A6, #69757D);
 @color trough-bg                light-dark(#D5D8DC, #3D4248);
 @color toast-bg                 light-dark(#232629F0, #141719F5);
@@ -64,7 +64,7 @@
 @color destructive-hover-bottom light-dark(#A82230, #A82230);
 @color destructive-text         light-dark(#A01E2B, #FF8E99);
 @color destructive-bg           light-dark(#DA445324, #DA445338);
-@color destructive-border       light-dark(#C62838, #E25B69);
+@color destructive-border       #C62838;
 @color warning-bg               light-dark(#F6740029, #F6740040);
 @color warning-text             light-dark(#803C00, #FFAD55);
 @color warning-border           light-dark(#D97706, #F67400);
@@ -223,7 +223,7 @@ button.icon-btn { width: 28pt; height: 28pt; min-width: 28pt; min-height: 28pt; 
 button.suggested, button.suggested-action {
     background: @accent-700;
     color: @accent-on-fill;
-    border: 1pt @accent-700;
+    border: 1pt @accent-900;
     font-weight: semibold;
 }
 
@@ -235,7 +235,7 @@ button.suggested:hover, button.suggested-action:hover {
 button.suggested:focus, button.suggested-action:focus { border: 1pt @accent-focus; }
 
 button.suggested:active, button.suggested-action:active {
-    background: @suggested-hover-bottom;
+    background: @accent-900;
     color: @accent-on-fill;
     border: 1pt @accent-border;
     shadow: none;
@@ -243,7 +243,7 @@ button.suggested:active, button.suggested-action:active {
 button.suggested:backdrop, button.suggested-action:backdrop, button.destructive:backdrop, button.destructive-action:backdrop { background: @button-bg-top; color: @text-backdrop; border: 1pt @border-subtle; shadow: none; }
 
 button.destructive, button.destructive-action {
-    background: @destructive;
+    background: @destructive-border;
     color: #FFFFFF;
     border: 1pt @destructive-700;
     font-weight: semibold;
