@@ -1,6 +1,5 @@
-/* breeze-1.0.0 | MIT | KDE Plasma Breeze-inspired Light & Dark
- * Independently authored Breeze-inspired stylesheet: crisp 1pt neutral outlines,
- * geometric 3pt corners, underlined tabs and Plasma Blue selection tints.
+/* breeze-1.1.0 | MIT | KDE Plasma 6.3 Breeze Light & Dark
+ * Independent implementation using Breeze's color roles and widget metrics.
  * No external assets.
  */
 
@@ -23,12 +22,12 @@
 @color window-bg                light-dark(#EFF0F1, #2A2E32);
 @color window-bg-top            light-dark(#EFF0F1, #2A2E32);
 @color window-bg-bottom         light-dark(#EFF0F1, #2A2E32);
-@color view-bg                  light-dark(#FCFCFC, #1B1E20);
-@color sidebar-bg               light-dark(#E8EAEC, #232629);
+@color view-bg                  light-dark(#FFFFFF, #1B1E20);
+@color sidebar-bg               light-dark(#EFF0F1, #2A2E32);
 @color sidebar-bg-top           light-dark(#E8EAEC, #232629);
 @color sidebar-bg-bottom        light-dark(#E8EAEC, #232629);
-@color card-bg-top              light-dark(#FCFCFC, #232629);
-@color card-bg-bottom           light-dark(#FCFCFC, #232629);
+@color card-bg-top              light-dark(#F7F7F7, #31363B);
+@color card-bg-bottom           light-dark(#F7F7F7, #31363B);
 @color header-bg                light-dark(#DEE0E2, #31363B);
 @color header-bg-top            light-dark(#DEE0E2, #31363B);
 @color header-bg-bottom         light-dark(#DEE0E2, #31363B);
@@ -51,7 +50,7 @@
 @color tab-well-bg              light-dark(#EFF0F1, #2A2E32);
 @color tab-hover-bg             light-dark(#E8EAEC, #363C42);
 @color text-primary             light-dark(#232629, #EFF0F1);
-@color text-secondary           light-dark(#6E7780, #A1A9B1);
+@color text-secondary           light-dark(#59636E, #A1A9B1);
 @color text-backdrop            light-dark(#535C63, #BDC3C7);
 @color text-disabled            light-dark(#95A5A6, #69757D);
 @color trough-bg                light-dark(#D5D8DC, #3D4248);
@@ -101,7 +100,7 @@ box, main, nav, section, aside, footer, stack, overlay {
 .spaced { gap: 12pt; }
 .tight { gap: 6pt; }
 .padded { padding: 12pt; }
-.content-area { padding: 16pt; gap: 12pt; grow: 1; }
+.content-area { padding: 10pt; gap: 10pt; grow: 1; }
 .between { justify: between; }
 .grow-col { grow: 1; }
 .wrap-row { wrap: wrap; }
@@ -116,9 +115,9 @@ stack, overlay { grow: 1; }
 .card {
     background: @card-bg-top;
     border: 1pt @border-subtle;
-    border-radius: 3pt;
-    padding: 12pt;
-    gap: 8pt;
+    border-radius: 5pt;
+    padding: 10pt;
+    gap: 6pt;
     shadow: none;
 }
 
@@ -148,13 +147,13 @@ header-bar {
     display: flex;
     direction: row;
     align: center;
-    min-height: 38pt;
-    padding: 0pt 10pt;
-    gap: 8pt;
+    height: 30pt;
+    padding: 0pt 6pt;
+    gap: 5pt;
     background: @header-bg;
     color: @text-primary;
-    border-bottom: 1pt @border-subtle;
-    font-weight: bold;
+    justify: center;
+    font-weight: regular;
 }
 
 header-bar:backdrop {
@@ -162,10 +161,10 @@ header-bar:backdrop {
     color: @text-backdrop;
 }
 
-header-bar.compact { min-height: 34pt; padding: 0pt 8pt; }
+header-bar.compact { height: 32pt; padding: 0pt 6pt; }
 header-bar.flat { background: transparent; border-bottom: none; }
 header-bar.flat:backdrop { background: transparent; }
-header-bar > label { font-weight: bold; text-align: center; text-overflow: ellipsis; }
+header-bar > label { font-weight: regular; text-align: center; text-overflow: ellipsis; }
 header-bar:backdrop > label { color: @text-backdrop; }
 header-bar > button:backdrop, header-bar > back-button:backdrop, header-bar > mode-buttons:backdrop { opacity: 0.65; shadow: none; }
 header-bar > button:disabled, header-bar > button:disabled:backdrop { opacity: 0.45; shadow: none; cursor: default; }
@@ -176,13 +175,14 @@ button, back-button, mode-buttons {
     align: center;
     justify: center;
     shrink: 0;
-    min-height: 28pt;
-    padding: 4pt 12pt;
-    gap: 6pt;
+    min-width: 80pt;
+    min-height: 30pt;
+    padding: 5pt 10pt;
+    gap: 4pt;
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 3pt;
+    border-radius: 5pt;
     shadow: none;
     font-weight: regular;
     cursor: pointer;
@@ -208,6 +208,7 @@ button:disabled, back-button:disabled, mode-buttons:disabled {
 }
 
 button.flat {
+    min-width: 0;
     background: transparent;
     border: 1pt transparent;
     shadow: none;
@@ -221,21 +222,21 @@ button.flat:active { background: @active-tint; border: 1pt @accent-border; }
 button.icon-btn { width: 28pt; height: 28pt; min-width: 28pt; min-height: 28pt; padding: 0pt; }
 
 button.suggested, button.suggested-action {
-    background: @accent-700;
-    color: @accent-on-fill;
-    border: 1pt @accent-900;
-    font-weight: semibold;
+    background: @accent-bg;
+    color: @text-primary;
+    border: 1pt @accent-border;
+    font-weight: regular;
 }
 
 button.suggested:hover, button.suggested-action:hover {
-    background: @suggested-hover-bottom;
-    color: @accent-on-fill;
+    background: @active-tint;
+    color: @text-primary;
     border: 1pt @accent-border;
 }
 button.suggested:focus, button.suggested-action:focus { border: 1pt @accent-focus; }
 
 button.suggested:active, button.suggested-action:active {
-    background: @accent-900;
+    background: @accent-700;
     color: @accent-on-fill;
     border: 1pt @accent-border;
     shadow: none;
@@ -243,16 +244,14 @@ button.suggested:active, button.suggested-action:active {
 button.suggested:backdrop, button.suggested-action:backdrop, button.destructive:backdrop, button.destructive-action:backdrop { background: @button-bg-top; color: @text-backdrop; border: 1pt @border-subtle; shadow: none; }
 
 button.destructive, button.destructive-action {
-    background: @destructive;
-    color: #FFFFFF;
-    border: 1pt @destructive-700;
-    font-weight: semibold;
+    color: @destructive-text;
+    font-weight: regular;
 }
 
 button.destructive:hover, button.destructive-action:hover {
-    background: @destructive-hover-bottom;
-    color: #FFFFFF;
-    border: 1pt @accent-border;
+    background: @destructive-bg;
+    color: @destructive-text;
+    border: 1pt @destructive;
 }
 button.destructive:focus, button.destructive-action:focus { border: 1pt @accent-focus; }
 
@@ -302,19 +301,19 @@ switch:checked { background: @accent; }
 
 check-box, radio-button {
     display: flex; direction: row; align: center; shrink: 0;
-    min-height: 22pt; padding: 2pt 4pt; cursor: pointer;
+    height: 22pt; padding: 0pt 2pt; gap: 4pt; cursor: pointer;
     color: @text-primary;
     background: @view-bg;
     border: 1pt @border-strong;
     accent-color: @accent-700;
     shadow: none;
 }
-check-box { border-radius: 2pt; }
+check-box { border-radius: 4pt; }
 radio-button { border-radius: 11pt; }
 check-box:active, radio-button:active { background: @active-tint; }
 check-box:checked, radio-button:checked {
-    background: @accent-700;
-    border: 1pt @accent-900;
+    background: @accent;
+    border: 1pt @accent;
     accent-color: #FFFFFF;
 }
 switch:disabled, check-box:disabled, radio-button:disabled, slider:disabled, progress-bar:disabled { opacity: 0.45; cursor: default; }
@@ -323,12 +322,12 @@ text-field, search-field, spin-button {
     display: flex;
     direction: row;
     align: center;
-    min-height: 28pt;
-    padding: 4pt 10pt;
+    min-height: 30pt;
+    padding: 4pt 6pt;
     background: @view-bg;
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 3pt;
+    border-radius: 5pt;
     cursor: text;
 }
 
@@ -375,9 +374,8 @@ list-box > box:checked { background: @accent-bg; color: @text-primary; border: 1
 .sidebar button:checked, .sidebar button.active {
     background: @accent-bg;
     color: @text-primary;
-    border: none;
-    border-left: 3pt @accent;
-    border-radius: 0pt;
+    border: 1pt @accent-border;
+    border-radius: 5pt;
 }
 .sidebar list-box > box:checked label, .sidebar list-box > box.active label { color: @text-primary; }
 list-box > box:checked:backdrop { background: @hover-tint; color: @text-primary; border: 1pt @border-subtle; }
@@ -400,14 +398,14 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
     direction: row;
     align: center;
     justify: center;
-    min-height: 28pt;
-    padding: 0pt 12pt;
-    gap: 6pt;
-    background: transparent;
-    color: @text-secondary;
+    min-height: 34pt;
+    padding: 4pt 8pt;
+    gap: 8pt;
+    background: @tab-well-bg;
+    color: @text-primary;
     border: none;
-    border-radius: 3pt;
-    border-bottom: 3pt transparent;
+    border-radius: 5pt 5pt 0pt 0pt;
+    border-top: 3pt transparent;
     font-weight: medium;
     cursor: pointer;
 }
@@ -416,9 +414,9 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
 .tab:active { background: @active-tint; }
 .tab:disabled { opacity: 0.45; cursor: default; }
 .tab.active, .tab:checked {
-    background: transparent;
+    background: @view-bg;
     color: @text-primary;
-    border-bottom: 3pt @accent;
+    border-top: 3pt @accent;
 }
 .tab.active:backdrop { color: @text-backdrop; }
 
@@ -450,6 +448,19 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
     shadow: 0pt 4pt 14pt @shadow-elevated;
 }
 .toast > label { color: @toast-text; }
+
+.tool-bar, .menu-bar, .status-bar {
+    direction: row; align: center; wrap: wrap; shrink: 0;
+    background: @header-bg; padding: 4pt 6pt; gap: 2pt;
+}
+.tool-bar { border-bottom: 1pt @border-subtle; }
+.tool-bar:backdrop, .menu-bar:backdrop { background: @header-backdrop-bg; }
+.tool-bar > button.flat:checked { background: @accent-bg; border: 1pt @accent; }
+.tool-divider { width: 1pt; height: 18pt; background: @border-subtle; margin: 0pt 5pt; }
+.menu-bar { padding: 0pt 4pt; gap: 0; }
+.menu-bar > button.flat { padding: 4pt 10pt; }
+.status-bar { background: @window-bg; padding: 4pt 8pt; gap: 12pt; border-top: 1pt @border-subtle; }
+.status-bar > slider { width: 104pt; }
 
 label { font-weight: regular; text-align: start; }
 .placeholder { display: flex; direction: column; align: center; justify: center; gap: 8pt; padding: 24pt; color: @text-secondary; text-align: center; }

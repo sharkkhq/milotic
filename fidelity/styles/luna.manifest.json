@@ -1,11 +1,11 @@
 {
   "name": "luna",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
-  "description": "Independently authored Windows XP Luna-inspired style (Luna Blue light and modern full-dark Royale Noir adaptation): glossy blue titlebars, cream and cornflower surfaces, beveled controls, and semantic action accents.",
+  "description": "Independently authored Windows XP Luna-inspired style (Luna Blue light and modern full-dark Royale Noir adaptation): blue plastic captions, neutral command buttons, amber hot rings, Explorer task panes and segmented progress.",
   "stylesheet": "luna.css",
   "target_os": "Windows XP (Luna Blue / Royale Noir)",
   "themes": ["light", "dark"],
-  "requires_milotic_css": ["light-dark-tokens", "builtin-token-override"],
+  "requires_milotic_css": ["light-dark-tokens", "builtin-token-override", "accent-color", "indicator-sizing", "segmented-progress"],
   "assets": []
 }

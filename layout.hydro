@@ -536,6 +536,11 @@ region text
     // Sweep 1 (Bottom-Up): Intrinsic Widths (pref_w, min_w) & Initial pref_h
     // ========================================================================
 
+    export function indicator_size(st: *const types.ComputedStyle): i32
+        if st.height.kind ~= types.LEN_PT then return types.CHECK_BOX_PT end
+        return i32_max(1, st.height.val - st.padding.top - st.padding.bottom - st.border_w.top - st.border_w.bottom)
+    end
+
     function measure_w_node(tree: *types.Tree, node_id: i32, fonts: *font.Service)
         local n: *types.Node = types.node_ptr(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
@@ -625,9 +630,9 @@ region text
             local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, tsc)
             local tw: i32 = px_to_pt_ceil(tw_px, sc)
             local lh: i32 = px_to_pt_ceil(lh_px, sc)
-            content_w = types.CHECK_BOX_PT
+            content_w = indicator_size(st)
             if tw > 0 then
-                content_w += types.CHECK_GAP_PT + tw
+                content_w += st.gap_col + tw
             end
             content_h = i32_max(types.CHECK_MIN_H_PT, lh)
             min_cw = content_w

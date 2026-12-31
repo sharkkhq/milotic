@@ -2842,6 +2842,9 @@ region text
         if n.tag == types.Tag.ScrollView then
             st.overflow = types.OVERFLOW_SCROLL
         end
+        if n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton then
+            st.gap_col = types.CHECK_GAP_PT
+        end
         if n.tag == types.Tag.HeaderBar then
             st.align = types.ALIGN_CENTER
             st.justify = types.JUSTIFY_CENTER

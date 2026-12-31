@@ -443,6 +443,22 @@ region text, exec, align=16
 		capi.milotic_pointer_button(ctx, mx, my, 1, 0)
 		if tree.last_event.kind ~= types.EVENT_MINIMIZE_REQ then return 61 end
 
+		// Compare the same fractional value as a segmented XP bar and as a continuous Breeze track.
+		local progress: *const u8 = "<window><progress-bar fraction=\"0.5\"/></window>"
+		if capi.milotic_load_uiml(ctx, progress, 0, nil) ~= types.OK then return 62 end
+		capi.milotic_set_scale(ctx, 65536, 0)
+		capi.milotic_set_appearance(ctx, 0, 0, 0)
+		capi.milotic_tick(ctx, 128, 32, 300000000)
+		local buf: [4096]u32
+		if capi.milotic_paint(ctx, &buf[0], 128, 32, 128) == 0 then return 63 end
+		local row: *u32 = &buf[8 * 128]
+		if row[5] == row[10] or row[5] ~= row[14] or row[10] ~= row[78] then return 64 end
+		if capi.milotic_load_css(ctx, bz_ptr, bz_len, nil) ~= types.OK then return 65 end
+		capi.milotic_tick(ctx, 128, 32, 400000000)
+		if capi.milotic_paint(ctx, &buf[0], 128, 32, 128) == 0 then return 66 end
+		row = &buf[3 * 128]
+		if row[5] ~= row[63] or row[64] == row[63] or row[64] ~= row[78] then return 67 end
+
 		local _ff = osvm.free(ui_mem, ui_sz as usize)
 		return 0
 	end

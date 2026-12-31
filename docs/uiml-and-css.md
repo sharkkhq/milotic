@@ -322,6 +322,8 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `overflow` | `visible` \| `clip` \| `scroll` |
 | `pointer-events` | `auto` (default), `none` (skip this entire subtree, even descendants with `auto`), `block` (allow controls inside; stop unclaimed input at this surface). Keyboard focus is unaffected. |
 
+For checkboxes and radio buttons, a fixed `height` sizes the square indicator to the content height (after padding and borders); `gap` separates it from the label. Otherwise the indicator is 16pt with an 8pt default gap. On an unskinned progress bar a positive column `gap` separates the fill into segments. Leave the gap at zero for continuous progress.
+
 After dispatching a move, button or scroll once, read `milotic_pointer_disposition(ctx)` (Hydro: `tree.pointer_disposition`). Only `MILOTIC_POINTER_IGNORED` should reach the host. `HANDLED` includes a captured release outside the widget. `BLOCKED` covers modal backdrops and explicit blockers. `milotic_has_pointer_capture` reports current capture independently of the last dispatch.
 
 ### 5.2 Visual & Typography Properties
