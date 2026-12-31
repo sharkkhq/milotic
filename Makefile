@@ -73,7 +73,7 @@ BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_x64.hydro
 endif
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(ASM_OBJS) $(MEDIA_HYDRO_SRCS)
-HOST_HYDRO_SRCS   := host/inspector.hydro host/desktop.hydro
+HOST_HYDRO_SRCS   := host/os_bridge.hydro host/inspector.hydro host/desktop.hydro
 HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS)
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
 

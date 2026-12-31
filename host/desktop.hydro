@@ -19,7 +19,7 @@ import "std/crypto/random.asm" as osrand
 import "std/bifrost/surface.hydro" as blit
 import "std/image/types.asm" as it
 import "std/image/png.hydro" as imgpng
-import "./os_bridge.asm" as osbridge
+import "./os_bridge.hydro" as osbridge
 import "../types.hydro" as mtypes
 import "./inspector.hydro" as tools
 import "../c_api.hydro" as capi
@@ -388,34 +388,11 @@ region text
     end
 
     function wait_windows(rt: *DesktopRuntime, panel: *DesktopRuntime, ns: u64): i64
-        if panel == nil or rt.platform_id ~= PLAT_LINUX then return oswin.wait_events(&rt.win, ns) end
-        // Separate Wayland/X11 connections. Sleep on both without an idle timer.
+        if panel == nil then return oswin.wait_events(&rt.win, ns) end
         if panel.evq.head ~= panel.evq.tail or rt.evq.head ~= rt.evq.tail then return 0 end
-        local main_fd = oswin.poll_fd(&rt.win)
-        local panel_fd = oswin.poll_fd(&panel.win)
-        if main_fd < 0 then return wabi.WIN_ECLOSED end
-        if panel_fd < 0 then
-            host_message("Inspector connection lost\n")
-            rt.inspector.detached = false
-            return 0
-        end
-        local deadline = osbridge.pending_deadline(rt.win.backend_storage, rt.win.backend_id)
-        local other = osbridge.pending_deadline(panel.win.backend_storage, panel.win.backend_id)
-        if other > 0 and (deadline == 0 or other < deadline) then deadline = other end
-        local timeout = ns
-        if deadline > 0 then
-            local now = ostime.clock_monotonic_ns()
-            if deadline <= now then return 0 end
-            if timeout == 0 or deadline - now < timeout then timeout = deadline - now end
-        end
-        local fds: [2]u64
-        fds[0] = (main_fd as u64) | 0x100000000
-        fds[1] = (panel_fd as u64) | 0x100000000
-        local ms: i64 = -1
-        if timeout > 0 then ms = ((timeout - 1) / 1000000 + 1) as i64 end
-        if ms > 2147483647 then ms = 2147483647 end
-        local result = osbridge.wait_pair(&fds[0], 2, ms)
+        local result = osbridge.wait_window_pair(&rt.win, &panel.win, ns)
         if result < 0 and result ~= -4 then
+            if result == wabi.WIN_ECLOSED then return wabi.WIN_ECLOSED end
             host_message("Inspector event wait failed; redocking\n")
             rt.inspector.detached = false
         end

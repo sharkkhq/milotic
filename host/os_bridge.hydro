@@ -1,0 +1,41 @@
+// host/os_bridge.hydro — Desktop host bridges: backend-aware paired window waits & W^X JIT slab callbacks.
+// Pure Hydro over Sapphire `std/os/window.hydro` and `std/os/vm.asm`.
+
+module_version 1, 0, 0
+
+import "std/os/vm.asm" as osvm
+import "std/os/window.hydro" as hwin
+
+region text, exec, align=16
+	emit hwin.text
+
+	export function wait_window_pair(first: *hwin.Window, second: *hwin.Window, timeout_ns: u64): i64
+		local pair: hwin.Pair
+		local rc: i64 = hwin.pair_init(&pair, first, second)
+		if rc < 0 then return rc end
+		local deadline: u64 = 0
+		if timeout_ns > 0 then
+			deadline = hwin.after(timeout_ns)
+		end
+		return hwin.wait_pair(&pair, deadline)
+	end
+
+	function _jit_write_begin_cb(ptr: *u8, len: u64): i64
+		return osvm.jit_write_begin(ptr, len as usize, nil)
+	end
+
+	function _jit_seal_cb(ptr: *u8, len: u64): u64
+		if osvm.jit_seal(ptr, len as usize, nil) == 0 then
+			return ptr as u64
+		end
+		return 0
+	end
+
+	export function jit_write_begin_addr(): u64
+		return _jit_write_begin_cb as u64
+	end
+
+	export function jit_seal_addr(): u64
+		return _jit_seal_cb as u64
+	end
+end

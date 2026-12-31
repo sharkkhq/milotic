@@ -114,8 +114,8 @@ trap 'rm -rf "$TMP"' EXIT
 TMP_ASM="$(asm_escape "$TMP")"
 
 [[ "$BUILD_DIR" = /* ]] || BUILD_DIR="$ROOT/$BUILD_DIR"
-mkdir -p "$BUILD_DIR/inc"
-ln -sfn "$(cd "$KAHLUA_DIR" && pwd)/kahlua" "$BUILD_DIR/inc/kahlua"
+mkdir -p "$BUILD_DIR"
+KAHLUA_ABS="$(cd "$KAHLUA_DIR" && pwd)"
 ROOT_ASM="$(asm_escape "$ROOT")"
 
 # Precompile stripped KBC1 bytecode for sdk_ui.lua + optional app.lua
@@ -211,7 +211,7 @@ for tgt in "${TARGET_LIST[@]}"; do
     else
         out_bin="${OUT_PREFIX}_${tgt}${ext}"
     fi
-    "$SAPPHIRE" build "${extra[@]}" --target "$tgt" -I "$BUILD_DIR/inc" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
+    "$SAPPHIRE" build --no-cache "${extra[@]}" --target "$tgt" -I "$KAHLUA_ABS" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
     chmod +x "$out_bin"
     echo "[PACK] Built $tgt -> $out_bin ($(wc -c < "$out_bin") bytes)"
 

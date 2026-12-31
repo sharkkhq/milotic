@@ -60,7 +60,7 @@ import "../c_api.hydro" as capi
 import "kahlua/lib.asm" as klua
 import "../kahlua/bridge.hydro" as mbridge
 import "../kahlua/c_kahlua_api.hydro" as kapi
-import "./os_bridge.asm" as osbridge
+import "./os_bridge.hydro" as osbridge
 import "./inspector.hydro" as inspector
 import "./desktop.hydro" as desktop
 
