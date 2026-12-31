@@ -43,6 +43,7 @@ box, main, nav, section, aside, footer, stack, overlay {
 grid { display: grid; }
 split-pane { display: flex; direction: row; grow: 1; }
 scroll-view { display: flex; direction: column; overflow: scroll; grow: 1; }
+stack, overlay { grow: 1; }
 
 header-bar {
     display: flex;

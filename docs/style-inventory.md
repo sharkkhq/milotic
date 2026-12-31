@@ -26,7 +26,7 @@ Baseline commit: `89beb62` (captured before extracting the default style into `s
   - Neutral ramps: `SILVER_100..900` (`#FAFAFA`..`#555761`) and `BLACK_100..900` (`#666666`..`#000000`).
   - Linear-light 12-bit blending helpers (`to_linear12`, `from_linear12`, `lerp_linear_rgb`, `contrast_ink`, `fill_highlight`, `suggested_hover_bottom`, `dim_for_backdrop`, `lerp_accent_shade`).
 - `css.hydro` (`resolve_builtin_token`, lines 337–588) resolves all 71 built-in tokens dynamically for Light/Dark mode and all 8 accents, plus smooth linear-light interpolation during `AppearanceMorph` (`resolve_builtin_token_blended`).
-- **Extraction gap to track**: Built-in token lookup currently takes precedence over base-sheet `@color` definitions unless the override comes from an overlay sheet (`sheet.is_overlay ~= 0`). Alternative styles that redefine standard token names in a base sheet must be tested carefully against this precedence rule.
+- Plain base declarations still defer to the dynamic table. Phase 3 adds explicit theme-aware overrides (Section 7).
 
 ## 3. Motion & Effects (`ui_motion.hydro` and `ui_effects.hydro`)
 
@@ -51,8 +51,8 @@ The following control parts are currently painted procedurally in `render.hydro`
 
 ## 5. Class-Based Behavioral Checks (`milotic.hydro`)
 
-- `is_destructive_node` (`milotic.hydro:3199`) inspects CSS classes `"destructive"` and `"destructive-action"` to block activating clicks on destructive controls (`milotic.hydro:4030`).
-- Dialog confirmation safety (`milotic.hydro:4462`) already uses a semantic field (`d.destructive` and `d.confirm_user_focused`) rather than a class name — this is the target model for retiring class-based behavioral checks in future phases.
+- `is_destructive_node` checks explicit `destructive="false"` opt-out and `destructive="true"` (`WFLAG_DESTRUCTIVE`) first, retaining `.destructive` and `.destructive-action` as migration fallbacks.
+- Dialog confirmation safety uses `d.destructive` and `d.confirm_user_focused`.
 
 ## 6. Host Policy & Overlays (`milotic.hydro`, `include/milotic.h`)
 
@@ -60,10 +60,14 @@ The following control parts are currently painted procedurally in `render.hydro`
 - Floating overlays (tooltips, context menus, popovers, modal dialogs, file choosers) are managed by `milotic.hydro` with `milotic_set_node_anchor`, `milotic_set_node_pos`, `milotic_raise_node`, and `milotic_set_window_controls`.
 - Public CSS lifecycle APIs: `milotic_default_css`, `milotic_load_default_css`, `milotic_load_css`, `milotic_append_css`, `milotic_reload_css_bytes`, `milotic_reload_css`.
 
-## 7. Concrete Generality Gaps Exposed by `bare.css` and `breeze.css`
+## 7. Phase 3: Independent styles and host behavior
 
-Running `make compare-styles` against `fidelity/styles/bare.css` and `fidelity/styles/breeze.css` surfaced two concrete engine limitations to address in Phase 3:
+- **Theme-aware colors:** `@color` accepts `light-dark(...)` for custom names and built-in overrides, including live accent branches. Overlay declarations take priority. Plain base declarations preserve Jirachi v0.1.0's dynamic colors.
+- **Internal controls:** `TOK_FLAG_OVERRIDE` propagates built-in overrides to `tree.token_overrides`. All internally painted controls in `render.hydro` that use `css.token_color` see the same palette as CSS rules, including switch knobs, slider troughs and focus rings. Custom names alone do not remap built-in parts.
+- **Input semantics:** `destructive="true"` protects consequential actions even with `HOST_CLICK_THROUGH` (and `destructive="false"` explicitly opts out of class fallback). C hosts forward activating clicks via `milotic_pointer_button_ex(..., MILOTIC_POINTER_FLAG_ACTIVATING)`. `HOST_SELECT_ON_FOCUS` and `HOST_NATURAL_SCROLL` independently control Tab selection and wheel direction. These behaviors require input tests, not frame comparisons.
+- **Independent embedding & bare diagnostic:** `embedded_assets.hydro` exposes `breeze_css_slice()`, `luna_css_slice()` and `bare_css_slice()` for the corresponding files in `fidelity/styles/`. Pass one pointer/length pair to `milotic_load_css`. Under `--prune`, unused embeds contribute no stylesheet bytes. `bare.css` strips authored chrome without overriding built-in tokens, intentionally exposing residual procedural paint as a diagnostic.
 
-1. **Procedurally painted control parts ignore non-built-in styles**: On `materials_*` (pure boxes/cards/tabs/glass), `bare.css` and `breeze.css` produce identical hashes across Light/Dark because they use custom `@color` tokens. On `controls_*` (which include `switch`, `check-box`, `radio-button`, `slider`, `progress-bar`, `spin-button`), changing `theme` or `accent` still alters pixels because `render.hydro` reads built-in Pantheon tokens (`css.token_color`) directly for those internal parts unless atlas skins are attached.
-2. **Custom `@color` tokens are theme-static**: Only the 71 built-in tokens in `css.hydro` switch dynamically between Light/Dark and accents. External styles using their own `@color` names cannot yet express Light/Dark or accent-derived values purely in CSS without a general theme-conditional or color-derivation mechanism.
+From the repository root, `make compare-styles` compares Bare, Breeze and Luna under Pantheon against `fidelity/baselines/pantheon-default.json`, and varies host policy across KDE, macOS and Win32. For another reference manifest, use `--css STYLE --compare MANIFEST`. `make verify-baseline` verifies the 13/13 Jirachi v0.1.0 baseline, and `make test-phase3` runs the generality, production-style, destructive, and host-policy tests.
+
+**Intentional differences:** `.linked` still collapses shared borders in horizontal groups, and header tinting remains opt-in through `header_tint_active`. Neither behavior is selected by stylesheet filename.
 

@@ -1,0 +1,233 @@
+/* luna-1.0.0 | MIT | Windows XP Luna Blue / Royale Noir (native-inspired)
+ * Independently authored Windows XP-inspired stylesheet: XP cream and cornflower
+ * surfaces, glossy blue title chrome, beveled controls, golden hover, and classic
+ * balloon toasts. Semantic green suggested and red destructive buttons and the
+ * full-dark Royale Noir palette are deliberate modern/accessibility adaptations.
+ * No external assets.
+ */
+
+@color accent                   light-dark(#316AC5, #2A5EA8);
+@color accent-100               light-dark(#B9D4FF, #BFD7FF);
+@color accent-300               light-dark(#72A3EA, #7AA8E8);
+@color accent-500               light-dark(#316AC5, #2A5EA8);
+@color accent-700               light-dark(#2155A6, #1E4680);
+@color accent-900               light-dark(#003C74, #122C52);
+@color accent-text              light-dark(#215DC6, #9EC2FF);
+@color accent-bg                light-dark(#D6DFF7, #273954);
+@color accent-border            light-dark(#316AC5, #5B8FD9);
+@color accent-focus             light-dark(#316AC5, #F08A1D);
+@color accent-strong            light-dark(#2155A6, #9EC2FF);
+@color accent-on-fill           light-dark(#FFFFFF, #FFFFFF);
+@color suggested-hover-top      light-dark(#2C822C, #2C822C);
+@color suggested-hover-bottom   light-dark(#1C661C, #1C661C);
+@color window-bg                light-dark(#ECE9D8, #2B2D30);
+@color window-bg-top            light-dark(#F5F4EA, #32353A);
+@color window-bg-bottom         light-dark(#ECE9D8, #2B2D30);
+@color view-bg                  light-dark(#FFFFFF, #1E1F22);
+@color sidebar-bg               light-dark(#D6DFF7, #242B38);
+@color sidebar-bg-top           light-dark(#D6DFF7, #242B38);
+@color sidebar-bg-bottom        light-dark(#B9C9F2, #1B202A);
+@color card-bg-top              light-dark(#F5F4EA, #303338);
+@color card-bg-bottom           light-dark(#ECE9D8, #2B2D30);
+@color header-bg                light-dark(#0050DC, #263B63);
+@color header-bg-top            light-dark(#1560E0, #263B63);
+@color header-bg-bottom         light-dark(#0046C7, #14213B);
+@color header-backdrop-bg       light-dark(#5671B8, #2D3340);
+@color button-bg-top            light-dark(#FFFFFF, #454A52);
+@color button-bg-bottom         light-dark(#E5E3D8, #30343A);
+@color button-hover-top         light-dark(#FFF7DB, #5E4830);
+@color button-hover-bottom      light-dark(#FFE4A2, #3E3328);
+@color button-active-bg         light-dark(#E2E0D4, #24282E);
+@color border-subtle            light-dark(#ACA899, #3C4046);
+@color border-strong            light-dark(#7F9DB9, #4A5A70);
+@color hover-tint               light-dark(#FFF0CB, #4A3926);
+@color active-tint              light-dark(#FFE4A2, #654320);
+@color shadow-subtle            light-dark(rgba(46, 42, 28, 0.20), rgba(0, 0, 0, 0.36));
+@color shadow-elevated          light-dark(rgba(46, 42, 28, 0.34), rgba(0, 0, 0, 0.55));
+@color inner-highlight          light-dark(#FFFFFF, #626A76);
+@color fill-highlight           light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.28));
+@color entry-inset-shadow       light-dark(#ACA899, #14171B);
+@color catch-light              light-dark(#FFFFFF, #525A66);
+@color tab-well-bg              light-dark(#ECE9D8, #2B2D30);
+@color tab-hover-bg             light-dark(#F5F4EA, #34383F);
+@color text-primary             light-dark(#000000, #FFFFFF);
+@color text-secondary           light-dark(#4B4B40, #B9C1CD);
+@color text-backdrop            light-dark(#525248, #929CA9);
+@color text-disabled            light-dark(#ACA899, #6A727E);
+@color trough-bg                light-dark(#D6D3C6, #444A53);
+@color toast-bg                 light-dark(#FFFFE1, #2F3338);
+@color toast-text               light-dark(#000000, #FFFFFF);
+@color destructive              light-dark(#C82818, #C82818);
+@color destructive-700          light-dark(#9E1C10, #9E1C10);
+@color destructive-strong       light-dark(#7A1408, #FF9B87);
+@color destructive-hover-top    light-dark(#D43222, #D43222);
+@color destructive-hover-bottom light-dark(#B02214, #B02214);
+@color destructive-text         light-dark(#7A1408, #FF9B87);
+@color destructive-bg           light-dark(#FFE3DB, #512D29);
+@color destructive-border       light-dark(#7A1408, #7A1408);
+@color warning-bg               light-dark(#FFF0CB, #493821);
+@color warning-text             light-dark(#874700, #FFBF67);
+@color warning-border           light-dark(#E59700, #F08A1D);
+@color success-bg               light-dark(#E3F2DB, #283F2B);
+@color success-text             light-dark(#1C6B1C, #8EDB87);
+@color success-border           light-dark(#29A929, #46B946);
+@color glass-bg                 light-dark(rgba(245, 244, 234, 0.82), rgba(43, 45, 48, 0.82));
+@color glass-border             light-dark(#ACA899, #3C4046);
+@color glass-highlight          light-dark(#FFFFFF, #626A76);
+@color glass-control-bg         light-dark(rgba(0, 60, 116, 0.10), rgba(255, 255, 255, 0.09));
+@color glass-control-hover      light-dark(rgba(249, 177, 25, 0.24), rgba(240, 138, 29, 0.24));
+@color glass-control-active     light-dark(rgba(49, 106, 197, 0.28), rgba(240, 138, 29, 0.34));
+
+@color xp-button-border         light-dark(#003C74, #4A5A70);
+@color xp-hover-border          light-dark(#E59700, #F08A1D);
+@color xp-hover-highlight       light-dark(#FDD889, #FFBD65);
+@color xp-pressed-bottom        light-dark(#F2F1E8, #373D45);
+@color xp-green-top             light-dark(#2E842E, #2E842E);
+@color xp-green-bottom          light-dark(#1E681E, #1E681E);
+@color xp-green-border          light-dark(#144E14, #144E14);
+@color xp-tab-border            light-dark(#919B9C, #4A5A70);
+@color xp-tab-accent            light-dark(#E68B2C, #F08A1D);
+@color xp-title-trim            light-dark(#00138C, #10182A);
+@color xp-title-backdrop-ink    light-dark(#FFFFFF, #FFFFFF);
+@color xp-task-heading          light-dark(#215DC6, #8EB7FF);
+@color xp-balloon-border        light-dark(#000000, #000000);
+@color xp-progress              light-dark(#29A929, #29A929);
+
+window { display: flex; direction: column; background: linear-gradient(vertical, @window-bg-top, @window-bg-bottom); color: @text-primary; font-family: sans; font-size: 13pt; font-weight: regular; overflow: clip; }
+window:backdrop { color: @text-backdrop; }
+box, main, nav, section, aside, footer, stack, overlay { display: flex; direction: column; }
+.row { direction: row; align: center; }
+.col { direction: column; }
+.spaced { gap: 12pt; }
+.tight { gap: 6pt; }
+.padded { padding: 12pt; }
+.content-area { padding: 16pt; gap: 12pt; grow: 1; }
+.between { justify: between; }
+.grow-col { grow: 1; }
+.wrap-row { wrap: wrap; }
+.wrap-text { text-overflow: wrap; }
+grid { display: grid; }
+split-pane { display: flex; direction: row; grow: 1; }
+scroll-view { display: flex; direction: column; overflow: scroll; grow: 1; }
+stack, overlay { grow: 1; }
+.view { background: @view-bg; }
+.card { background: linear-gradient(vertical, @card-bg-top, @card-bg-bottom); border: 1pt @border-subtle; border-radius: 4pt; inner-highlight: 1pt @inner-highlight; padding: 12pt; gap: 8pt; shadow: 0pt 1pt 2pt @shadow-subtle; }
+.glass { backdrop-filter: blur(16pt) saturate(110%); background: @glass-bg; border: 1pt @glass-border; border-radius: 4pt; inner-highlight: 1pt @glass-highlight; shadow: 0pt 4pt 12pt @shadow-elevated; }
+.sidebar { background: linear-gradient(vertical, @sidebar-bg-top, @sidebar-bg-bottom); padding: 6pt; gap: 3pt; border-right: 1pt @border-strong; }
+.sidebar.glass { background: @glass-bg; border: none; inner-highlight: none; shadow: none; border-radius: 0pt; }
+.separator { height: 1pt; background: @border-subtle; shadow: 0pt 1pt 0pt @catch-light; margin: 6pt 0pt; }
+
+header-bar { display: flex; direction: row; align: center; min-height: 30pt; padding: 0pt 8pt; gap: 6pt; background: linear-gradient(vertical, @header-bg-top, @header-bg-bottom); color: #FFFFFF; border-bottom: 1pt @xp-title-trim; inner-highlight: 1pt @fill-highlight; font-weight: bold; cursor: default; }
+header-bar:backdrop { background: @header-backdrop-bg; color: @xp-title-backdrop-ink; inner-highlight: none; }
+header-bar.compact { min-height: 26pt; padding: 0pt 6pt; }
+header-bar.flat { background: transparent; border-bottom: none; inner-highlight: none; color: @text-primary; }
+header-bar.flat:backdrop { background: transparent; color: @text-backdrop; }
+header-bar > label { font-weight: bold; text-align: center; text-overflow: ellipsis; color: #FFFFFF; }
+header-bar > button.flat, header-bar > button.icon-btn { background: transparent; border: 1pt transparent; inner-highlight: none; shadow: none; color: #FFFFFF; }
+header-bar > button.flat:hover, header-bar > button.icon-btn:hover { background: rgba(0, 20, 70, 0.22); border: 1pt @xp-hover-border; color: #FFFFFF; }
+header-bar > button.flat:active, header-bar > button.icon-btn:active { background: rgba(0, 14, 52, 0.34); border: 1pt @xp-title-trim; inner-highlight: 1pt @entry-inset-shadow; color: #FFFFFF; }
+header-bar.flat > label, header-bar.flat > button.flat, header-bar.flat > button.icon-btn { color: @text-primary; }
+header-bar.flat > button.flat:hover, header-bar.flat > button.icon-btn:hover { background: @hover-tint; border: 1pt @xp-hover-border; color: @text-primary; }
+header-bar.flat > button.flat:active, header-bar.flat > button.icon-btn:active { background: @active-tint; border: 1pt @xp-hover-border; color: @text-primary; }
+header-bar:backdrop > label, header-bar:backdrop > button.flat, header-bar:backdrop > button.icon-btn { color: @xp-title-backdrop-ink; }
+header-bar.flat:backdrop > label, header-bar.flat:backdrop > button.flat, header-bar.flat:backdrop > button.icon-btn { color: @text-backdrop; opacity: 1.0; }
+header-bar > button:backdrop, header-bar > back-button:backdrop, header-bar > mode-buttons:backdrop { opacity: 0.65; shadow: none; }
+header-bar > button:disabled, header-bar > button:disabled:backdrop { opacity: 0.45; shadow: none; cursor: default; }
+
+button, back-button, mode-buttons { display: flex; direction: row; align: center; justify: center; shrink: 0; min-height: 28pt; padding: 4pt 12pt; gap: 6pt; background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom); color: @text-primary; border: 1pt @xp-button-border; border-radius: 3pt; inner-highlight: 1pt @inner-highlight; shadow: 0pt 1pt 1pt @shadow-subtle; font-weight: regular; cursor: pointer; }
+button:hover, back-button:hover, mode-buttons:hover { background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom); border: 1pt @xp-hover-border; inner-highlight: 1pt @xp-hover-highlight; }
+button:focus, back-button:focus, mode-buttons:focus { border: 1pt @accent-focus; inner-highlight: 1pt @xp-hover-highlight; }
+button:active, back-button:active, mode-buttons:active { background: linear-gradient(vertical, @button-active-bg, @xp-pressed-bottom); border: 1pt @xp-button-border; inner-highlight: 1pt @entry-inset-shadow; shadow: 0pt 1pt 0pt @catch-light; }
+button:disabled, back-button:disabled, mode-buttons:disabled { opacity: 0.45; shadow: none; cursor: default; }
+button.flat { background: transparent; border: 1pt transparent; inner-highlight: none; shadow: none; padding: 4pt 8pt; }
+button.flat:hover { background: @hover-tint; border: 1pt @xp-hover-border; }
+button.flat:active { background: @active-tint; border: 1pt @xp-hover-border; inner-highlight: 1pt @entry-inset-shadow; }
+button.icon-btn { width: 28pt; height: 28pt; min-width: 28pt; min-height: 28pt; padding: 0pt; }
+button.suggested, button.suggested-action { background: linear-gradient(vertical, @xp-green-top, @xp-green-bottom); color: #FFFFFF; border: 1pt @xp-green-border; inner-highlight: 1pt @fill-highlight; font-weight: bold; }
+button.suggested:hover, button.suggested-action:hover { background: linear-gradient(vertical, @suggested-hover-top, @suggested-hover-bottom); color: #FFFFFF; border: 1pt @xp-green-border; inner-highlight: 1pt @fill-highlight; }
+button.suggested:active, button.suggested-action:active { background: @xp-green-bottom; color: #FFFFFF; border: 1pt @xp-green-border; inner-highlight: 1pt @entry-inset-shadow; }
+button.suggested:backdrop, button.suggested-action:backdrop, button.destructive:backdrop, button.destructive-action:backdrop { background: @button-bg-bottom; color: @text-backdrop; border: 1pt @border-subtle; inner-highlight: none; shadow: none; }
+button.destructive, button.destructive-action { background: linear-gradient(vertical, @destructive, @destructive-700); color: #FFFFFF; border: 1pt @destructive-border; inner-highlight: 1pt @fill-highlight; font-weight: bold; }
+button.destructive:hover, button.destructive-action:hover { background: linear-gradient(vertical, @destructive-hover-top, @destructive-hover-bottom); color: #FFFFFF; border: 1pt @destructive-border; }
+button.destructive:active, button.destructive-action:active { background: @destructive-700; color: #FFFFFF; border: 1pt @destructive-border; inner-highlight: 1pt @entry-inset-shadow; }
+.linked { display: flex; direction: row; gap: 0pt; }
+.linked > button { border-radius: 0pt; }
+.linked > button:first-child { border-radius: 3pt 0pt 0pt 3pt; }
+.linked > button:last-child { border-radius: 0pt 3pt 3pt 0pt; }
+.linked > button:first-child:last-child { border-radius: 3pt; }
+.linked > button:checked { background: @accent-bg; color: @accent-text; border: 1pt @accent-border; inner-highlight: 1pt @entry-inset-shadow; shadow: none; }
+.linked > button:checked:backdrop { background: @hover-tint; color: @text-backdrop; border: 1pt @border-subtle; }
+
+switch { width: 42pt; height: 22pt; min-width: 42pt; min-height: 22pt; shrink: 0; border-radius: 3pt; cursor: pointer; }
+check-box, radio-button { display: flex; direction: row; align: center; shrink: 0; min-height: 22pt; padding: 2pt 4pt; color: @text-primary; cursor: pointer; }
+text-field, search-field { display: flex; direction: row; align: center; min-height: 28pt; padding: 4pt 10pt; background: @view-bg; color: @text-primary; border: 1pt @border-strong; border-radius: 0pt; inner-highlight: 1pt @entry-inset-shadow; shadow: 0pt 1pt 0pt @catch-light; cursor: text; }
+text-field:hover, search-field:hover { border: 1pt @xp-hover-border; }
+text-field:focus, search-field:focus { border: 1pt @accent-focus; }
+slider { min-height: 22pt; cursor: pointer; }
+progress-bar { height: 14pt; min-height: 14pt; border-radius: 0pt; background: @xp-progress; border: 1pt @border-strong; }
+spin-button { display: flex; direction: row; align: center; min-width: 96pt; min-height: 28pt; background: @view-bg; color: @text-primary; border: 1pt @border-strong; border-radius: 0pt; inner-highlight: 1pt @entry-inset-shadow; shadow: 0pt 1pt 0pt @catch-light; cursor: pointer; }
+spin-button:hover { border: 1pt @xp-hover-border; }
+spin-button:focus { border: 1pt @accent-focus; }
+switch:disabled, check-box:disabled, radio-button:disabled, text-field:disabled, search-field:disabled, slider:disabled, progress-bar:disabled, spin-button:disabled { opacity: 0.45; cursor: default; }
+
+list-box { display: flex; direction: column; gap: 2pt; padding: 4pt; }
+list-box > box { display: flex; direction: row; align: center; min-height: 28pt; padding: 4pt 8pt; gap: 8pt; border: 1pt transparent; border-radius: 0pt; color: @text-primary; cursor: pointer; }
+list-box > box:hover { background: @hover-tint; }
+list-box > box:active { background: @active-tint; }
+list-box > box:checked { background: @accent; color: @accent-on-fill; border: 1pt @accent-700; }
+list-box > box:checked:backdrop { background: @accent-bg; color: @text-backdrop; border: 1pt transparent; }
+list-box > box:disabled { opacity: 0.45; cursor: default; }
+.clickable { cursor: pointer; }
+
+.tab-bar { display: flex; direction: row; align: end; min-height: 30pt; padding: 3pt 4pt 0pt 4pt; gap: 2pt; background: @tab-well-bg; border-bottom: 1pt @xp-tab-border; }
+.card > .tab-bar { border: 1pt @xp-tab-border; border-radius: 4pt; }
+.tab { display: flex; direction: row; align: center; justify: center; min-height: 26pt; padding: 0pt 10pt; gap: 6pt; background: @card-bg-bottom; color: @text-secondary; border: 1pt @xp-tab-border; border-radius: 3pt 3pt 0pt 0pt; font-weight: regular; cursor: pointer; }
+.tab:hover { background: @tab-hover-bg; color: @text-primary; }
+.tab:active { background: @active-tint; }
+.tab:disabled { opacity: 0.45; cursor: default; }
+.tab.active { background: @view-bg; color: @text-primary; border: 1pt @xp-tab-border; border-top: 2pt @xp-tab-accent; border-bottom: 1pt @view-bg; inner-highlight: 1pt @inner-highlight; }
+.tab.active:backdrop { color: @text-backdrop; }
+
+.info-bar { display: flex; direction: row; align: center; padding: 8pt 12pt; gap: 8pt; background: @sidebar-bg; color: @text-primary; border-bottom: 1pt @border-strong; }
+.info-bar.info { background: @accent-bg; color: @accent-text; border-bottom: 1pt @accent-border; }
+.info-bar.success { background: @success-bg; color: @success-text; border-bottom: 1pt @success-border; }
+.info-bar.warning { background: @warning-bg; color: @warning-text; border-bottom: 1pt @warning-border; }
+.info-bar.error { background: @destructive-bg; color: @destructive-text; border-bottom: 1pt @destructive-border; }
+.info-bar.question { background: @accent-bg; color: @accent-text; border-bottom: 1pt @accent-border; }
+.toast { display: flex; direction: row; align: center; padding: 8pt 12pt; gap: 8pt; background: @toast-bg; color: @toast-text; border: 1pt @xp-balloon-border; border-radius: 4pt; shadow: 2pt 2pt 3pt @shadow-elevated; font-weight: regular; }
+.toast > label { color: @toast-text; }
+
+label { font-weight: regular; text-align: start; }
+.title-1 { font-size: 24pt; font-weight: bold; }
+.title-2 { font-size: 18pt; font-weight: bold; }
+.title-3 { font-size: 15pt; font-weight: bold; }
+.title-4 { font-size: 13pt; font-weight: bold; color: @text-secondary; }
+.caption { font-size: 11pt; color: @text-secondary; }
+.dim-label { color: @text-secondary; }
+.accent-label { color: @accent-text; font-weight: bold; }
+.monospace { font-family: mono; font-size: 12pt; }
+.keycap { padding: 2pt 6pt; border-radius: 3pt; background: @view-bg; color: @text-primary; border: 1pt @border-strong; inner-highlight: 1pt @inner-highlight; shadow: 0pt 1pt 0pt @shadow-subtle; font-family: mono; font-size: 12pt; }
+.badge { padding: 2pt 8pt; border-radius: 3pt; background: @accent-bg; color: @accent-text; border: 1pt @accent-border; font-size: 11pt; font-weight: bold; }
+.badge.neutral { background: @sidebar-bg; color: @text-secondary; border: 1pt @border-subtle; }
+.badge.success { background: @success-bg; color: @success-text; border: 1pt @success-border; }
+.badge.warning { background: @warning-bg; color: @warning-text; border: 1pt @warning-border; }
+.badge.destructive { background: @destructive-bg; color: @destructive-text; border: 1pt @destructive-border; }
+.placeholder { display: flex; direction: column; align: center; justify: center; gap: 8pt; padding: 24pt; color: @text-secondary; text-align: center; }
+icon { align: center; justify: center; shrink: 0; }
+
+.prefs-body { display: flex; direction: row; grow: 1; overflow: clip; }
+.prefs-sidebar { display: flex; direction: column; width: 196pt; min-width: 180pt; shrink: 0; padding: 10pt 8pt; gap: 6pt; border-right: 1pt @border-strong; }
+.sidebar-heading { font-size: 10pt; font-weight: bold; color: @xp-task-heading; padding: 4pt 8pt 2pt 8pt; }
+.prefs-nav { gap: 2pt; }
+.prefs-nav > box { min-height: 28pt; padding: 4pt 10pt; gap: 8pt; border-radius: 3pt; }
+.prefs-content { display: flex; direction: column; grow: 1; padding: 18pt 22pt 24pt 22pt; background: @window-bg; }
+.prefs-pane { display: flex; direction: column; gap: 12pt; }
+.prefs-section { font-size: 10pt; font-weight: bold; color: @xp-task-heading; margin: 4pt 0pt 0pt 2pt; }
+.prefs-card { display: flex; direction: column; padding: 4pt 0pt; }
+.prefs-row { display: flex; direction: row; align: center; justify: between; padding: 10pt 14pt; gap: 12pt; }
+.prefs-row-text { display: flex; direction: column; grow: 1; gap: 2pt; }
+.prefs-row-title { font-weight: bold; }
+.prefs-sep { height: 1pt; min-height: 1pt; background: @border-subtle; margin: 0pt 14pt; shadow: 0pt 1pt 0pt @catch-light; }
+.prefs-choice-grid { display: grid; grid-columns: 1fr 1fr 1fr; gap: 6pt; }
+.prefs-choice-btn { min-height: 30pt; justify: start; text-align: start; padding: 4pt 38pt 4pt 10pt; text-overflow: ellipsis; }
+.prefs-choice-btn.active { background: @accent-bg; color: @accent-text; border: 1pt @accent; }

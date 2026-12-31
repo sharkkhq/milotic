@@ -127,6 +127,7 @@ Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, 
 | `id` | Optional, case-sensitive document identifier. A duplicate reports `MILOTIC_ERR_DUPLICATE_ID` at the second attribute. A failed `milotic_set_id` preserves the old ID; clearing it or removing the node releases the name. |
 | `class` | Whitespace-separated, case-sensitive set of CSS class names. Order is irrelevant and repeated names count once. `milotic_add_styled_node` and both forms of script `ui_add` allocate the ID and class list together or insert nothing. |
 | `disabled` | `"true"` sets `:disabled` state |
+| `destructive` | `"true"` marks a consequential action; `"false"` explicitly opts out (overriding `.destructive` / `.destructive-action` class fallback). A click that activates the window cannot trigger a destructive action, even with `HOST_CLICK_THROUGH`. |
 | `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |
 | `tooltip` | Hover tooltip text string |
 | `tooltip-placement` | `"top"`, `"top-start"`, `"top-end"`, `"bottom"`, `"bottom-start"`, `"bottom-end"`, `"left"`, `"left-start"`, `"left-end"`, `"right"`, `"right-start"`, `"right-end"`, `"auto"`, `"auto-start"`, `"auto-end"`, `"center"` |
@@ -134,6 +135,8 @@ Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, 
 | `on-submit`, `on-drop` | Independent names for entry submission and host file drops |
 | `on-double-click` | Double-click handler name |
 | `on-context-menu` | Secondary-click context-menu handler name |
+
+Mark the action independently of its appearance: `<button destructive="true" on-click="erase">Erase</button>`. During migration, `.destructive` and `.destructive-action` still trigger protection when `destructive` is omitted. Setting `destructive="false"` explicitly opts a node out of destructive protection, overriding class-based fallback. C hosts must forward activating clicks with `milotic_pointer_button_ex(..., MILOTIC_POINTER_FLAG_ACTIVATING)` so Milotic can distinguish activation clicks from ordinary presses.
 
 ### 3.2 Top-Level & Window Chrome (3 Tags)
 
@@ -195,7 +198,7 @@ Stylesheets are compiled once at load time into a **flat, integer-indexed rule a
 
 - **Encoding:** UTF-8 without BOM (`ERR_BOM`) and without bare CR (`ERR_BARE_CR`).
 - **Comments:** `/* ... */` block comments (unterminated comments fail with `ERR_SYNTAX`).
-- **Layering:** Load the base stylesheet with `load_css(...)` and optionally layer an application stylesheet with `append_css(...)`. For a color reference, an overlay `@color` wins over a dynamic built-in, which wins over a same-named base token. Replacing the base sheet alone does not replace the built-in palette.
+- **Layering:** Load the base stylesheet with `load_css(...)` and optionally layer an application stylesheet with `append_css(...)`. Token precedence (highest first): overlay `@color` override, explicit theme-aware (`light-dark()`) base override, dynamic built-in table, ordinary static base token. Plain static base declarations do not replace the dynamic built-in palette.
 
 ### 4.1 `@color` Semantic Tokens & 12-Bit Linear-Light Color
 
@@ -204,7 +207,13 @@ Only `@color` at-rules are permitted; all other `@` rules (`@media`, `@supports`
 ```css
 @color surface-tint  rgba(54, 137, 230, 0.28);
 @color card-border   @border-subtle;
+@color panel-ink     light-dark(#202124, #f3f4f5);
+@color accent-focus  light-dark(@accent-700, @accent-300);
 ```
+
+In an `@color` declaration, `light-dark(<light>, <dark>)` selects the first color in light mode and the second in dark mode. Either branch can reference a live built-in `@accent-*` shade (unless that built-in name was already overridden earlier in the stylesheet, in which case it resolves at parse time). Aliasing an earlier `light-dark()` token or live built-in token (`@color my-accent @accent-500;`) propagates its dynamic resolution. Theme and accent changes interpolate the resolved endpoints in 12-bit linear light without reparsing CSS.
+
+Resolution order (highest first): overlay declaration, explicit theme-aware (`light-dark()`) base override, built-in dynamic table, ordinary static base token. A later plain static `@color` declaration in the same base sheet supersedes an earlier `light-dark()` override for the same token name. Each `ColorToken` occupies 16 bytes in the stylesheet pool (`MAX_TOKENS = 256`), with no additional per-node storage.
 
 - **Color Literal Formats:**
   - `#RGB`, `#RRGGBB`, `#RRGGBBAA` (hex; note CSS `#RRGGBBAA` alpha is at the end, stored internally as `0xAARRGGBB`)
@@ -358,9 +367,9 @@ The default provides these classes. A replacement sheet must supply any visual c
 - **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.glass`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
 - **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`
 - **Typography & Status:** `.title-1` (`24pt`), `.title-2` (`18pt`), `.title-3` (`15pt`), `.title-4` (`13pt`), `.caption` (`11pt`), `.dim-label`, `.accent-label`, `.monospace`, `.badge`
-- **Components:** `.tab-bar`, `.tab`, `.tab.active`, `.info-bar` (`.info`, `.warning`, `.error`, `.question`), `.placeholder`, `.toast`
+- **Components:** `.tab-bar`, `.tab`, `.tab.active`, `.info-bar` (`.info`, `.success`, `.warning`, `.error`, `.question`), `.placeholder`, `.toast`
 
-**Current compatibility constraints:** Replacing CSS does not replace all internal widget painting. For example, the renderer recognizes `.linked` when painting shared edges. Input handling also checks `.destructive` and `.destructive-action` to prevent the click that activates a window from invoking a destructive action. Retain these classes when restyling existing actions; changing a color alone does not provide that protection.
+**Current compatibility constraints:** Replacing CSS does not replace all internal widget painting. For example, the renderer recognizes `.linked` when painting shared edges. For new markup, prefer the explicit `destructive="true"` attribute to protect consequential actions from window-activating clicks; input handling still recognizes `.destructive` and `.destructive-action` as migration fallbacks when `destructive` is omitted. Changing a color alone does not provide that protection.
 
 ---
 
@@ -380,7 +389,7 @@ All limits are enforced before or during parsing and layout with zero hidden hea
 | Attributes tracked per opening tag | `32` | `MAX_ATTRS_PER_TAG` |
 | Grid tracks per `grid-columns` | `16` | `MAX_GRID_TRACKS` |
 | Stacked shadow layers per node | `2` | `MAX_SHADOWS` |
-| Custom `@color` tokens per `Stylesheet` | `128` | `MAX_TOKENS` |
+| Custom `@color` tokens per `Stylesheet` | `256` | `MAX_TOKENS` |
 | Layout passes per frame | `2` phases (`4` linear `O(N)` sweeps: horizontal `measure_w -> assign_w`, then height-for-width `measure_h -> arrange_h`; `O(1)` stack, zero iterative reflow loops) | — |
 
 ---

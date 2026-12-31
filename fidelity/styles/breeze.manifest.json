@@ -1,0 +1,11 @@
+{
+  "name": "breeze",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Independently authored KDE Plasma Breeze-inspired Light and Dark style: crisp neutral outlines, geometric corners, top-accented tabs, and accessibility-tuned blue/cyan accents.",
+  "stylesheet": "breeze.css",
+  "target_os": "KDE Plasma (Breeze)",
+  "themes": ["light", "dark"],
+  "requires_milotic_css": ["light-dark-tokens", "builtin-token-override"],
+  "assets": []
+}

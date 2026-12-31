@@ -1099,6 +1099,14 @@ region text
         return note_event(ctx, milotic.on_pointer_button(&ctx.tree, x_pt, y_pt, button, is_down))
     end
 
+    export "c" function milotic_pointer_button_ex(ctx: *MiloticCtx, x_pt: i32, y_pt: i32, button: u32, is_down: u32, flags: u32): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        if is_down ~= 0 then
+            return note_event(ctx, milotic.on_pointer_down_ex(&ctx.tree, x_pt, y_pt, button, 0, flags))
+        end
+        return note_event(ctx, milotic.on_pointer_up(&ctx.tree, x_pt, y_pt, button))
+    end
+
     export "c" function milotic_scroll(ctx: *MiloticCtx, x_pt: i32, y_pt: i32, delta_x: i32, delta_y: i32): u32
         if (ctx as u64) == 0 then return 0 end
         return milotic.on_scroll(&ctx.tree, x_pt, y_pt, delta_x, delta_y)

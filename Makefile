@@ -147,7 +147,7 @@ EBRIDGE_WIN64_A64  := $(BUILD_DIR)/milotic_espresso_bridge_win64_a64.obj
 ELIB_A             := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO            := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-bindings check-backends check-abi check-determinism check-proofs check-all test style-fidelity jirachi-gallery verify-gallery capture-baseline verify-baseline compare-styles bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-bindings check-backends check-abi check-determinism check-proofs check-all test style-fidelity jirachi-gallery verify-gallery capture-baseline verify-baseline compare-styles test-phase3 bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 all: lib test
 
@@ -251,15 +251,16 @@ test: $(LIB_A) $(LIB_SO)
 	$(abspath $(BUILD_DIR))/c_api_test_shared $(SAPPHIRE_ROOT)/std/font/fonts.glyf assets/core_icons.vpk
 
 FIDELITY_SPECIMENS := fidelity/specimens/specimens.hydro fidelity/specimens/controls.uiml fidelity/specimens/materials.uiml fidelity/specimens/prefs.uiml
+EMBEDDED_ASSETS    := embedded_assets.hydro styles/system.css fidelity/styles/breeze.css fidelity/styles/luna.css fidelity/styles/bare.css assets/core_icons.vpk
 
-$(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INPUTS) embedded_assets.hydro styles/system.css $(FIDELITY_SPECIMENS)
+$(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS) $(FIDELITY_SPECIMENS)
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/style_fidelity.hydro
 	@chmod +x $@
 
 style-fidelity: $(BUILD_DIR)/style_fidelity
 
-$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(HYDRO_SRCS) $(CORE_INPUTS) embedded_assets.hydro styles/system.css
+$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/jirachi_gallery.hydro
 	@chmod +x $@
@@ -280,9 +281,21 @@ capture-baseline: $(BUILD_DIR)/style_fidelity
 verify-baseline: $(BUILD_DIR)/style_fidelity
 	$(abspath $(BUILD_DIR))/style_fidelity --fonts $(SAPPHIRE_ROOT)/std/font/fonts.glyf --icons assets/core_icons.vpk --verify fidelity/baselines/pantheon-default.json --test-css-apis
 
+COMPARE_STYLE = $(abspath $(BUILD_DIR))/style_fidelity --fonts $(SAPPHIRE_ROOT)/std/font/fonts.glyf --icons assets/core_icons.vpk
+
 compare-styles: $(BUILD_DIR)/style_fidelity
-	$(abspath $(BUILD_DIR))/style_fidelity --fonts $(SAPPHIRE_ROOT)/std/font/fonts.glyf --icons assets/core_icons.vpk --css fidelity/styles/bare.css --compare fidelity/baselines/pantheon-default.json
-	$(abspath $(BUILD_DIR))/style_fidelity --fonts $(SAPPHIRE_ROOT)/std/font/fonts.glyf --icons assets/core_icons.vpk --css fidelity/styles/breeze.css --compare fidelity/baselines/pantheon-default.json
+	$(COMPARE_STYLE) --policy pantheon --compare fidelity/styles/bare.css
+	$(COMPARE_STYLE) --policy pantheon --compare fidelity/styles/breeze.css
+	$(COMPARE_STYLE) --policy kde --compare fidelity/styles/breeze.css
+	$(COMPARE_STYLE) --policy macos --compare fidelity/styles/breeze.css
+	$(COMPARE_STYLE) --policy pantheon --compare fidelity/styles/luna.css
+	$(COMPARE_STYLE) --policy win32 --compare fidelity/styles/luna.css
+
+test-phase3: tests/phase3_generality_test.hydro $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/phase3_generality_test $<
+	chmod +x $(BUILD_DIR)/phase3_generality_test
+	$(abspath $(BUILD_DIR))/phase3_generality_test
 
 test-kahlua: $(KLIB_A) $(KLIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c $(KLIB_A) -o $(BUILD_DIR)/c_kahlua_test_static

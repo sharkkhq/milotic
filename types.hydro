@@ -21,7 +21,7 @@ export const MAX_DEPTH: u32            = 32
 export const MAX_RULES: u32            = 1024
 export const MAX_GRID_TRACKS: u32      = 16
 export const MAX_SHADOWS: u32          = 2
-export const MAX_TOKENS: u32           = 128
+export const MAX_TOKENS: u32           = 256
 export const MAX_DIRTY_RECTS: u32      = 16
 export const MAX_ATTRS_PER_TAG: u32    = 32
 export const MAX_GRAPHS: u32           = 16
@@ -180,6 +180,12 @@ export const WFLAG_HAS_STRIPES: u16  = 1 << 11
 export const WFLAG_FLOATING: u16     = 1 << 12 // Explicit (float_x, float_y) inside <overlay> (#3/#8)
 export const WFLAG_MOVABLE: u16      = 1 << 13 // User-draggable floating sub-window (#8)
 export const WFLAG_HAS_SWEEP: u16    = 1 << 14 // Node has an active SweepSpec cooldown/badge (#9)
+export const WFLAG_DESTRUCTIVE: u16  = 1 << 15 // Explicit consequential/destructive action semantics
+
+// Node.destructive_mode values (0 = inherit/class fallback, 1 = explicit true, 2 = explicit false)
+export const DESTRUCTIVE_AUTO: u8  = 0
+export const DESTRUCTIVE_TRUE: u8  = 1
+export const DESTRUCTIVE_FALSE: u8 = 2
 
 // Pointer event flags (matches Emerald protocol.asm POINTER_FLAG_*)
 export const POINTER_FLAG_ACTIVATING: u32 = 1
@@ -694,8 +700,11 @@ export const BTN_MIDDLE: u32         = 3
 export const SCROLL_NOTCH_UNITS: i32 = 120
 
 // Host platform policy flags (0 = Emerald/Pantheon defaults)
-export const HOST_SUPER_PRIMARY: u8  = 1 << 0  // Primary shortcut modifier is MOD_SUPER (Cmd+X/C/V/A, Cmd+W)
-export const HOST_NO_HEADER_DRAG: u8 = 1 << 1  // Suppress EVENT_BEGIN_MOVE & HeaderBar dblclick-maximize (native OS titlebar)
+export const HOST_SUPER_PRIMARY: u8   = 1 << 0  // Primary shortcut modifier is MOD_SUPER (Cmd+X/C/V/A, Cmd+W)
+export const HOST_NO_HEADER_DRAG: u8  = 1 << 1  // Suppress EVENT_BEGIN_MOVE & HeaderBar dblclick-maximize (native OS titlebar)
+export const HOST_CLICK_THROUGH: u8   = 1 << 2  // Activating click on unfocused window delivers to non-destructive controls
+export const HOST_SELECT_ON_FOCUS: u8 = 1 << 3  // Keyboard Tab-focusing a text/search entry selects all existing text
+export const HOST_NATURAL_SCROLL: u8  = 1 << 4  // Invert wheel scroll delta (macOS natural scrolling)
 
 // HeaderBar CSD window button layout (0 = Pantheon default)
 export const CHROME_LAYOUT_PANTHEON: u8 = 0  // Close left, Maximize right (default)
@@ -878,8 +887,8 @@ export struct Node
     icon_size:     u16
     text_cap:      u8
     a11y_role:     u8
-    dir_attr:      u8
-    _pad_n1:       u8
+    dir_attr:         u8
+    destructive_mode: u8
     anchor_slot:   u16
     classes:       Span
     class_cap:     u32
@@ -987,11 +996,15 @@ export struct StyleDecl
 end
 const assert(sizeof(StyleDecl) == 36)
 
+export const TOK_FLAG_OVERLAY: u32    = 1 << 0
+export const TOK_FLAG_LIGHT_DARK: u32 = 1 << 1
+export const TOK_FLAG_OVERRIDE: u32   = 1 << 2
+
 export struct ColorToken
-    hash:         u32
-    argb:         u32
-    from_overlay: u32
-    _pad:         u32
+    hash:      u32
+    argb:      u32
+    dark_argb: u32
+    flags:     u32 // bits 0..7: TOK_FLAG_*, 8..15: light_builtin, 16..23: dark_builtin, 24..31: self_builtin
 end
 const assert(sizeof(ColorToken) == 16)
 
@@ -1028,7 +1041,7 @@ export struct Stylesheet
     is_overlay:  u32
     step_count:  u32
     candidates:  [512]u16
-    tokens:      [128]ColorToken
+    tokens:      [256]ColorToken
 end
 
 // ============================================================================
@@ -1798,6 +1811,9 @@ export struct Tree
     extra_count:            u32
     str_budget:             u32
     extra_end:              u64
+    token_overrides:        [72]u32
+    token_override_mask:    [9]u8
+    _pad_tok_ov:            [3]u8
 end
 
 // ============================================================================
@@ -2286,6 +2302,12 @@ region text
         tree.host.window_radius_pt = 0
         tree.host.path_sep = 0
         tree.host._reserved = 0
+        for ti in 0 ..< 9 do
+            tree.token_override_mask[ti as u64] = 0
+        end
+        for ti in 0 ..< 72 do
+            tree.token_overrides[ti as u64] = 0
+        end
         tree.clock_ns = 0
         tree.appear_start_ns = 0
         tree.tooltip_hover_ns = 0
@@ -3284,6 +3306,7 @@ region text
         n.slot = SLOT_NONE
         n.state_flags = 0
         n.style_dirty = 0
+        n.destructive_mode = DESTRUCTIVE_AUTO
         n.widget_flags = WFLAG_DIRTY
         if tag == Tag.Window then
             n.widget_flags |= WFLAG_RESIZABLE

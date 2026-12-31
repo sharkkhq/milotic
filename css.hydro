@@ -581,7 +581,76 @@ region text
         return resolve_builtin_token(tok_id, theme, accent)
     end
 
+    function resolve_token_entry_single(tok: *const types.ColorToken, theme: u32, accent: u32): u32
+        if (tok.flags & types.TOK_FLAG_LIGHT_DARK) ~= 0 then
+            if theme == (color.THEME_DARK as u32) then
+                local db: u8 = ((tok.flags >> 16) & 0xFF) as u8
+                if db ~= 0 then
+                    return resolve_builtin_token(db, theme, accent)
+                end
+                return tok.dark_argb
+            end
+            local lb: u8 = ((tok.flags >> 8) & 0xFF) as u8
+            if lb ~= 0 then
+                return resolve_builtin_token(lb, theme, accent)
+            end
+            return tok.argb
+        end
+        return tok.argb
+    end
+
+    function resolve_token_entry(tree: *const types.Tree, tok: *const types.ColorToken, theme: u32, accent: u32): u32
+        if (tree as u64) ~= 0 and tree.appear_active ~= 0 and tree.appear_anim_q16 < 65536 then
+            local c0: u32 = resolve_token_entry_single(tok, tree.prev_theme, tree.prev_accent)
+            local c1: u32 = resolve_token_entry_single(tok, theme, accent)
+            if c0 == c1 then
+                return c1
+            end
+            return color.lerp_linear_rgb(c0, c1, tree.appear_anim_q16)
+        end
+        return resolve_token_entry_single(tok, theme, accent)
+    end
+
+    function sync_tree_token_overrides(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32)
+        for bi in 0 ..< 9 do
+            tree.token_override_mask[bi as u64] = 0
+        end
+        local cnt: u32 = sheet.token_count
+        // Pass 1: base stylesheet explicit overrides (light-dark() redefinitions of built-in tokens)
+        for i in 0 ..< cnt do
+            local tok: *const types.ColorToken = &sheet.tokens[i as u64]
+            if (tok.flags & types.TOK_FLAG_OVERRIDE) ~= 0 and (tok.flags & types.TOK_FLAG_OVERLAY) == 0 then
+                local sb: u8 = ((tok.flags >> 24) & 0xFF) as u8
+                if sb > 0 and sb < 72 then
+                    tree.token_overrides[sb as u64] = resolve_token_entry(tree, tok, theme, accent)
+                    tree.token_override_mask[(sb >> 3) as u64] |= ((1 as u8) << (sb & 7))
+                end
+            end
+        end
+        // Pass 2: overlay overrides win over base overrides
+        if sheet.is_overlay ~= 0 then
+            for i in 0 ..< cnt do
+                local tok: *const types.ColorToken = &sheet.tokens[i as u64]
+                if (tok.flags & types.TOK_FLAG_OVERLAY) ~= 0 then
+                    local sb: u8 = ((tok.flags >> 24) & 0xFF) as u8
+                    if sb > 0 and sb < 72 then
+                        tree.token_overrides[sb as u64] = resolve_token_entry(tree, tok, theme, accent)
+                        tree.token_override_mask[(sb >> 3) as u64] |= ((1 as u8) << (sb & 7))
+                    end
+                end
+            end
+        end
+    end
+
     export function token_color(tree: *const types.Tree, tok_id: u8): u32
+        if (tree as u64) == 0 then
+            return resolve_builtin_token(tok_id, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+        end
+        if tok_id > 0 and tok_id < 72 then
+            if (tree.token_override_mask[(tok_id >> 3) as u64] & ((1 as u8) << (tok_id & 7))) ~= 0 then
+                return tree.token_overrides[tok_id as u64]
+            end
+        end
         return resolve_builtin_token_blended(tree, tok_id, tree.theme, tree.accent)
     end
 
@@ -592,27 +661,38 @@ region text
         if cref.kind == types.COLOR_SOLID then
             return cref.val
         end
-        // COLOR_TOKEN: check overlay overrides first (only when an overlay sheet was appended)
+        // COLOR_TOKEN:
+        // 1. Overlay overrides always win (when an overlay sheet was appended)
         local cnt: u32 = sheet.token_count
         local i: i32 = 0
         if sheet.is_overlay ~= 0 then
             i = (cnt as i32) - 1
             while i >= 0 do
-                if sheet.tokens[i as u64].hash == cref.val and sheet.tokens[i as u64].from_overlay ~= 0 then
-                    return sheet.tokens[i as u64].argb
+                local tok: *const types.ColorToken = &sheet.tokens[i as u64]
+                if tok.hash == cref.val and (tok.flags & types.TOK_FLAG_OVERLAY) ~= 0 then
+                    return resolve_token_entry(tree, tok, theme, accent)
                 end
                 i -= 1
             end
         end
-        // Dynamic built-in theme/accent token (blended in 12-bit linear light during 160 ms morph)
+        // 2. Built-in token: check explicit base-sheet overrides (light-dark()) before built-in dynamic table
         if cref._p0 ~= 0 then
+            i = (cnt as i32) - 1
+            while i >= 0 do
+                local tok: *const types.ColorToken = &sheet.tokens[i as u64]
+                if tok.hash == cref.val and (tok.flags & types.TOK_FLAG_OVERRIDE) ~= 0 then
+                    return resolve_token_entry(tree, tok, theme, accent)
+                end
+                i -= 1
+            end
             return resolve_builtin_token_blended(tree, cref._p0, theme, accent)
         end
-        // Base stylesheet custom token
+        // 3. Base stylesheet custom token (last declaration wins)
         i = (cnt as i32) - 1
         while i >= 0 do
-            if sheet.tokens[i as u64].hash == cref.val then
-                return sheet.tokens[i as u64].argb
+            local tok: *const types.ColorToken = &sheet.tokens[i as u64]
+            if tok.hash == cref.val then
+                return resolve_token_entry(tree, tok, theme, accent)
             end
             i -= 1
         end
@@ -942,7 +1022,35 @@ region text
         return false
     end
 
-    // Parse `@color name <value>;` — reject all other `@...` rules (`@media`, `@supports`, `@keyframes`, etc.)
+    function find_sheet_token(sheet: *const types.Stylesheet, hash: u32): i32
+        local i: i32 = (sheet.token_count as i32) - 1
+        if sheet.is_overlay ~= 0 then
+            while i >= 0 do
+                if sheet.tokens[i as u64].hash == hash and (sheet.tokens[i as u64].flags & types.TOK_FLAG_OVERLAY) ~= 0 then
+                    return i
+                end
+                i -= 1
+            end
+        end
+        i = (sheet.token_count as i32) - 1
+        while i >= 0 do
+            if sheet.tokens[i as u64].hash == hash and (sheet.tokens[i as u64].flags & types.TOK_FLAG_OVERRIDE) ~= 0 then
+                return i
+            end
+            i -= 1
+        end
+        i = (sheet.token_count as i32) - 1
+        while i >= 0 do
+            if sheet.tokens[i as u64].hash == hash then
+                return i
+            end
+            i -= 1
+        end
+        return -1
+    end
+
+    // Parse `@color name <value>;` — supports `<color>` and `light-dark(<light>, <dark>)`.
+    // Reject all other `@...` rules (`@media`, `@supports`, `@keyframes`, etc.).
     function parse_at_rule(p: *CssParser): bool
         advance(p) // consume '@'
         local st, ln = parse_ident(p)
@@ -959,12 +1067,138 @@ region text
         end
         local name_ptr: *const u8 = &p.src[nst]
         local name_hash: u32 = types.hash_bytes(name_ptr, nln)
+        local self_builtin: u8 = lookup_builtin_token(name_ptr, nln)
 
-        local cref: types.ColorRef
-        if not parse_color(p, &cref) then
-            if p.err == types.OK then p.err = types.ERR_CSS_BAD_VALUE end
-            return false
+        if not skip_ws_and_comments(p) then return false end
+
+        local light_argb: u32 = 0
+        local dark_argb: u32 = 0
+        local light_builtin: u8 = 0
+        local dark_builtin: u8 = 0
+        local flags: u32 = ((self_builtin as u32) << 24)
+        if p.sheet.is_overlay ~= 0 then
+            flags |= types.TOK_FLAG_OVERLAY | types.TOK_FLAG_OVERRIDE
         end
+
+        // Check for CSS Color 5 `light-dark(<light>, <dark>)`
+        local saved_pos: u64 = p.pos
+        local saved_line: u32 = p.line
+        local saved_col: u32 = p.col
+        local fn_st, fn_ln = parse_ident(p)
+        if types.bytes_equal(&p.src[fn_st], fn_ln, "light-dark", 10) then
+            if p.pos >= p.len or p.src[p.pos] ~= '(' then
+                p.err = types.ERR_CSS_BAD_VALUE
+                return false
+            end
+            advance(p) // consume '('
+            local lref: types.ColorRef
+            if not parse_color(p, &lref) then
+                if p.err == types.OK then p.err = types.ERR_CSS_BAD_VALUE end
+                return false
+            end
+            if not skip_ws_and_comments(p) then return false end
+            if p.pos >= p.len or p.src[p.pos] ~= ',' then
+                p.err = types.ERR_CSS_BAD_VALUE
+                return false
+            end
+            advance(p) // consume ','
+            local dref: types.ColorRef
+            if not parse_color(p, &dref) then
+                if p.err == types.OK then p.err = types.ERR_CSS_BAD_VALUE end
+                return false
+            end
+            if not skip_ws_and_comments(p) then return false end
+            if p.pos >= p.len or p.src[p.pos] ~= ')' then
+                p.err = types.ERR_CSS_BAD_VALUE
+                return false
+            end
+            advance(p) // consume ')'
+
+            // Preserve dynamic built-in accent references when not overridden earlier in the sheet,
+            // and unwrap dynamic light/dark built-in references from earlier custom light-dark() tokens.
+            local l_ov: i32 = -1
+            if lref.kind == types.COLOR_TOKEN then
+                l_ov = find_sheet_token(p.sheet, lref.val)
+                if lref._p0 == 0 and l_ov < 0 then
+                    p.err = types.ERR_CSS_BAD_VALUE
+                    return false
+                end
+            end
+            if lref.kind == types.COLOR_TOKEN and lref._p0 ~= 0 and (l_ov < 0 or (p.sheet.tokens[l_ov as u64].flags & types.TOK_FLAG_OVERRIDE) == 0) then
+                light_builtin = lref._p0
+            elseif l_ov >= 0 and (p.sheet.tokens[l_ov as u64].flags & types.TOK_FLAG_LIGHT_DARK) ~= 0 and (((p.sheet.tokens[l_ov as u64].flags >> 8) & 0xFF) ~= 0) then
+                light_builtin = ((p.sheet.tokens[l_ov as u64].flags >> 8) & 0xFF) as u8
+            else
+                light_argb = resolve_color(p.sheet, &lref, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+            end
+
+            local d_ov: i32 = -1
+            if dref.kind == types.COLOR_TOKEN then
+                d_ov = find_sheet_token(p.sheet, dref.val)
+                if dref._p0 == 0 and d_ov < 0 then
+                    p.err = types.ERR_CSS_BAD_VALUE
+                    return false
+                end
+            end
+            if dref.kind == types.COLOR_TOKEN and dref._p0 ~= 0 and (d_ov < 0 or (p.sheet.tokens[d_ov as u64].flags & types.TOK_FLAG_OVERRIDE) == 0) then
+                dark_builtin = dref._p0
+            elseif d_ov >= 0 and (p.sheet.tokens[d_ov as u64].flags & types.TOK_FLAG_LIGHT_DARK) ~= 0 and (((p.sheet.tokens[d_ov as u64].flags >> 16) & 0xFF) ~= 0) then
+                dark_builtin = ((p.sheet.tokens[d_ov as u64].flags >> 16) & 0xFF) as u8
+            else
+                dark_argb = resolve_color(p.sheet, &dref, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+            end
+
+            flags |= types.TOK_FLAG_LIGHT_DARK
+            if self_builtin ~= 0 then
+                flags |= types.TOK_FLAG_OVERRIDE
+            end
+        else
+            p.pos = saved_pos
+            p.line = saved_line
+            p.col = saved_col
+            local cref: types.ColorRef
+            if not parse_color(p, &cref) then
+                if p.err == types.OK then p.err = types.ERR_CSS_BAD_VALUE end
+                return false
+            end
+            // If aliasing a previously defined light-dark() token or live built-in token, preserve its dynamic resolution
+            if cref.kind == types.COLOR_TOKEN then
+                local ref_idx: i32 = find_sheet_token(p.sheet, cref.val)
+                if ref_idx >= 0 and (p.sheet.tokens[ref_idx as u64].flags & types.TOK_FLAG_LIGHT_DARK) ~= 0 then
+                    local rtok: *const types.ColorToken = &p.sheet.tokens[ref_idx as u64]
+                    light_argb = rtok.argb
+                    dark_argb = rtok.dark_argb
+                    light_builtin = ((rtok.flags >> 8) & 0xFF) as u8
+                    dark_builtin = ((rtok.flags >> 16) & 0xFF) as u8
+                    flags |= types.TOK_FLAG_LIGHT_DARK
+                    if self_builtin ~= 0 then
+                        flags |= types.TOK_FLAG_OVERRIDE
+                    end
+                elseif cref._p0 ~= 0 and (ref_idx < 0 or (p.sheet.tokens[ref_idx as u64].flags & types.TOK_FLAG_OVERRIDE) == 0) then
+                    light_builtin = cref._p0
+                    dark_builtin = cref._p0
+                    flags |= types.TOK_FLAG_LIGHT_DARK
+                    if self_builtin ~= 0 then
+                        flags |= types.TOK_FLAG_OVERRIDE
+                    end
+                else
+                    light_argb = resolve_color(p.sheet, &cref, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+                end
+            else
+                light_argb = resolve_color(p.sheet, &cref, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+            end
+        end
+
+        // If a later base-sheet declaration redefines the same token without TOK_FLAG_OVERRIDE,
+        // clear TOK_FLAG_OVERRIDE on earlier base-sheet entries so last-declaration-wins holds.
+        if p.sheet.is_overlay == 0 and (flags & types.TOK_FLAG_OVERRIDE) == 0 then
+            for pi in 0 ..< p.sheet.token_count do
+                if p.sheet.tokens[pi as u64].hash == name_hash and (p.sheet.tokens[pi as u64].flags & types.TOK_FLAG_OVERLAY) == 0 then
+                    p.sheet.tokens[pi as u64].flags &= (~types.TOK_FLAG_OVERRIDE)
+                end
+            end
+        end
+
         if not skip_ws_and_comments(p) then return false end
         if p.pos >= p.len or p.src[p.pos] ~= ';' then
             p.err = types.ERR_SYNTAX
@@ -972,17 +1206,16 @@ region text
         end
         advance(p)
 
-        // Resolve token value immediately (referencing previously defined tokens if needed)
-        local argb: u32 = resolve_color(p.sheet, &cref, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
         if p.sheet.token_count >= types.MAX_TOKENS then
             p.err = types.ERR_CSS_MAX_TOKENS
             return false
         end
+        flags |= ((light_builtin as u32) << 8) | ((dark_builtin as u32) << 16)
         local idx: u32 = p.sheet.token_count
         p.sheet.tokens[idx as u64].hash = name_hash
-        p.sheet.tokens[idx as u64].argb = argb
-        p.sheet.tokens[idx as u64].from_overlay = p.sheet.is_overlay
-        p.sheet.tokens[idx as u64]._pad = 0
+        p.sheet.tokens[idx as u64].argb = light_argb
+        p.sheet.tokens[idx as u64].dark_argb = dark_argb
+        p.sheet.tokens[idx as u64].flags = flags
         p.sheet.token_count = idx + 1
         return true
     end
@@ -2844,11 +3077,15 @@ region text
     end
 
     function resolve_pass(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32, partial: bool)
-        if (tree as u64) == 0 or (sheet as u64) == 0 or tree.root < 0 then
+        if (tree as u64) == 0 or (sheet as u64) == 0 then
             return
         end
         tree.theme = theme
         tree.accent = accent
+        sync_tree_token_overrides(tree, sheet, theme, accent)
+        if tree.root < 0 then
+            return
+        end
         local branch: i32 = -1
         if not partial then
             tree.backdrop_count = 0

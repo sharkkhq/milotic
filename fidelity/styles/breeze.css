@@ -1,56 +1,96 @@
-/* ============================================================================
- * fidelity/styles/breeze.css — Breeze-Inspired Reference Style (MIT)
- *
- * Independently authored reference implementation exercising Milotic's general
- * CSS engine with a substantially different visual grammar from Jirachi/Pantheon:
- *   - Crisp flat surfaces with 1px neutral hairlines (no vertical gloss gradients
- *     or top satin inner-highlights)
- *   - Cool cyan-blue primary accent (#3DAEE9) with accent focus/hover hairlines
- *   - 4pt geometric corner radii, higher-density 38pt header bars, and flat
- *     underlined/framed active tabs
- * ============================================================================ */
+/* breeze-1.0.0 | MIT | KDE Plasma Breeze-inspired Light & Dark
+ * Independently authored Breeze-inspired stylesheet: crisp 1pt neutral outlines,
+ * geometric 3pt-4pt corners, top-accented active tabs, and restrained blue/cyan
+ * accents (darkened to #1D78B4 on light fills/focus for WCAG contrast).
+ * No external assets.
+ */
 
-@color bz-window       #EFF0F1;
-@color bz-view         #FCFCFC;
-@color bz-header       #E3E5E7;
-@color bz-header-dim   #EFF0F1;
-@color bz-sidebar      #E6E8EA;
-@color bz-button       #FCFCFC;
-@color bz-button-hover #EFF0F1;
-@color bz-button-act   #D5DCE0;
-@color bz-border       #BDC3C7;
-@color bz-border-dark  #95A5A6;
-@color bz-ink          #232629;
-@color bz-ink-muted    #5D666F;
-@color bz-ink-dim      #7F8C8D;
-@color bz-accent       #3DAEE9;
-@color bz-accent-dark  #2980B9;
-@color bz-accent-soft  rgba(61, 174, 233, 0.18);
-@color bz-accent-line  #3DAEE9;
-@color bz-danger       #DA4453;
-@color bz-danger-dark  #B83240;
-@color bz-danger-soft  rgba(218, 68, 83, 0.16);
-@color bz-warn-soft    rgba(246, 116, 0, 0.16);
-@color bz-warn-ink     #9C4A00;
-@color bz-ok-soft      rgba(39, 174, 96, 0.16);
-@color bz-ok-ink       #1B7A43;
-@color bz-shadow       rgba(35, 38, 41, 0.14);
-@color bz-shadow-lg    rgba(35, 38, 41, 0.24);
-@color bz-glass        rgba(239, 240, 241, 0.78);
-@color bz-toast        rgba(35, 38, 41, 0.94);
+/* Built-in semantic palette: shared by authored rules and native controls so
+ * application overlays override both uniformly. */
+@color accent                   light-dark(#1D78B4, #1D78B4);
+@color accent-100               light-dark(#C2E8FA, #C2E8FA);
+@color accent-300               light-dark(#79C9F0, #79C9F0);
+@color accent-500               light-dark(#1D78B4, #1D78B4);
+@color accent-700               light-dark(#155D8E, #155D8E);
+@color accent-900               light-dark(#0E4266, #0E4266);
+@color accent-text              light-dark(#155D8E, #79C9F0);
+@color accent-bg                light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
+@color accent-border            light-dark(#1D78B4, #3DAEE9);
+@color accent-focus             light-dark(#1D78B4, #3DAEE9);
+@color accent-strong            light-dark(#155D8E, #79C9F0);
+@color accent-on-fill           light-dark(#FFFFFF, #FFFFFF);
+@color suggested-hover-top      light-dark(#2283C3, #2283C3);
+@color suggested-hover-bottom   light-dark(#155D8E, #155D8E);
+@color window-bg                light-dark(#EFF0F1, #2A2E32);
+@color window-bg-top            light-dark(#EFF0F1, #2A2E32);
+@color window-bg-bottom         light-dark(#EFF0F1, #2A2E32);
+@color view-bg                  light-dark(#FCFCFC, #1B1E20);
+@color sidebar-bg               light-dark(#E6E8EA, #23272B);
+@color sidebar-bg-top           light-dark(#E6E8EA, #23272B);
+@color sidebar-bg-bottom        light-dark(#E6E8EA, #23272B);
+@color card-bg-top              light-dark(#FCFCFC, #23272B);
+@color card-bg-bottom           light-dark(#FCFCFC, #23272B);
+@color header-bg                light-dark(#E3E5E7, #31363B);
+@color header-bg-top            light-dark(#E3E5E7, #31363B);
+@color header-bg-bottom         light-dark(#E3E5E7, #31363B);
+@color header-backdrop-bg       light-dark(#EFF0F1, #2A2E32);
+@color button-bg-top            light-dark(#FCFCFC, #31363B);
+@color button-bg-bottom         light-dark(#F8F9FA, #30353A);
+@color button-hover-top         light-dark(#EFF0F1, #3A4046);
+@color button-hover-bottom      light-dark(#EFF0F1, #363C42);
+@color button-active-bg         light-dark(#D5DCE0, #22272C);
+@color border-subtle            light-dark(#BDC3C7, #555A5E);
+@color border-strong            light-dark(#95A5A6, #7F8C8D);
+@color hover-tint               light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
+@color active-tint              light-dark(rgba(61, 174, 233, 0.28), rgba(61, 174, 233, 0.34));
+@color shadow-subtle            light-dark(rgba(35, 38, 41, 0.14), rgba(0, 0, 0, 0.28));
+@color shadow-elevated          light-dark(rgba(35, 38, 41, 0.24), rgba(0, 0, 0, 0.45));
+@color inner-highlight          light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+@color fill-highlight           light-dark(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.10));
+@color entry-inset-shadow       light-dark(rgba(35, 38, 41, 0.12), rgba(0, 0, 0, 0.28));
+@color catch-light              light-dark(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.08));
+@color tab-well-bg              light-dark(#EFF0F1, #2A2E32);
+@color tab-hover-bg             light-dark(#E6E8EA, #363C42);
+@color text-primary             light-dark(#232629, #FCFCFC);
+@color text-secondary           light-dark(#5D666F, #BDC3C7);
+@color text-backdrop            light-dark(#5B656B, #95A5A6);
+@color text-disabled            light-dark(#95A5A6, #69757D);
+@color trough-bg                light-dark(#D5DCE0, #555A5E);
+@color toast-bg                 light-dark(rgba(35, 38, 41, 0.94), rgba(20, 23, 25, 0.96));
+@color toast-text               light-dark(#FFFFFF, #FCFCFC);
+@color destructive              light-dark(#C62838, #C62838);
+@color destructive-700          light-dark(#A01E2B, #A01E2B);
+@color destructive-strong       light-dark(#8C1A26, #FF8E99);
+@color destructive-hover-top    light-dark(#D03343, #D03343);
+@color destructive-hover-bottom light-dark(#A82230, #A82230);
+@color destructive-text         light-dark(#A01E2B, #FF8E99);
+@color destructive-bg           light-dark(rgba(218, 68, 83, 0.14), rgba(218, 68, 83, 0.22));
+@color destructive-border       light-dark(#C62838, #E25B69);
+@color warning-bg               light-dark(rgba(246, 116, 0, 0.16), rgba(246, 116, 0, 0.25));
+@color warning-text             light-dark(#9C4A00, #FFAD55);
+@color warning-border           light-dark(#D97706, #F67400);
+@color success-bg               light-dark(rgba(39, 174, 96, 0.16), rgba(39, 174, 96, 0.24));
+@color success-text             light-dark(#1B7A43, #65D98C);
+@color success-border           light-dark(#27AE60, #27AE60);
+@color glass-bg                 light-dark(rgba(239, 240, 241, 0.78), rgba(42, 46, 50, 0.78));
+@color glass-border             light-dark(#BDC3C7, #555A5E);
+@color glass-highlight          light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+@color glass-control-bg         light-dark(rgba(35, 38, 41, 0.08), rgba(255, 255, 255, 0.08));
+@color glass-control-hover      light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
+@color glass-control-active     light-dark(rgba(61, 174, 233, 0.28), rgba(61, 174, 233, 0.34));
 
 window {
     display: flex;
     direction: column;
-    background: @bz-window;
-    color: @bz-ink;
+    background: @window-bg;
+    color: @text-primary;
     font-family: sans;
     font-size: 13pt;
     font-weight: regular;
     overflow: clip;
 }
 
-window:backdrop { color: @bz-ink-dim; }
+window:backdrop { color: @text-backdrop; }
 
 box, main, nav, section, aside, footer, stack, overlay {
     display: flex;
@@ -70,36 +110,38 @@ box, main, nav, section, aside, footer, stack, overlay {
 grid { display: grid; }
 split-pane { display: flex; direction: row; grow: 1; }
 scroll-view { display: flex; direction: column; overflow: scroll; grow: 1; }
+stack, overlay { grow: 1; }
 
-.view { background: @bz-view; }
+.view { background: @view-bg; }
 
 .card {
-    background: @bz-view;
-    border: 1pt @bz-border;
+    background: @view-bg;
+    border: 1pt @border-subtle;
     border-radius: 4pt;
     padding: 12pt;
     gap: 8pt;
-    shadow: 0pt 1pt 2pt @bz-shadow;
+    shadow: 0pt 1pt 2pt @shadow-subtle;
 }
 
 .glass {
     backdrop-filter: blur(18pt) saturate(115%);
-    background: @bz-glass;
-    border: 1pt @bz-border;
+    background: @glass-bg;
+    border: 1pt @glass-border;
     border-radius: 4pt;
-    shadow: 0pt 4pt 14pt @bz-shadow-lg;
+    shadow: 0pt 4pt 14pt @shadow-elevated;
 }
 
 .sidebar {
-    background: @bz-sidebar;
-    border-right: 1pt @bz-border;
+    background: @sidebar-bg;
+    border-right: 1pt @border-subtle;
     padding: 6pt;
     gap: 2pt;
 }
+.sidebar.glass { background: @glass-bg; border: none; shadow: none; border-radius: 0pt; }
 
 .separator, .prefs-sep {
     height: 1pt;
-    background: @bz-border;
+    background: @border-subtle;
     margin: 6pt 0pt;
 }
 
@@ -110,19 +152,24 @@ header-bar {
     min-height: 38pt;
     padding: 0pt 10pt;
     gap: 8pt;
-    background: @bz-header;
-    color: @bz-ink;
-    border-bottom: 1pt @bz-border;
+    background: @header-bg;
+    color: @text-primary;
+    border-bottom: 1pt @border-subtle;
     font-weight: semibold;
 }
 
 header-bar:backdrop {
-    background: @bz-header-dim;
-    color: @bz-ink-dim;
+    background: @header-backdrop-bg;
+    color: @text-backdrop;
 }
 
+header-bar.compact { min-height: 34pt; padding: 0pt 8pt; }
 header-bar.flat { background: transparent; border-bottom: none; }
+header-bar.flat:backdrop { background: transparent; }
 header-bar > label { font-weight: semibold; text-align: center; text-overflow: ellipsis; }
+header-bar:backdrop > label { color: @text-backdrop; }
+header-bar > button:backdrop, header-bar > back-button:backdrop, header-bar > mode-buttons:backdrop { opacity: 0.65; shadow: none; }
+header-bar > button:disabled, header-bar > button:disabled:backdrop { opacity: 0.45; shadow: none; cursor: default; }
 
 button, back-button, mode-buttons {
     display: flex;
@@ -133,28 +180,30 @@ button, back-button, mode-buttons {
     min-height: 28pt;
     padding: 4pt 12pt;
     gap: 6pt;
-    background: @bz-button;
-    color: @bz-ink;
-    border: 1pt @bz-border;
+    background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
+    color: @text-primary;
+    border: 1pt @border-subtle;
     border-radius: 4pt;
-    shadow: 0pt 1pt 1pt @bz-shadow;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
     font-weight: regular;
     cursor: pointer;
 }
 
 button:hover, back-button:hover, mode-buttons:hover {
-    background: @bz-button-hover;
-    border: 1pt @bz-accent-line;
+    background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
+    border: 1pt @accent-border;
 }
+button:focus, back-button:focus, mode-buttons:focus { border: 1pt @accent-focus; }
 
 button:active, back-button:active, mode-buttons:active {
-    background: @bz-button-act;
-    border: 1pt @bz-accent-dark;
+    background: @button-active-bg;
+    border: 1pt @accent-strong;
     shadow: none;
 }
 
 button:disabled, back-button:disabled, mode-buttons:disabled {
     opacity: 0.45;
+    border: 1pt @border-strong;
     shadow: none;
     cursor: default;
 }
@@ -166,42 +215,47 @@ button.flat {
     padding: 4pt 8pt;
 }
 
-button.flat:hover { background: @bz-accent-soft; border: 1pt @bz-accent-line; }
+button.flat:hover { background: @accent-bg; border: 1pt @accent-border; }
+button.flat:active { background: @active-tint; border: 1pt @accent-border; }
 
 button.icon-btn { width: 28pt; height: 28pt; min-width: 28pt; min-height: 28pt; padding: 0pt; }
 
 button.suggested, button.suggested-action {
-    background: @bz-accent;
-    color: #FFFFFF;
-    border: 1pt @bz-accent-dark;
+    background: @accent;
+    color: @accent-on-fill;
+    border: 1pt @accent-700;
     font-weight: semibold;
 }
 
 button.suggested:hover, button.suggested-action:hover {
-    background: @bz-accent-dark;
-    color: #FFFFFF;
+    background: @suggested-hover-bottom;
+    color: @accent-on-fill;
+    border: 1pt @accent-border;
 }
+button.suggested:focus, button.suggested-action:focus { border: 1pt @accent-focus; }
 
 button.suggested:active, button.suggested-action:active {
-    background: @bz-accent-dark;
-    color: #FFFFFF;
+    background: @suggested-hover-bottom;
+    color: @accent-on-fill;
+    border: 1pt @accent-border;
     shadow: none;
 }
+button.suggested:backdrop, button.suggested-action:backdrop, button.destructive:backdrop, button.destructive-action:backdrop { background: @button-bg-top; color: @text-backdrop; border: 1pt @border-subtle; shadow: none; }
 
 button.destructive, button.destructive-action {
-    background: @bz-danger;
+    background: @destructive;
     color: #FFFFFF;
-    border: 1pt @bz-danger-dark;
+    border: 1pt @destructive-700;
     font-weight: semibold;
 }
 
 button.destructive:hover, button.destructive-action:hover {
-    background: @bz-danger-dark;
+    background: @destructive-hover-bottom;
     color: #FFFFFF;
 }
 
 button.destructive:active, button.destructive-action:active {
-    background: @bz-danger-dark;
+    background: @destructive-700;
     color: #FFFFFF;
     shadow: none;
 }
@@ -215,17 +269,25 @@ button.destructive:active, button.destructive-action:active {
         border-radius: 0pt;
         &:first-child { border-radius: 4pt 0pt 0pt 4pt; }
         &:last-child { border-radius: 0pt 4pt 4pt 0pt; }
+        &:first-child:last-child { border-radius: 4pt; }
         &:checked {
-            background: @bz-accent-soft;
-            color: @bz-ink;
-            border: 1pt @bz-accent-line;
+            background: @accent-bg;
+            color: @text-primary;
+            border: 1pt @accent-border;
+            shadow: none;
+        }
+        &:checked:backdrop {
+            background: @hover-tint;
+            color: @text-backdrop;
+            border: 1pt @border-subtle;
             shadow: none;
         }
     }
 }
 
 switch { width: 42pt; height: 22pt; min-width: 42pt; min-height: 22pt; shrink: 0; border-radius: 11pt; cursor: pointer; }
-check-box, radio-button { display: flex; direction: row; align: center; min-height: 22pt; padding: 2pt 4pt; color: @bz-ink; cursor: pointer; }
+check-box, radio-button { display: flex; direction: row; align: center; shrink: 0; min-height: 22pt; padding: 2pt 4pt; color: @text-primary; cursor: pointer; }
+switch:disabled, check-box:disabled, radio-button:disabled, slider:disabled, progress-bar:disabled { opacity: 0.45; cursor: default; }
 
 text-field, search-field, spin-button {
     display: flex;
@@ -233,15 +295,17 @@ text-field, search-field, spin-button {
     align: center;
     min-height: 28pt;
     padding: 4pt 10pt;
-    background: @bz-view;
-    color: @bz-ink;
-    border: 1pt @bz-border;
+    background: @view-bg;
+    color: @text-primary;
+    border: 1pt @border-subtle;
     border-radius: 4pt;
     cursor: text;
 }
 
-text-field:hover, search-field:hover, spin-button:hover { border: 1pt @bz-border-dark; }
-text-field:focus, search-field:focus, spin-button:focus { border: 1pt @bz-accent-line; }
+text-field:hover, search-field:hover, spin-button:hover { border: 1pt @accent-border; }
+text-field:focus, search-field:focus, spin-button:focus { border: 1pt @accent-focus; }
+text-field:disabled, search-field:disabled, spin-button:disabled { opacity: 0.45; cursor: default; }
+spin-button { min-width: 96pt; padding: 0pt; cursor: pointer; }
 
 slider { min-height: 22pt; cursor: pointer; }
 progress-bar { height: 6pt; min-height: 6pt; border-radius: 3pt; }
@@ -256,11 +320,15 @@ list-box > box {
     gap: 8pt;
     border: 1pt transparent;
     border-radius: 4pt;
-    color: @bz-ink;
+    color: @text-primary;
     cursor: pointer;
 }
-list-box > box:hover { background: @bz-accent-soft; }
-list-box > box:checked { background: @bz-accent; color: #FFFFFF; border: 1pt @bz-accent-dark; }
+list-box > box:hover { background: @accent-bg; }
+list-box > box:active { background: @active-tint; }
+list-box > box:checked { background: @accent; color: @accent-on-fill; border: 1pt @accent-border; }
+list-box > box:checked:backdrop { background: @hover-tint; color: @text-primary; border: 1pt @border-subtle; }
+list-box > box:disabled { opacity: 0.45; cursor: default; }
+.clickable { cursor: pointer; }
 
 .tab-bar {
     display: flex;
@@ -269,9 +337,10 @@ list-box > box:checked { background: @bz-accent; color: #FFFFFF; border: 1pt @bz
     min-height: 32pt;
     padding: 0pt 4pt;
     gap: 2pt;
-    background: @bz-window;
-    border-bottom: 1pt @bz-border;
+    background: @tab-well-bg;
+    border-bottom: 1pt @border-subtle;
 }
+.card > .tab-bar { border: 1pt @border-subtle; border-radius: 4pt; }
 
 .tab {
     display: flex;
@@ -282,18 +351,23 @@ list-box > box:checked { background: @bz-accent; color: #FFFFFF; border: 1pt @bz
     padding: 0pt 12pt;
     gap: 6pt;
     background: transparent;
-    color: @bz-ink-muted;
-    border-bottom: 2pt transparent;
+    color: @text-secondary;
+    border-top: 2pt transparent;
+    border-bottom: 1pt transparent;
     font-weight: medium;
     cursor: pointer;
 }
 
-.tab:hover { background: @bz-accent-soft; color: @bz-ink; }
+.tab:hover { background: @accent-bg; color: @text-primary; }
+.tab:active { background: @active-tint; }
+.tab:disabled { opacity: 0.45; cursor: default; }
 .tab.active {
-    background: @bz-view;
-    color: @bz-ink;
-    border-bottom: 2pt @bz-accent;
+    background: @view-bg;
+    color: @text-primary;
+    border-top: 2pt @accent;
+    border-bottom: 1pt @border-subtle;
 }
+.tab.active:backdrop { color: @text-backdrop; }
 
 .info-bar {
     display: flex;
@@ -301,15 +375,15 @@ list-box > box:checked { background: @bz-accent; color: #FFFFFF; border: 1pt @bz
     align: center;
     padding: 8pt 12pt;
     gap: 8pt;
-    background: @bz-sidebar;
-    color: @bz-ink;
-    border-bottom: 1pt @bz-border;
+    background: @sidebar-bg;
+    color: @text-primary;
+    border-bottom: 1pt @border-subtle;
 }
-.info-bar.info { background: @bz-accent-soft; color: @bz-ink; border-bottom: 1pt @bz-accent-line; }
-.info-bar.success { background: @bz-ok-soft; color: @bz-ok-ink; border-bottom: 1pt @bz-ok-ink; }
-.info-bar.warning { background: @bz-warn-soft; color: @bz-warn-ink; border-bottom: 1pt @bz-warn-ink; }
-.info-bar.error { background: @bz-danger-soft; color: @bz-danger-dark; border-bottom: 1pt @bz-danger; }
-.info-bar.question { background: @bz-accent-soft; color: @bz-ink; border-bottom: 1pt @bz-accent-line; }
+.info-bar.info { background: @accent-bg; color: @text-primary; border-bottom: 1pt @accent-border; }
+.info-bar.success { background: @success-bg; color: @success-text; border-bottom: 1pt @success-border; }
+.info-bar.warning { background: @warning-bg; color: @warning-text; border-bottom: 1pt @warning-border; }
+.info-bar.error { background: @destructive-bg; color: @destructive-text; border-bottom: 1pt @destructive-border; }
+.info-bar.question { background: @accent-bg; color: @text-primary; border-bottom: 1pt @accent-border; }
 
 .toast {
     display: flex;
@@ -317,38 +391,43 @@ list-box > box:checked { background: @bz-accent; color: #FFFFFF; border: 1pt @bz
     align: center;
     padding: 8pt 14pt;
     gap: 8pt;
-    background: @bz-toast;
-    color: #FFFFFF;
+    background: @toast-bg;
+    color: @toast-text;
     border-radius: 4pt;
-    shadow: 0pt 4pt 14pt @bz-shadow-lg;
+    shadow: 0pt 4pt 14pt @shadow-elevated;
 }
-.toast > label { color: #FFFFFF; }
+.toast > label { color: @toast-text; }
 
+label { font-weight: regular; text-align: start; }
+.placeholder { display: flex; direction: column; align: center; justify: center; gap: 8pt; padding: 24pt; color: @text-secondary; text-align: center; }
+icon { align: center; justify: center; shrink: 0; }
 .title-1 { font-size: 24pt; font-weight: bold; }
 .title-2 { font-size: 18pt; font-weight: semibold; }
 .title-3 { font-size: 15pt; font-weight: semibold; }
-.title-4 { font-size: 13pt; font-weight: semibold; color: @bz-ink-muted; }
-.caption, .dim-label { font-size: 11pt; color: @bz-ink-muted; }
-.accent-label { color: @bz-accent-dark; font-weight: semibold; }
+.title-4 { font-size: 13pt; font-weight: semibold; color: @text-secondary; }
+.caption, .dim-label { font-size: 11pt; color: @text-secondary; }
+.accent-label { color: @accent-strong; font-weight: semibold; }
 .monospace { font-family: mono; font-size: 12pt; }
-.keycap { padding: 2pt 6pt; border-radius: 3pt; background: @bz-view; color: @bz-ink; border: 1pt @bz-border; font-family: mono; font-size: 12pt; }
+.keycap { padding: 2pt 6pt; border-radius: 3pt; background: @view-bg; color: @text-primary; border: 1pt @border-subtle; font-family: mono; font-size: 12pt; }
 
-.badge { padding: 2pt 8pt; border-radius: 3pt; background: @bz-accent-soft; color: @bz-accent-dark; border: 1pt @bz-accent-line; font-size: 11pt; font-weight: semibold; }
-.badge.neutral { background: @bz-sidebar; color: @bz-ink-muted; border: 1pt @bz-border; }
-.badge.success { background: @bz-ok-soft; color: @bz-ok-ink; border: 1pt @bz-ok-ink; }
-.badge.warning { background: @bz-warn-soft; color: @bz-warn-ink; border: 1pt @bz-warn-ink; }
-.badge.destructive { background: @bz-danger-soft; color: @bz-danger-dark; border: 1pt @bz-danger; }
+.badge { padding: 2pt 8pt; border-radius: 3pt; background: @accent-bg; color: @accent-strong; border: 1pt @accent-border; font-size: 11pt; font-weight: semibold; }
+.badge.neutral { background: @sidebar-bg; color: @text-secondary; border: 1pt @border-subtle; }
+.badge.success { background: @success-bg; color: @success-text; border: 1pt @success-border; }
+.badge.warning { background: @warning-bg; color: @warning-text; border: 1pt @warning-border; }
+.badge.destructive { background: @destructive-bg; color: @destructive-text; border: 1pt @destructive-border; }
 
 .prefs-body { display: flex; direction: row; grow: 1; overflow: clip; }
-.prefs-sidebar { display: flex; direction: column; width: 200pt; min-width: 180pt; shrink: 0; padding: 10pt 8pt; gap: 6pt; border-right: 1pt @bz-border; }
-.sidebar-heading, .prefs-section { font-size: 10pt; font-weight: semibold; color: @bz-ink-muted; padding: 4pt 8pt 2pt 8pt; }
+.prefs-sidebar { display: flex; direction: column; width: 200pt; min-width: 180pt; shrink: 0; padding: 10pt 8pt; gap: 6pt; border-right: 1pt @border-subtle; }
+.sidebar-heading, .prefs-section { font-size: 10pt; font-weight: semibold; color: @text-secondary; padding: 4pt 8pt 2pt 8pt; }
 .prefs-nav { gap: 2pt; }
-.prefs-content { display: flex; direction: column; grow: 1; padding: 16pt 20pt; background: @bz-window; }
+.prefs-nav > box { min-height: 28pt; padding: 4pt 10pt; gap: 8pt; border-radius: 4pt; }
+.prefs-sep { min-height: 1pt; margin: 0pt 14pt; }
+.prefs-content { display: flex; direction: column; grow: 1; padding: 16pt 20pt; background: @window-bg; }
 .prefs-pane { display: flex; direction: column; gap: 12pt; }
 .prefs-card { display: flex; direction: column; padding: 4pt 0pt; }
 .prefs-row { display: flex; direction: row; align: center; justify: between; padding: 10pt 14pt; gap: 12pt; }
 .prefs-row-text { display: flex; direction: column; grow: 1; gap: 2pt; }
 .prefs-row-title { font-weight: medium; }
 .prefs-choice-grid { display: grid; grid-columns: 1fr 1fr 1fr; gap: 6pt; }
-.prefs-choice-btn { min-height: 30pt; justify: start; text-align: start; padding: 4pt 10pt; }
-.prefs-choice-btn.active { background: @bz-accent-soft; color: @bz-accent-dark; border: 1pt @bz-accent-line; }
+.prefs-choice-btn { min-height: 30pt; justify: start; text-align: start; padding: 4pt 38pt 4pt 10pt; text-overflow: ellipsis; }
+.prefs-choice-btn.active { background: @accent-bg; color: @accent-strong; border: 1pt @accent-border; }

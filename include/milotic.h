@@ -102,8 +102,11 @@ enum {
 
 /* ---- Host Platform Policy ---- */
 enum {
-    MILOTIC_HOST_SUPER_PRIMARY  = 1u << 0, /* macOS: Cmd+X/C/V/A & Cmd+W shortcuts */
-    MILOTIC_HOST_NO_HEADER_DRAG = 1u << 1  /* Suppress EVENT_BEGIN_MOVE / HeaderBar dblclick */
+    MILOTIC_HOST_SUPER_PRIMARY   = 1u << 0, /* macOS: Cmd+X/C/V/A & Cmd+W shortcuts */
+    MILOTIC_HOST_NO_HEADER_DRAG  = 1u << 1, /* Suppress EVENT_BEGIN_MOVE / HeaderBar dblclick */
+    MILOTIC_HOST_CLICK_THROUGH   = 1u << 2, /* Windows/KDE: activating click delivers to non-destructive controls */
+    MILOTIC_HOST_SELECT_ON_FOCUS = 1u << 3, /* Windows/KDE: Tab-focusing text/search fields selects all text */
+    MILOTIC_HOST_NATURAL_SCROLL  = 1u << 4  /* macOS: invert wheel scroll deltas */
 };
 
 enum {
@@ -767,9 +770,13 @@ MILOTIC_ABI uint32_t milotic_paint_over_rgba(milotic_ctx_t *ctx, uint32_t *rgba_
 MILOTIC_ABI uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h, milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow);
 
 /* ---- 5. Input & Event Dispatch ---- */
+enum {
+    MILOTIC_POINTER_FLAG_ACTIVATING = 1u << 0 /* Click also activates an unfocused window */
+};
 MILOTIC_ABI uint32_t milotic_pointer_move(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
 MILOTIC_ABI uint32_t milotic_pointer_leave(milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_pointer_button(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, uint32_t button, uint32_t is_down);
+MILOTIC_ABI uint32_t milotic_pointer_button_ex(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, uint32_t button, uint32_t is_down, uint32_t flags);
 MILOTIC_ABI uint32_t milotic_scroll(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, int32_t delta_x, int32_t delta_y);
 MILOTIC_ABI uint32_t milotic_key(milotic_ctx_t *ctx, uint32_t hid_code, uint32_t utf32, uint32_t modifiers, uint32_t is_down);
 MILOTIC_ABI uint32_t milotic_paste_utf8(milotic_ctx_t *ctx, const char *ptr, size_t len);

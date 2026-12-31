@@ -1,0 +1,431 @@
+// tests/phase3_generality_test.hydro — Phase 3 Engine Generality, Semantic Destructive & HostPolicy Tests
+// Verifies:
+//   1. ColorToken (16 B), HostPolicy (6 B), & MiloticHostPolicy (8 B) ABI layout + C API roundtrip
+//   2. CSS Color 5 light-dark() custom tokens, rgb()/rgba(), dynamic @accent-* tracking, morph blending,
+//      error rejection on malformed/undefined tokens, non-builtin alias non-leakage, later plain @color
+//      precedence, overlay precedence, and root<0 token_override_mask synchronization
+//   3. Production Breeze & Windows XP Luna embedded stylesheets parsing and resolving distinct light/dark palettes
+//   4. Semantic destructive="true"|"false" (including destructive="false" overriding .destructive class,
+//      ancestor walk, and C API milotic_pointer_button_ex with POINTER_FLAG_ACTIVATING)
+//   5. HostPolicy extensions: HOST_CLICK_THROUGH, HOST_SELECT_ON_FOCUS (off vs on, TextField & SearchField),
+//      and HOST_NATURAL_SCROLL (off vs on, positive/negative deltas, and INT32_MIN clamp)
+
+import "std/os/vm.asm" as osvm
+import "std/bifrost/pixel.hydro" as bfpixel
+import "../types.hydro" as types
+import "../uiml.hydro" as uiml
+import "../css.hydro" as css
+import "../layout.hydro" as layout
+import "../milotic.hydro" as milotic
+import "../ui_color.hydro" as color
+import "../c_api.hydro" as capi
+import "../embedded_assets.hydro" as assets
+
+region text, exec, align=16
+	emit bfpixel.blur
+
+	function cstr_len(s: *const u8): u64
+		local n: u64 = 0
+		while s[n] ~= 0 do n += 1 end
+		return n
+	end
+
+	export function main(): i64
+		// 1. ABI layout invariants
+		if sizeof(types.ColorToken) ~= 16 then return 1 end
+		if sizeof(types.HostPolicy) ~= 6 then return 2 end
+		if sizeof(capi.MiloticHostPolicy) ~= 8 then return 3 end
+
+		local ui_sz: u64 = (capi.milotic_footprint(0 as *const capi.MiloticLimits) + (4095 as u64)) & (0xFFFFFFFFFFFFF000 as u64)
+		local ui_mem = osvm.alloc_rw(ui_sz as usize)
+		if ui_mem == nil then return 4 end
+		local ctx = capi.milotic_init(ui_mem, ui_sz, 0 as *const capi.MiloticLimits)
+		if ctx == nil then
+			local _f0 = osvm.free(ui_mem, ui_sz as usize)
+			return 5
+		end
+		local tree: *types.Tree = &ctx.tree
+		local sheet: *types.Stylesheet = &ctx.sheet
+		local diag: types.Diagnostic = { ..0 }
+
+		// C API HostPolicy roundtrip
+		local cpol_in: capi.MiloticHostPolicy = {
+			flags = types.HOST_CLICK_THROUGH | types.HOST_SELECT_ON_FOCUS,
+			chrome_layout = types.CHROME_LAYOUT_END,
+			resize_border_pt = 6,
+			window_radius_pt = 4,
+			path_sep = '/',
+			_reserved0 = 0,
+			_reserved1 = 0,
+		}
+		local cpol_out: capi.MiloticHostPolicy = { ..0 }
+		capi.milotic_set_host_policy(ctx, &cpol_in)
+		capi.milotic_get_host_policy(ctx, &cpol_out)
+		if cpol_out.flags ~= cpol_in.flags or cpol_out.chrome_layout ~= cpol_in.chrome_layout or cpol_out.resize_border_pt ~= 6 or cpol_out.window_radius_pt ~= 4 then
+			local _fp = osvm.free(ui_mem, ui_sz as usize)
+			return 6
+		end
+		// Reset to default policy
+		local cpol_def: capi.MiloticHostPolicy = { ..0 }
+		capi.milotic_set_host_policy(ctx, &cpol_def)
+
+		// 2. token_color nil & out-of-range guards
+		if css.token_color(0 as *const types.Tree, css.TOK_WINDOW_BG) == 0 then
+			local _fn = osvm.free(ui_mem, ui_sz as usize)
+			return 7
+		end
+		if css.token_color(tree, 0) ~= 0 or css.token_color(tree, 72) ~= 0 then
+			local _fo = osvm.free(ui_mem, ui_sz as usize)
+			return 8
+		end
+
+		// 3. light-dark() custom tokens, rgb/rgba, dynamic @accent-*, built-in override, and root<0 sync
+		local ld_css: *const u8 = "@color custom-bg light-dark(#112233, #445566);\n@color custom-alias @custom-bg;\n@color rgba-tok light-dark(rgb(16, 32, 48), rgba(64, 80, 96, 1.0));\n@color dyn-acc light-dark(@accent-500, @accent-300);\n@color plain-dyn @accent-500;\n@color trough-bg light-dark(#ABCDEF, #123456);\nwindow { background: @custom-alias; color: @dyn-acc; border: 1pt @rgba-tok; }\n"
+		if css.parse(sheet, ld_css, cstr_len(ld_css), &diag) ~= types.OK then
+			local _f1 = osvm.free(ui_mem, ui_sz as usize)
+			return 9
+		end
+		// Even while tree.root < 0, resolve_tree must sync token_overrides
+		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+		if css.token_color(tree, css.TOK_TROUGH_BG) ~= 0xFFABCDEF then
+			local _f1b = osvm.free(ui_mem, ui_sz as usize)
+			return 10
+		end
+
+		// Malformed light-dark() and undefined @token inside light-dark() must fail
+		local bad_ld1: *const u8 = "@color x light-dark(#112233);\n"
+		if css.parse(sheet, bad_ld1, cstr_len(bad_ld1), &diag) == types.OK then
+			local _fb1 = osvm.free(ui_mem, ui_sz as usize)
+			return 11
+		end
+		local bad_ld2: *const u8 = "@color x light-dark(@does-not-exist, #222222);\n"
+		if css.parse(sheet, bad_ld2, cstr_len(bad_ld2), &diag) == types.OK then
+			local _fb2 = osvm.free(ui_mem, ui_sz as usize)
+			return 12
+		end
+
+		// Non-builtin alias + later plain @color redefinition must follow last-declaration-wins
+		local redef_css: *const u8 = "@color a light-dark(#111111, #222222);\n@color b @a;\n@color b #333333;\n@color c @b;\n@color trough-bg light-dark(#ABCDEF, #123456);\n@color trough-bg #999999;\nwindow { background: @c; }\n"
+		if css.parse(sheet, redef_css, cstr_len(redef_css), &diag) ~= types.OK then
+			local _fr1 = osvm.free(ui_mem, ui_sz as usize)
+			return 13
+		end
+
+		local test_uiml: *const u8 = "<window><button id=\"b_norm\">Normal</button><button id=\"b_sem\" destructive=\"true\">Delete</button><button id=\"b_cls\" class=\"destructive\">Erase</button><button id=\"b_cls2\" class=\"destructive-action\">Purge</button><button id=\"b_optout\" class=\"destructive\" destructive=\"false\">Safe</button><box class=\"destructive\"><button id=\"b_child\">Child</button></box><text-field id=\"tf\" value=\"hello\"/><text-field id=\"tf_empty\" value=\"\"/><search-field id=\"sf\" value=\"query\"/><scroll-view id=\"sv\" height=\"100\"><box height=\"400\"/></scroll-view></window>"
+		if uiml.parse(tree, test_uiml, cstr_len(test_uiml), &diag) ~= types.OK then
+			local _f2 = osvm.free(ui_mem, ui_sz as usize)
+			return 14
+		end
+
+		// Verify redef_css resolved @c to #333333 and cleared trough-bg override
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		if types.node_const(tree, tree.root).style.bg_color0 ~= 0xFF333333 then
+			local _fr2 = osvm.free(ui_mem, ui_sz as usize)
+			return 15
+		end
+		if css.token_color(tree, css.TOK_TROUGH_BG) == 0xFF123456 then
+			local _fr3 = osvm.free(ui_mem, ui_sz as usize)
+			return 16
+		end
+
+		// Re-parse ld_css and resolve in Light + Blue
+		if css.parse(sheet, ld_css, cstr_len(ld_css), &diag) ~= types.OK then
+			local _fr4 = osvm.free(ui_mem, ui_sz as usize)
+			return 16
+		end
+		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+		local root_n: *const types.Node = types.node_const(tree, tree.root)
+		if root_n.style.bg_color0 ~= 0xFF112233 or root_n.style.border_c_top ~= 0xFF102030 then
+			local _f3 = osvm.free(ui_mem, ui_sz as usize)
+			return 17
+		end
+		if css.token_color(tree, css.TOK_TROUGH_BG) ~= 0xFFABCDEF then
+			local _f4 = osvm.free(ui_mem, ui_sz as usize)
+			return 18
+		end
+		local blue500: u32 = root_n.style.color
+
+		// Resolve in Dark + Orange -> verifies dark branch + dynamic accent tracking + rgba()
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_ORANGE as u32)
+		if root_n.style.bg_color0 ~= 0xFF445566 or root_n.style.border_c_top ~= 0xFF405060 then
+			local _f5 = osvm.free(ui_mem, ui_sz as usize)
+			return 19
+		end
+		if css.token_color(tree, css.TOK_TROUGH_BG) ~= 0xFF123456 then
+			local _f6 = osvm.free(ui_mem, ui_sz as usize)
+			return 20
+		end
+		if root_n.style.color == blue500 then
+			local _f7 = osvm.free(ui_mem, ui_sz as usize)
+			return 21
+		end
+
+		// Mid-morph 12-bit linear blending on light-dark() AND css.token_color()
+		tree.prev_theme = color.THEME_LIGHT as u32
+		tree.prev_accent = color.ACCENT_BLUE as u32
+		tree.appear_active = 1
+		tree.appear_anim_q16 = 32768
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		local mid_trough: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+		if root_n.style.bg_color0 == 0xFF112233 or root_n.style.bg_color0 == 0xFF445566 then
+			local _f8 = osvm.free(ui_mem, ui_sz as usize)
+			return 22
+		end
+		if mid_trough == 0xFFABCDEF or mid_trough == 0xFF123456 then
+			local _f8b = osvm.free(ui_mem, ui_sz as usize)
+			return 23
+		end
+		tree.appear_active = 0
+		tree.appear_anim_q16 = 65536
+
+		// Overlay @color overrides base light-dark()
+		local ov_css: *const u8 = "@color trough-bg #55AA77;\n"
+		if css.parse_append(sheet, ov_css, cstr_len(ov_css), &diag) ~= types.OK then
+			local _fov1 = osvm.free(ui_mem, ui_sz as usize)
+			return 24
+		end
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		if css.token_color(tree, css.TOK_TROUGH_BG) ~= 0xFF55AA77 then
+			local _fov2 = osvm.free(ui_mem, ui_sz as usize)
+			return 25
+		end
+
+		// 4. Production Breeze & Luna embedded stylesheets parse and resolve distinct light/dark palettes
+		local bz_ptr, bz_len = assets.breeze_css_slice()
+		if css.parse(sheet, bz_ptr, bz_len, &diag) ~= types.OK then
+			local _fbz1 = osvm.free(ui_mem, ui_sz as usize)
+			return 26
+		end
+		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+		local bz_light_bg: u32 = types.node_const(tree, tree.root).style.bg_color0
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		local bz_dark_bg: u32 = types.node_const(tree, tree.root).style.bg_color0
+		if bz_light_bg ~= 0xFFEFF0F1 or bz_dark_bg ~= 0xFF2A2E32 then
+			local _fbz2 = osvm.free(ui_mem, ui_sz as usize)
+			return 27
+		end
+
+		local lu_ptr, lu_len = assets.luna_css_slice()
+		if css.parse(sheet, lu_ptr, lu_len, &diag) ~= types.OK then
+			local _flu1 = osvm.free(ui_mem, ui_sz as usize)
+			return 28
+		end
+		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+		local lu_light_trough: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		local lu_dark_trough: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+		if lu_light_trough ~= 0xFFD6D3C6 or lu_dark_trough ~= 0xFF444A53 then
+			local _flu2 = osvm.free(ui_mem, ui_sz as usize)
+			return 29
+		end
+
+		// 5. Reloading plain base-sheet clears previous overrides & preserves dynamic built-in Light/Dark
+		local plain_css: *const u8 = "@color trough-bg #A4A8B3;\nwindow { background: @window-bg; }\nbutton { width: 100pt; height: 24pt; }\ntext-field, search-field { width: 120pt; height: 24pt; }\nscroll-view { width: 160pt; height: 100pt; overflow: scroll; }\nscroll-view > box { width: 160pt; height: 400pt; }\n"
+		if css.parse(sheet, plain_css, cstr_len(plain_css), &diag) ~= types.OK then
+			local _f9 = osvm.free(ui_mem, ui_sz as usize)
+			return 30
+		end
+		css.resolve_tree(tree, sheet, color.THEME_LIGHT as u32, color.ACCENT_BLUE as u32)
+		local trough_light: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+		if trough_light == 0xFFD6D3C6 then
+			local _f10 = osvm.free(ui_mem, ui_sz as usize)
+			return 31
+		end
+		css.resolve_tree(tree, sheet, color.THEME_DARK as u32, color.ACCENT_BLUE as u32)
+		local trough_dark: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+		if trough_dark == trough_light or trough_dark == 0xFF444A53 then
+			local _f11 = osvm.free(ui_mem, ui_sz as usize)
+			return 32
+		end
+
+		// Layout tree for pointer/focus/scroll tests
+		layout.compute(tree, 400, 600, 65536, tree.fonts)
+
+		// 6. Semantic destructive="true"|"false", ancestor walk, & C API milotic_pointer_button_ex
+		local id_norm: i32 = types.find_by_id(tree, "b_norm", 6)
+		local id_sem: i32 = types.find_by_id(tree, "b_sem", 5)
+		local id_cls: i32 = types.find_by_id(tree, "b_cls", 5)
+		local id_cls2: i32 = types.find_by_id(tree, "b_cls2", 6)
+		local id_optout: i32 = types.find_by_id(tree, "b_optout", 8)
+		local id_child: i32 = types.find_by_id(tree, "b_child", 7)
+		if id_norm < 0 or id_sem < 0 or id_cls < 0 or id_cls2 < 0 or id_optout < 0 or id_child < 0 then
+			local _f12 = osvm.free(ui_mem, ui_sz as usize)
+			return 33
+		end
+		if (types.node_const(tree, id_sem).widget_flags & types.WFLAG_DESTRUCTIVE) == 0 then
+			local _f13 = osvm.free(ui_mem, ui_sz as usize)
+			return 34
+		end
+		if types.node_const(tree, id_optout).destructive_mode ~= types.DESTRUCTIVE_FALSE then
+			local _f13b = osvm.free(ui_mem, ui_sz as usize)
+			return 35
+		end
+
+		// Default policy (no HOST_CLICK_THROUGH): activating click on normal button is absorbed
+		local rn: types.Rect = types.node_const(tree, id_norm).box_pt
+		local _e0 = capi.milotic_pointer_button_ex(ctx, rn.x + (rn.w >> 1), rn.y + (rn.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id == id_norm then
+			local _f14 = osvm.free(ui_mem, ui_sz as usize)
+			return 36
+		end
+
+		// Baseline with HOST_SELECT_ON_FOCUS OFF: Tab-focusing text-field does NOT select all text
+		local id_tf: i32 = types.find_by_id(tree, "tf", 2)
+		local id_tf_empty: i32 = types.find_by_id(tree, "tf_empty", 8)
+		local id_sf: i32 = types.find_by_id(tree, "sf", 2)
+		if id_tf < 0 or id_tf_empty < 0 or id_sf < 0 then
+			local _f19 = osvm.free(ui_mem, ui_sz as usize)
+			return 37
+		end
+		local found_tf0: bool = false
+		for _s0 in 0 ..< 16 do
+			local _ek0 = milotic.on_key(tree, types.HID_TAB, 9, 0, 1)
+			if tree.focused_id == id_tf then
+				found_tf0 = true
+				break
+			end
+		end
+		if not found_tf0 then
+			local _f20 = osvm.free(ui_mem, ui_sz as usize)
+			return 38
+		end
+		if types.node_const(tree, id_tf).sel_anchor == 0 and types.node_const(tree, id_tf).caret_pos == 5 then
+			local _f20b = osvm.free(ui_mem, ui_sz as usize)
+			return 39
+		end
+
+		// Baseline with HOST_NATURAL_SCROLL OFF: positive delta_y scrolls DOWN
+		local id_sv: i32 = types.find_by_id(tree, "sv", 2)
+		if id_sv < 0 then
+			local _f22 = osvm.free(ui_mem, ui_sz as usize)
+			return 40
+		end
+		local rsv: types.Rect = types.node_const(tree, id_sv).box_pt
+		if types.node_const(tree, id_sv).scroll_y ~= 0 then
+			local _f22b = osvm.free(ui_mem, ui_sz as usize)
+			return 41
+		end
+		local _sc0 = milotic.on_scroll(tree, rsv.x + 10, rsv.y + 10, 0, 48)
+		local _t0 = milotic.tick_animations(tree, 50000000)
+		if types.node_const(tree, id_sv).scroll_y <= 0 then
+			local _f22c = osvm.free(ui_mem, ui_sz as usize)
+			return 42
+		end
+		// Scroll back to 0
+		types.cancel_scroll_anim_for_node(tree, id_sv)
+		types.node_ptr(tree, id_sv).scroll_y = 0
+
+		// Enable HOST_CLICK_THROUGH + HOST_SELECT_ON_FOCUS + HOST_NATURAL_SCROLL via C API
+		local pol: capi.MiloticHostPolicy = {
+			flags = types.HOST_CLICK_THROUGH | types.HOST_SELECT_ON_FOCUS | types.HOST_NATURAL_SCROLL,
+			chrome_layout = types.CHROME_LAYOUT_END,
+			resize_border_pt = 6,
+			window_radius_pt = 0,
+			path_sep = '\\',
+			_reserved0 = 0,
+			_reserved1 = 0,
+		}
+		capi.milotic_set_host_policy(ctx, &pol)
+
+		// Activating click on normal button delivers press under HOST_CLICK_THROUGH (via C API)
+		local _e1 = capi.milotic_pointer_button_ex(ctx, rn.x + (rn.w >> 1), rn.y + (rn.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id ~= id_norm then
+			local _f15 = osvm.free(ui_mem, ui_sz as usize)
+			return 43
+		end
+		local _e1u = capi.milotic_pointer_button_ex(ctx, rn.x + (rn.w >> 1), rn.y + (rn.h >> 1), 1, 0, 0)
+
+		// destructive="false" overrides class="destructive" and ALLOWS activating click under HOST_CLICK_THROUGH
+		local ro: types.Rect = types.node_const(tree, id_optout).box_pt
+		local _eo = capi.milotic_pointer_button_ex(ctx, ro.x + (ro.w >> 1), ro.y + (ro.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id ~= id_optout then
+			local _f15b = osvm.free(ui_mem, ui_sz as usize)
+			return 44
+		end
+		local _eou = capi.milotic_pointer_button_ex(ctx, ro.x + (ro.w >> 1), ro.y + (ro.h >> 1), 1, 0, 0)
+
+		// Semantic destructive="true" STILL blocks activating click even with HOST_CLICK_THROUGH
+		local rs: types.Rect = types.node_const(tree, id_sem).box_pt
+		local _e2 = capi.milotic_pointer_button_ex(ctx, rs.x + (rs.w >> 1), rs.y + (rs.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id == id_sem then
+			local _f16 = osvm.free(ui_mem, ui_sz as usize)
+			return 45
+		end
+
+		// Legacy .destructive, .destructive-action, and child inside .destructive STILL block activating click
+		local rc1: types.Rect = types.node_const(tree, id_cls).box_pt
+		local _e3 = capi.milotic_pointer_button_ex(ctx, rc1.x + (rc1.w >> 1), rc1.y + (rc1.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id == id_cls then
+			local _f17 = osvm.free(ui_mem, ui_sz as usize)
+			return 46
+		end
+		local rc2: types.Rect = types.node_const(tree, id_cls2).box_pt
+		local _e4 = capi.milotic_pointer_button_ex(ctx, rc2.x + (rc2.w >> 1), rc2.y + (rc2.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id == id_cls2 then
+			local _f18 = osvm.free(ui_mem, ui_sz as usize)
+			return 47
+		end
+		local rch: types.Rect = types.node_const(tree, id_child).box_pt
+		local _e5 = capi.milotic_pointer_button_ex(ctx, rch.x + (rch.w >> 1), rch.y + (rch.h >> 1), 1, 1, types.POINTER_FLAG_ACTIVATING)
+		if tree.pressed_id == id_child then
+			local _f18b = osvm.free(ui_mem, ui_sz as usize)
+			return 48
+		end
+
+		// 7. HOST_SELECT_ON_FOCUS ON: Tab-focusing TextField & SearchField selects all; empty TextField stays clean
+		local found_sf: bool = false
+		local found_tf1: bool = false
+		for _step in 0 ..< 20 do
+			local _ek = milotic.on_key(tree, types.HID_TAB, 9, 0, 1)
+			if tree.focused_id == id_sf then
+				found_sf = true
+				local sfn: *const types.Node = types.node_const(tree, id_sf)
+				if sfn.sel_anchor ~= 0 or sfn.caret_pos ~= 5 then
+					local _fsf = osvm.free(ui_mem, ui_sz as usize)
+					return 49
+				end
+			elseif tree.focused_id == id_tf then
+				found_tf1 = true
+				local tfn: *const types.Node = types.node_const(tree, id_tf)
+				if tfn.sel_anchor ~= 0 or tfn.caret_pos ~= 5 then
+					local _ftf = osvm.free(ui_mem, ui_sz as usize)
+					return 50
+				end
+			elseif tree.focused_id == id_tf_empty then
+				local tfe: *const types.Node = types.node_const(tree, id_tf_empty)
+				if tfe.caret_pos ~= 0 then
+					local _ftfe = osvm.free(ui_mem, ui_sz as usize)
+					return 51
+				end
+			end
+			if found_sf and found_tf1 then break end
+		end
+		if (not found_sf) or (not found_tf1) then
+			local _f21 = osvm.free(ui_mem, ui_sz as usize)
+			return 52
+		end
+
+		// 8. HOST_NATURAL_SCROLL ON: positive delta_y does NOT scroll down from 0; negative delta_y scrolls DOWN; INT32_MIN safe
+		local _sc_pos = milotic.on_scroll(tree, rsv.x + 10, rsv.y + 10, 0, 48)
+		local _t_pos = milotic.tick_animations(tree, 100000000)
+		if types.node_const(tree, id_sv).scroll_y ~= 0 then
+			local _f23 = osvm.free(ui_mem, ui_sz as usize)
+			return 53
+		end
+		local sc_res: u32 = milotic.on_scroll(tree, rsv.x + 10, rsv.y + 10, 0, -48)
+		if sc_res == 0 then
+			local _f24 = osvm.free(ui_mem, ui_sz as usize)
+			return 54
+		end
+		local _t = milotic.tick_animations(tree, 150000000)
+		if types.node_const(tree, id_sv).scroll_y <= 0 then
+			local _f25 = osvm.free(ui_mem, ui_sz as usize)
+			return 55
+		end
+		// INT32_MIN clamp safety (must not trap or overflow)
+		local _sc_min = milotic.on_scroll(tree, rsv.x + 10, rsv.y + 10, -2147483648, -2147483648)
+
+		local _ff = osvm.free(ui_mem, ui_sz as usize)
+		return 0
+	end
+end

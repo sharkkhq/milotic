@@ -595,6 +595,18 @@ region text
                 n.widget_flags &= (~types.WFLAG_FIRST_CLICK)
             end
             return true
+        elseif types.bytes_equal(name_ptr, name_len, "destructive", 11) then
+            if types.bytes_equal(vptr, vlen, "true", 4) then
+                n.destructive_mode = types.DESTRUCTIVE_TRUE
+                n.widget_flags |= types.WFLAG_DESTRUCTIVE
+            elseif types.bytes_equal(vptr, vlen, "false", 5) then
+                n.destructive_mode = types.DESTRUCTIVE_FALSE
+                n.widget_flags &= (~types.WFLAG_DESTRUCTIVE)
+            else
+                n.destructive_mode = types.DESTRUCTIVE_AUTO
+                n.widget_flags &= (~types.WFLAG_DESTRUCTIVE)
+            end
+            return true
         elseif types.bytes_equal(name_ptr, name_len, "password", 8) then
             if types.bytes_equal(vptr, vlen, "true", 4) then
                 n.widget_flags |= types.WFLAG_PASSWORD

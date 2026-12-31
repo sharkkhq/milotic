@@ -21,7 +21,7 @@ The host allocates fixed-size arenas (static, stack, or heap) and binds them onc
 
 ```text
 struct HostPolicy
-    flags:            u8  // HOST_SUPER_PRIMARY (1<<0) | HOST_NO_HEADER_DRAG (1<<1)
+    flags:            u8  // HOST_* bitmask; zero preserves default behavior
     chrome_layout:    u8  // CHROME_LAYOUT_PANTHEON (0) | NONE (1) | END (2) | START (3)
     resize_border_pt: u8  // 0 = compositor handles resize; >0 = inner-border hit-test & cursor
     window_radius_pt: u8  // 0 = no mask; >0 = SDF-mask root corners to alpha 0 when unmaximized
@@ -29,6 +29,16 @@ struct HostPolicy
     _reserved:        u8
 end
 ```
+
+`sizeof(HostPolicy) == 6` in Hydro. The C API uses the separate 8-byte `milotic_host_policy_t`; zero its reserved fields and use the corresponding `MILOTIC_HOST_*` constants.
+
+| Flag | Bit | Behavior |
+| :--- | :--- | :--- |
+| `HOST_SUPER_PRIMARY` | `1 << 0` | Use Super (Command) instead of Ctrl for primary shortcuts. |
+| `HOST_NO_HEADER_DRAG` | `1 << 1` | Leave title-bar dragging and double-click maximize to the host. |
+| `HOST_CLICK_THROUGH` | `1 << 2` | Deliver the window-activating click to non-destructive controls. Destructive actions remain protected. C hosts must pass `MILOTIC_POINTER_FLAG_ACTIVATING` via `milotic_pointer_button_ex(...)` when forwarding an activating click. |
+| `HOST_SELECT_ON_FOCUS` | `1 << 3` | Select all text when Tab moves focus to a text or search field. |
+| `HOST_NATURAL_SCROLL` | `1 << 4` | Invert wheel deltas. Leave clear if the host already applies natural scrolling. |
 
 ### Choosing appearance and behavior independently
 
@@ -41,14 +51,25 @@ Keep window management, clipboard access and system services in the host. A matc
 | Target Platform | `flags` | `chrome_layout` | `resize_border_pt` | `window_radius_pt` | `path_sep` | Notes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Ruby / Emerald / Porygon** *(default)* | `0` | `CHROME_LAYOUT_PANTHEON` (`0`) | `0` | `0` | `0` (`'/'`) | Close left, Maximize right; Porygon owns 8 pt outer resize halo and corner clipping. |
+| **KDE Plasma (Breeze / Wayland CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `4` | `'/'` | `--policy kde`; pair with `breeze.css` or any other sheet. |
 | **Linux Wayland (CSD)** | `0` | `CHROME_LAYOUT_START` (`3`) | `6` | `10` | `'/'` | Desktop default: `milotic_set_window_controls(ctx, 0, MILOTIC_WINCTRL_ORDER_CMM, 1)` for traffic lights. Map `EVENT_BEGIN_MOVE` -> `xdg_toplevel_move`, `EVENT_BEGIN_RESIZE` -> `xdg_toplevel_resize` with `EDGE_*`. |
 | **Linux X11 / SDL (Native WM Frame)** | `HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'/'` | HeaderBar acts as a pure toolbar; WM owns titlebar, buttons, drag, and resize. |
 | **Linux X11 / SDL (Borderless CSD)** | `0` | `CHROME_LAYOUT_END` (`2`) or `CHROME_LAYOUT_PANTHEON` (`0`) | `6` | `6` (if ARGB visual) | `'/'` | Map `EVENT_BEGIN_MOVE` / `EVENT_BEGIN_RESIZE` to `_NET_WM_MOVERESIZE` or SDL hit-test. |
 | **macOS AppKit / Metal (Native Titlebar)** | `HOST_SUPER_PRIMARY \| HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'/'` | `Cmd+X/C/V/A` and `Cmd+W` shortcuts; native traffic lights & resize. |
-| **macOS AppKit / Metal (Custom CSD)** | `HOST_SUPER_PRIMARY` | `CHROME_LAYOUT_START` (`3`) | `6` | `10` | `'/'` | Close + Maximize on left; `Cmd` primary modifier; SDF-rounded transparent corners. |
-| **Windows Win32 (Custom CSD)** | `0` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` (Win11 DWM rounds) | `'\\'` | Maximize + Close on right; `\` separator & `C:\` root handling in File Chooser. |
+| **macOS AppKit / Metal (Custom CSD)** | `HOST_SUPER_PRIMARY \| HOST_NATURAL_SCROLL` | `CHROME_LAYOUT_START` (`3`) | `6` | `10` | `'/'` | Close + Maximize on left; `Cmd` primary modifier; SDF-rounded transparent corners. |
+| **Windows XP / Win32 (Luna / Custom CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` | `'\\'` | `--policy win32`; `luna.css` supplies the palette, not the input conventions. |
+| **Windows Win32 (Custom CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` (Win11 DWM rounds) | `'\\'` | Maximize + Close on right; `\` separator & `C:\` root handling in File Chooser. |
 | **Windows Win32 (Native Caption)** | `HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'\\'` | Pure toolbar HeaderBar under standard Win32 titlebar. |
 | **Bare-Metal / Custom OS** | `0` | `CHROME_LAYOUT_PANTHEON` (`0`) | `0` or `6` | `0` or `6` | `'/'` | Single-framebuffer or custom compositor; zero external dependencies. |
+
+### Host Services & Fallbacks
+
+- **IME:** Send composition updates to `ime_preedit`, position the candidate window using `get_ime_rect`, then call `ime_commit` once or `ime_cancel`. Without composition support, forward committed text only. Never insert both the preedit and the result.
+- **Accessibility:** Map `role`, `aria-label` and `aria-description` to the platform role, name and description. Traverse with `a11y_get_root`, `a11y_get_children` and `a11y_get_node`; route actions through `a11y_perform_action`. Without a native bridge, keyboard navigation remains available but does not provide screen-reader access.
+- **Clipboard:** Handle `EVENT_CLIPBOARD_COPY` and `EVENT_CLIPBOARD_PASTE` as described below. If the OS clipboard is unavailable, use an app-local UTF-8 buffer or disable the commands.
+- **System prompts:** Prefer a native file dialog or confirmation sheet. Otherwise show Milotic's file chooser or a modal sheet; the host still enumerates directories and performs the confirmed operation. Treat cancellation as no action.
+- **Compositor-owned effects:** Prefer host backdrop blur, corner radius and outer shadows. Avoid double masking or shadowing. Without compositor support, use software blur on available client pixels, `window_radius_pt` for corner masking and software shadows inside the surface. Use an opaque fill when no backdrop is available.
+- **System preferences:** On startup and preference changes, map host `set_theme` and `set_accent` hooks to `milotic_set_appearance(ctx, theme, accent, now_ns)`. Forward `set_reduce_motion` via `milotic_set_reduce_motion` and `set_text_scale` via `milotic_set_scale(ctx, scale_q16, text_scale)`, preserving display scale. Use application defaults when the OS exposes no preference.
 
 ### Handling Window-Management & Clipboard `UiEvent`s
 

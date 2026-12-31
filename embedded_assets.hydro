@@ -10,9 +10,27 @@ module_version 1, 0, 0
 import "./c_api.hydro" as capi
 
 export embed system_css "styles/system.css", align=16
+export embed breeze_css "fidelity/styles/breeze.css", align=16
+export embed luna_css "fidelity/styles/luna.css", align=16
+export embed bare_css "fidelity/styles/bare.css", align=16
 export embed core_icons "assets/core_icons.vpk", align=64
 
 region text, exec, align=16
+	export function breeze_css_slice(): (*const u8, u64)
+		local p, n = breeze_css()
+		return p, n as u64
+	end
+
+	export function luna_css_slice(): (*const u8, u64)
+		local p, n = luna_css()
+		return p, n as u64
+	end
+
+	export function bare_css_slice(): (*const u8, u64)
+		local p, n = bare_css()
+		return p, n as u64
+	end
+
 	export function default_icons_slice(): (*const u8, u64)
 		local p, n = core_icons()
 		return p, n as u64

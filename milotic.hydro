@@ -961,6 +961,10 @@ region text
         if delta_x == 0 and delta_y == 0 then
             return 0
         end
+        if (tree.host.flags & types.HOST_NATURAL_SCROLL) ~= 0 then
+            if delta_x == -2147483648 then delta_x = 2147483647 else delta_x = -delta_x end
+            if delta_y == -2147483648 then delta_y = 2147483647 else delta_y = -delta_y end
+        end
         if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             if delta_y == 0 then return 0 end
             local delta_rows: i32 = math.divide_signed_64(delta_y as i64, 40) as i32
@@ -3201,6 +3205,12 @@ region text
         local steps: u32 = 0
         while cur >= 0 and (cur as u32) < tree.node_count and steps < 8 do
             local n: *const types.Node = types.node_const(tree, cur)
+            if n.destructive_mode == types.DESTRUCTIVE_FALSE then
+                return false
+            end
+            if n.destructive_mode == types.DESTRUCTIVE_TRUE or (n.widget_flags & types.WFLAG_DESTRUCTIVE) ~= 0 then
+                return true
+            end
             if types.has_class(tree, n, "destructive", 11) or types.has_class(tree, n, "destructive-action", 18) then
                 return true
             end
@@ -4025,12 +4035,13 @@ region text
             end
 
             // Contract C1: Activation-only click-through by default
-            // Destructive controls NEVER accept an activating click; non-opted-in controls absorb activation.
+            // Destructive controls NEVER accept an activating click; non-opted-in controls absorb activation
+            // unless HOST_CLICK_THROUGH is enabled by host policy.
             if activating then
                 if is_destructive_node(tree, hit) or is_destructive_node(tree, target) then
                     return types.EVENT_NONE
                 end
-                local opt_in: bool = (tn.widget_flags & types.WFLAG_FIRST_CLICK) ~= 0
+                local opt_in: bool = (tree.host.flags & types.HOST_CLICK_THROUGH) ~= 0 or (tn.widget_flags & types.WFLAG_FIRST_CLICK) ~= 0
                 if (not opt_in) and hit >= 0 and (hit as u32) < tree.node_count then
                     opt_in = (types.node_const(tree, hit).widget_flags & types.WFLAG_FIRST_CLICK) ~= 0
                 end
@@ -4588,8 +4599,17 @@ region text
 
         // 3. Tab focus cycling (Shift+Tab reverses direction; Ctrl+Tab passes through to app tab switcher)
         if (hid_code == HID_TAB or utf32 == 9) and (modifiers & MOD_CTRL) == 0 then
+            local prev_fid: i32 = tree.focused_id
             local shift: bool = (modifiers & MOD_SHIFT) ~= 0
             cycle_focus(tree, shift)
+            if (tree.host.flags & types.HOST_SELECT_ON_FOCUS) ~= 0 and tree.focused_id ~= prev_fid and tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
+                local fn_tab: *types.Node = types.node_ptr(tree, tree.focused_id)
+                if (fn_tab.state_flags & types.STATE_DISABLED) == 0 and (fn_tab.tag == types.Tag.TextField or fn_tab.tag == types.Tag.SearchField) and fn_tab.value.len > 0 then
+                    fn_tab.sel_anchor = 0
+                    fn_tab.caret_pos = fn_tab.value.len
+                    types.mark_dirty(tree, tree.focused_id)
+                end
+            end
             return emit_event(tree, types.EVENT_KEY_ACCEL, -1, hid_code as i32, modifiers)
         end
 

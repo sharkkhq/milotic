@@ -84,24 +84,28 @@ user their native shortcuts, editing conventions or accessibility preferences.
 
 ### 3. Prove generality with another native style
 
-- [ ] Independently implement a substantially different, versioned native style
+- [x] Independently implement a substantially different, versioned native style
   (for example Aqua, Fluent or Breeze) alongside Jirachi. Use redistributable
   assets. Run the same UIML under both styles and vary host policy separately.
   Keep a bare or flat fixture to expose remaining default paint, not as the
   sole proof of fidelity. Allow styles to be embedded independently.
-- [ ] Compare both styles before extending the [language](docs/uiml-and-css.md).
+  *(Completed: versioned MIT native-inspired styles `fidelity/styles/breeze.css` + `breeze.manifest.json` [KDE Plasma Breeze-inspired Light/Dark, v1.0.0] and `fidelity/styles/luna.css` + `luna.manifest.json` [Windows XP Luna Blue / Royale Noir adaptation, v1.0.0] alongside `bare.css`, independently embeddable via `embedded_assets.hydro` with zero-byte-when-unused pruning, and replayed across `pantheon`, `kde`, `macos`, and `win32` `HostPolicy` presets via `make compare-styles`.)*
+- [x] Compare both styles before extending the [language](docs/uiml-and-css.md).
   Check dynamic token precedence, header foreground exceptions, `.linked`
   borders and the internal painting of controls, menus, dialogs and file
   choosers. Expose existing capabilities first. Add a general operation only
   for a demonstrated gap, with a specimen, resource cost and regression case.
-- [ ] Give consequential actions explicit semantics before retiring class-based
+  *(Completed: added CSS Color 5 `light-dark(<light>, <dark>)` in `@color` with `MAX_TOKENS = 256` and fixed 16-byte `ColorToken`, propagated resolved built-in token overrides into `tree.token_overrides` / `css.token_color` and `render.hydro:render_accent_shade`, and wired authored `border-radius`/`border` into switch and progress-bar painting while keeping Jirachi v0.1.0 13/13 baseline bit-identical via `make verify-baseline`; verified by `make test-phase3` and documented in `docs/uiml-and-css.md` and `docs/style-inventory.md`.)*
+- [x] Give consequential actions explicit semantics before retiring class-based
   checks in `milotic.hydro`. Preserve activating-click protection for existing
   `.destructive` and `.destructive-action` applications through migration.
-- [ ] Extend [host policy and integration](docs/porting.md) where native
+  *(Completed: added semantic `destructive="true"|"false"` UIML attribute -> `Node.destructive_mode` + `WFLAG_DESTRUCTIVE` checked before `.destructive` / `.destructive-action` class fallback in `milotic.hydro:is_destructive_node` so `destructive="false"` can explicitly opt out, exposed `milotic_pointer_button_ex(..., MILOTIC_POINTER_FLAG_ACTIVATING)` in the C API, and verified in `tests/phase3_generality_test.hydro`.)*
+- [x] Extend [host policy and integration](docs/porting.md) where native
   comparisons show gaps in editing, selection, focus, scrolling, menu tracking,
   gestures or window activation. Respect system preferences. Use host services
   for IME, accessibility, clipboard, system prompts and compositor-owned effects;
   document fallbacks where the host cannot supply them.
+  *(Completed: added `HOST_CLICK_THROUGH`, `HOST_SELECT_ON_FOCUS`, and `HOST_NATURAL_SCROLL` to `HostPolicy` [keeping `sizeof == 6`] and `milotic_pointer_button_ex` to `include/milotic.h`, wired in `milotic.hydro` and `c_api.hydro`, with presets and Host Services & Fallbacks documented in `docs/porting.md`.)*
 
 ### 4. Make fidelity reproducible in Milotic
 

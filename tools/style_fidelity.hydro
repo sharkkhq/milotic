@@ -7,6 +7,7 @@
 module_version 1, 0, 0
 
 import "../c_api.hydro" as capi
+import "../types.hydro" as types
 import "../embedded_assets.hydro" as assets
 import "std/bifrost/pixel.hydro" as bfpixel
 import "std/os/io.hydro" as io
@@ -426,7 +427,7 @@ end
 // ---- Rendering ----
 
 function render_case(
-	cs: *const CaseSpec,
+	cs: *const CaseSpec, policy: *const capi.MiloticHostPolicy,
 	uiml_src: *const u8, uiml_len: usize,
 	fonts: *const u8, fonts_len: usize,
 	icons: *const u8, icons_len: usize,
@@ -503,6 +504,7 @@ function render_case(
 		return false
 	end
 
+	capi.milotic_set_host_policy(ctx, policy)
 	capi.milotic_set_reduce_motion(ctx, cs.reduce_motion)
 	capi.milotic_set_scale(ctx, cs.scale_q16, 0)
 	capi.milotic_set_appearance(ctx, cs.theme, cs.accent, 0)
@@ -914,6 +916,31 @@ function parse_bool01(s: *const u8, out: *u32): bool
 	return false
 end
 
+function parse_policy(s: *const u8, out: *capi.MiloticHostPolicy): bool
+	smem.zero(out as *u8, sizeof(capi.MiloticHostPolicy))
+	out.path_sep = 47 // '/'
+	if sstr.eq(s, "pantheon") then
+		out.chrome_layout = types.CHROME_LAYOUT_PANTHEON
+	elseif sstr.eq(s, "kde") or sstr.eq(s, "win32") then
+		out.flags = types.HOST_CLICK_THROUGH | types.HOST_SELECT_ON_FOCUS
+		out.chrome_layout = types.CHROME_LAYOUT_END
+		out.resize_border_pt = 6
+		if sstr.eq(s, "kde") then
+			out.window_radius_pt = 4
+		else
+			out.path_sep = 92 // '\\'
+		end
+	elseif sstr.eq(s, "macos") then
+		out.flags = types.HOST_SUPER_PRIMARY | types.HOST_NATURAL_SCROLL
+		out.chrome_layout = types.CHROME_LAYOUT_START
+		out.resize_border_pt = 6
+		out.window_radius_pt = 10
+	else
+		return false
+	end
+	return true
+end
+
 function parse_theme(s: *const u8, out: *u32): bool
 	if sstr.eq(s, "light") or sstr.eq(s, "Light") or sstr.eq(s, "0") then
 		out[0] = 0
@@ -954,6 +981,10 @@ function parse_accent(s: *const u8, out: *u32): bool
 	return false
 end
 
+function usage()
+	err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--policy pantheon|kde|win32|macos] [--uiml P] [--width W] [--height H] [--theme T] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--scale-q16 Q] [--ppm P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M|style.css] [--test-css-apis]\n")
+end
+
 // ---- Main Entry Point ----
 
 export function main(argc: u64, argv: **const u8, envp: **const u8): i64
@@ -966,6 +997,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	local compare_path: *const u8 = 0 as *const u8
 	local ppm_dir: *const u8 = 0 as *const u8
 	local ppm_path: *const u8 = 0 as *const u8
+	local policy_name: *const u8 = "pantheon"
 	local git_rev: *const u8 = "unknown"
 	local test_css_apis: bool = false
 	local opt_w: i32 = 800
@@ -989,6 +1021,9 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		elseif sstr.eq(arg, "--css") and (i + 1) < argc then
 			i = i + 1
 			css_path = argv[i]
+		elseif sstr.eq(arg, "--policy") and (i + 1) < argc then
+			i = i + 1
+			policy_name = argv[i]
 		elseif sstr.eq(arg, "--uiml") and (i + 1) < argc then
 			i = i + 1
 			uiml_path = argv[i]
@@ -1064,12 +1099,25 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		elseif sstr.eq(arg, "--test-css-apis") then
 			test_css_apis = true
 		else
-			err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--width W] [--height H] [--theme T] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--scale-q16 Q] [--ppm P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+			usage()
 			return 2
 		end
 		i = i + 1
 	end
 
+	local policy: capi.MiloticHostPolicy
+	if not parse_policy(policy_name, &policy) then
+		err_str("[ERROR] invalid --policy (expected pantheon|kde|win32|macos)\n")
+		return 2
+	end
+	if (compare_path as usize) ~= 0 and sstr.ends_with_ci(compare_path, ".css") then
+		if (css_path as usize) ~= 0 then
+			err_str("[ERROR] use --compare style.css or --css style.css --compare manifest.json\n")
+			return 2
+		end
+		css_path = compare_path
+		compare_path = "fidelity/baselines/pantheon-default.json"
+	end
 	if (verify_path as usize) ~= 0 and (compare_path as usize) ~= 0 then
 		err_str("[ERROR] --verify and --compare are mutually exclusive\n")
 		return 2
@@ -1091,7 +1139,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		end
 	end
 	if (uiml_path as usize) == 0 and (capture_path as usize) == 0 and (verify_path as usize) == 0 and (compare_path as usize) == 0 and not test_css_apis then
-		err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--width W] [--height H] [--theme T] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--scale-q16 Q] [--ppm P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+		usage()
 		return 2
 	end
 
@@ -1157,7 +1205,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		single.reduce_motion = opt_reduce_motion
 		single.now_ns = 1000000000
 		local rr: RenderResult
-		if not render_case(&single, uiml_fb.ptr as *const u8, uiml_fb.len,
+		if not render_case(&single, &policy, uiml_fb.ptr as *const u8, uiml_fb.len,
 				fonts_fb.ptr as *const u8, fonts_fb.len,
 				icons_fb.ptr as *const u8, icons_fb.len,
 				css_fb.ptr as *const u8, css_fb.len, &rr) then
@@ -1242,6 +1290,8 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 				local ok: bool = true
 				ok = ok and fs_str(out_fd, "{\n  \"milotic_rev\": \"")
 				ok = ok and write_json_escaped(out_fd, git_rev)
+				ok = ok and fs_str(out_fd, "\",\n  \"policy\": \"")
+				ok = ok and fs_str(out_fd, policy_name)
 				ok = ok and fs_str(out_fd, "\",\n  \"stylesheet_bytes\": ")
 				ok = ok and fs_u64(out_fd, css_out_len as u64)
 				ok = ok and fs_str(out_fd, ",\n  \"stylesheet_fnv1a64\": \"")
@@ -1262,7 +1312,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 					get_case(ci, &cs)
 					local sp_ptr, sp_len = get_specimen(cs.specimen_kind)
 					local rr: RenderResult
-					if not render_case(&cs, sp_ptr, sp_len,
+					if not render_case(&cs, &policy, sp_ptr, sp_len,
 							fonts_fb.ptr as *const u8, fonts_fb.len,
 							icons_fb.ptr as *const u8, icons_fb.len,
 							css_fb.ptr as *const u8, css_fb.len, &rr) then
@@ -1371,7 +1421,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 				end
 				local sp_ptr, sp_len = get_specimen(cs.specimen_kind)
 				local rr: RenderResult
-				if not render_case(&cs, sp_ptr, sp_len,
+				if not render_case(&cs, &policy, sp_ptr, sp_len,
 						fonts_fb.ptr as *const u8, fonts_fb.len,
 						icons_fb.ptr as *const u8, icons_fb.len,
 						css_fb.ptr as *const u8, css_fb.len, &rr) then
@@ -1434,7 +1484,9 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 					out_u64(mismatched as u64)
 					out_str(" changed out of ")
 					out_u64(n_cases as u64)
-					out_str(" cases\n")
+					out_str(" cases, policy=")
+					out_str(policy_name)
+					out_str("\n")
 				end
 			end
 		end
