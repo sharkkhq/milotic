@@ -1,0 +1,6 @@
+// fidelity/specimens/specimens.hydro — Embedded UIML Specimens for Style Fidelity
+module_version 1, 0, 0
+
+export embed controls "controls.uiml", align=1
+export embed materials "materials.uiml", align=1
+export embed prefs "prefs.uiml", align=1

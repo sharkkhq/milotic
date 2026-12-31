@@ -17,7 +17,7 @@ user their native shortcuts, editing conventions or accessibility preferences.
 | Owner | Responsibility |
 | --- | --- |
 | Milotic | General UIML and CSS, layout, interaction mechanisms, rendering, embedded releases and native fidelity comparisons. |
-| Ruby/Emerald design system (**Prism**, working name) | Independent repository for the design language, rationale, tokens, reference experiences and Milotic style implementation. |
+| Ruby/Emerald design system (**Jirachi**) | Independent repository (`sharkkhq/jirachi`) for the design language, rationale, tokens, reference experiences and Milotic style implementation. |
 | Ruby/Emerald and other hosts | Platform conventions, user preferences, windowing, compositor and native services. |
 
 - UIML describes structure, semantics and behavior. Compose a preference card
@@ -31,24 +31,32 @@ user their native shortcuts, editing conventions or accessibility preferences.
 - Preserve caller-owned memory, bounded work, offline builds and the freestanding
   core. Use software, GPU and compositor capabilities without making a GPU or a
   particular OS a requirement. Do not start with a renderer rewrite.
+- Use the in-house Hydro / Chai toolchain for tooling: Chai (Python 3.12) runs
+  Python tooling, and Hydro implements native tooling; avoid C and external
+  shell, checksum, or Python commands wherever possible. When cross-project
+  comparisons or invocations are required, prefer Sapphire's FFI if practical
+  and otherwise take the route of least resistance.
 
 ### 1. Capture and extract the current default
 
-- [ ] Inventory `styles/system.css`, built-in colors in `css.hydro` and
+- [x] Inventory `styles/system.css`, built-in colors in `css.hydro` and
   `ui_color.hydro`, motion, control parts, overlays and host conventions.
   Capture the current Pantheon-style default before changing its source.
   Record revision, fonts, icons, viewport, scale, appearance, accent, interaction
   state and frame time so the same inputs can be replayed.
-- [ ] Establish the independent Ruby/Emerald repository. Keep the design guide
+  *(Recorded in `docs/style-inventory.md` and `fidelity/baselines/pantheon-default.json` via `tools/style_fidelity.hydro`.)*
+- [x] Establish the independent Ruby/Emerald repository. Keep the design guide
   usable without Milotic. Publish a versioned, permissively licensed style
   artifact with minimum Milotic capabilities, asset notices and provenance.
   Vendor a pinned release in Milotic, keeping `styles/system.css` as the
   embedded entry point. No second editable source, submodule or build-time fetch.
-- [ ] Verify the extraction separately from any redesign. Require unchanged
+  *(Established `sharkkhq/jirachi` v0.1.0 with MIT artifact + `chai tools/vendor_style.py` + `styles/JIRACHI_MANIFEST.json`.)*
+- [x] Verify the extraction separately from any redesign. Require unchanged
   reference frames, behavior, public classes and token names. Exercise
   `milotic_load_default_css`, `milotic_load_css`, `milotic_append_css` and
   `milotic_reload_css` with existing applications and overrides. Document how
   to update and roll back the embedded release.
+  *(Verified 13/13 exact frame matches + CSS lifecycle APIs via `make verify-baseline`; documented in `styles/README.md`.)*
 
 ### 2. Build the Ruby/Emerald design corpus
 
@@ -73,7 +81,7 @@ user their native shortcuts, editing conventions or accessibility preferences.
 ### 3. Prove generality with another native style
 
 - [ ] Independently implement a substantially different, versioned native style
-  (for example Aqua, Fluent or Breeze) alongside Prism. Use redistributable
+  (for example Aqua, Fluent or Breeze) alongside Jirachi. Use redistributable
   assets. Run the same UIML under both styles and vary host policy separately.
   Keep a bare or flat fixture to expose remaining default paint, not as the
   sole proof of fidelity. Allow styles to be embedded independently.
@@ -93,7 +101,7 @@ user their native shortcuts, editing conventions or accessibility preferences.
 
 ### 4. Make fidelity reproducible in Milotic
 
-- [ ] Keep native references separate from Prism's design examples. Pair each
+- [ ] Keep native references separate from Jirachi's design examples. Pair each
   target OS and style version with native captures, Milotic output and an input
   trace. Compare geometry, text baselines, control states, animation timing and
   interruption, focus, activation and service outcomes, not screenshots alone.

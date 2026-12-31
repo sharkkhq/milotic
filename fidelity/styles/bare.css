@@ -1,0 +1,142 @@
+/* ============================================================================
+ * fidelity/styles/bare.css — Minimal Flat Diagnostic Fixture (MIT)
+ *
+ * Intentionally strips gradients, shadows, highlights, blur, and rounded
+ * chrome to expose any remaining hardcoded control paint in render.hydro.
+ * Not a reference native style; used strictly as a generality diagnostic.
+ * ============================================================================ */
+
+@color bare-canvas  #FFFFFF;
+@color bare-surface #F2F2F2;
+@color bare-ink     #111111;
+@color bare-muted   #555555;
+@color bare-line    #CCCCCC;
+@color bare-accent  #0055CC;
+@color bare-danger  #CC2222;
+
+window {
+    display: flex;
+    direction: column;
+    background: @bare-canvas;
+    color: @bare-ink;
+    font-family: sans;
+    font-size: 13pt;
+    font-weight: regular;
+    overflow: clip;
+}
+
+box, main, nav, section, aside, footer, stack, overlay {
+    display: flex;
+    direction: column;
+}
+
+.row { direction: row; align: center; }
+.col { direction: column; }
+.spaced { gap: 10pt; }
+.tight { gap: 4pt; }
+.padded { padding: 10pt; }
+.content-area { padding: 14pt; gap: 10pt; grow: 1; }
+.between { justify: between; }
+.grow-col { grow: 1; }
+.wrap-row { wrap: wrap; }
+.wrap-text { text-overflow: wrap; }
+grid { display: grid; }
+split-pane { display: flex; direction: row; grow: 1; }
+scroll-view { display: flex; direction: column; overflow: scroll; grow: 1; }
+
+header-bar {
+    display: flex;
+    direction: row;
+    align: center;
+    min-height: 32pt;
+    padding: 0pt 8pt;
+    gap: 6pt;
+    background: @bare-surface;
+    color: @bare-ink;
+    border-bottom: 1pt @bare-line;
+    font-weight: semibold;
+}
+
+.view, .card, .glass, .sidebar {
+    background: @bare-surface;
+    border: 1pt @bare-line;
+    border-radius: 0pt;
+    padding: 8pt;
+    gap: 6pt;
+}
+
+.separator, .prefs-sep {
+    height: 1pt;
+    background: @bare-line;
+    margin: 4pt 0pt;
+}
+
+button, back-button, mode-buttons {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    shrink: 0;
+    min-height: 26pt;
+    padding: 3pt 10pt;
+    gap: 4pt;
+    background: @bare-surface;
+    color: @bare-ink;
+    border: 1pt @bare-line;
+    border-radius: 0pt;
+    cursor: pointer;
+}
+
+button.flat { background: transparent; border: none; }
+button.suggested, button.suggested-action { background: @bare-accent; color: #FFFFFF; border: 1pt @bare-accent; }
+button.destructive, button.destructive-action { background: @bare-danger; color: #FFFFFF; border: 1pt @bare-danger; }
+button:disabled, back-button:disabled, mode-buttons:disabled { opacity: 0.45; }
+
+.linked { display: flex; direction: row; gap: 0pt; }
+
+switch { width: 40pt; height: 22pt; min-width: 40pt; min-height: 22pt; shrink: 0; }
+check-box, radio-button { display: flex; direction: row; align: center; min-height: 22pt; padding: 2pt 4pt; color: @bare-ink; }
+
+text-field, search-field, spin-button {
+    display: flex;
+    direction: row;
+    align: center;
+    min-height: 26pt;
+    padding: 3pt 8pt;
+    background: @bare-canvas;
+    color: @bare-ink;
+    border: 1pt @bare-line;
+    border-radius: 0pt;
+}
+
+slider { min-height: 20pt; }
+progress-bar { height: 6pt; min-height: 6pt; }
+
+list-box { display: flex; direction: column; gap: 2pt; padding: 4pt; }
+list-box > box { display: flex; direction: row; align: center; min-height: 28pt; padding: 4pt 8pt; gap: 6pt; }
+list-box > box:checked { background: @bare-accent; color: #FFFFFF; }
+
+.tab-bar { display: flex; direction: row; gap: 2pt; background: @bare-surface; border-bottom: 1pt @bare-line; padding: 2pt; }
+.tab { display: flex; direction: row; align: center; padding: 4pt 8pt; color: @bare-muted; }
+.tab.active { background: @bare-canvas; color: @bare-ink; border: 1pt @bare-line; }
+
+.info-bar { display: flex; direction: row; align: center; padding: 6pt 10pt; gap: 6pt; background: @bare-surface; border-bottom: 1pt @bare-line; }
+.toast { display: flex; direction: row; align: center; padding: 6pt 12pt; background: @bare-ink; color: @bare-canvas; }
+.toast > label { color: @bare-canvas; }
+
+.title-1 { font-size: 22pt; font-weight: bold; }
+.title-2 { font-size: 17pt; font-weight: semibold; }
+.title-3 { font-size: 14pt; font-weight: semibold; }
+.title-4, .caption, .dim-label, .sidebar-heading, .prefs-section { color: @bare-muted; }
+.caption { font-size: 11pt; }
+.monospace, .keycap { font-family: mono; font-size: 12pt; }
+.keycap, .badge { padding: 2pt 6pt; border: 1pt @bare-line; }
+
+.prefs-body { display: flex; direction: row; grow: 1; }
+.prefs-sidebar { display: flex; direction: column; width: 180pt; shrink: 0; padding: 8pt; gap: 4pt; border-right: 1pt @bare-line; }
+.prefs-content { display: flex; direction: column; grow: 1; padding: 14pt; background: @bare-canvas; }
+.prefs-pane { display: flex; direction: column; gap: 10pt; }
+.prefs-card { display: flex; direction: column; padding: 4pt 0pt; }
+.prefs-row { display: flex; direction: row; align: center; justify: between; padding: 8pt 12pt; gap: 10pt; }
+.prefs-row-text { display: flex; direction: column; grow: 1; gap: 2pt; }
+.prefs-choice-grid { display: grid; grid-columns: 1fr 1fr 1fr; gap: 6pt; }

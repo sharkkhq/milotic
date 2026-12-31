@@ -1,0 +1,45 @@
+{
+  "asset_notices": {
+    "icons": "Optional external elementary/icons-derived GPL-3.0 VEX pack; not bundled in the CSS artifact. Milotic's procedural icon fallbacks are MIT.",
+    "stylesheet": "MIT; Copyright (c) 2026 SharkkHQ. The stylesheet is self-contained and uses no external assets."
+  },
+  "bytes": 21643,
+  "capability_details": {
+    "selector_nesting": true,
+    "stylesheet": "Milotic scoped CSS v1; stylesheet and UIML are not browser HTML/CSS"
+  },
+  "license": "MIT",
+  "minimum_milotic_capabilities": [
+    "@color",
+    "linear-gradient",
+    "backdrop-filter",
+    "inner-highlight",
+    "shadow",
+    "flex",
+    "grid",
+    ":hover",
+    ":active",
+    ":focus",
+    ":checked",
+    ":disabled",
+    ":backdrop",
+    ":first-child",
+    ":last-child"
+  ],
+  "name": "jirachi",
+  "provenance": {
+    "appearance": "Blue accent (ID 0); light defaults are the stylesheet declarations; dark values are resolved by Milotic",
+    "baseline": "Pantheon-derived Milotic default stylesheet; initial extraction, no visual redesign",
+    "commit": "89beb62",
+    "source": "https://github.com/sharkkhq/milotic",
+    "sources": [
+      "styles/system.css",
+      "ui_color.hydro",
+      "css.hydro",
+      "ui_motion.hydro"
+    ]
+  },
+  "sha256": "7729242ac4783e4f1bd60cddd85a9a34b6565a484a420e13f2413509b7d0ded3",
+  "upstream": "https://github.com/sharkkhq/jirachi",
+  "version": "0.1.0"
+}

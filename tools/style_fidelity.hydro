@@ -1,0 +1,1288 @@
+// tools/style_fidelity.hydro — Pure Hydro Deterministic Baseline Capture & Style Fidelity Tool
+//
+// Captures and verifies reproducible Milotic software-rendered frames across
+// specimens, themes, accents, DPI scales, backdrop states, reduced motion, and
+// CSS loading/reloading APIs. Zero C, zero libc, zero external tools.
+
+module_version 1, 0, 0
+
+import "../c_api.hydro" as capi
+import "../embedded_assets.hydro" as assets
+import "std/bifrost/pixel.hydro" as bfpixel
+import "std/os/io.hydro" as io
+import "std/os/fs.hydro" as fs
+import "std/os/vm.asm" as vm
+import "std/str.hydro" as sstr
+import "std/fmt.hydro" as fmt
+import "std/mem.hydro" as smem
+
+import "../fidelity/specimens/specimens.hydro" as specimens
+
+struct CaseSpec
+	id:            *const u8
+	specimen_kind: u32
+	vp_w:          i32
+	vp_h:          i32
+	scale_q16:     u32
+	theme:         u32
+	accent:        u32
+	backdrop:      u32
+	reduce_motion: u32
+	now_ns:        u64
+end
+
+struct RenderResult
+	hash:   u64
+	px_w:   i32
+	px_h:   i32
+	pixels: *u32
+	bytes:  usize
+end
+
+struct FileBuf
+	ptr: *u8
+	len: usize
+	cap: usize
+end
+
+region text, exec, align=16
+	emit bfpixel.blur
+
+// ---- Low-level I/O helpers ----
+
+function write_fd_all(fd: *const io.Fd, data: *const u8, len: usize): bool
+	local off: usize = 0
+	while off < len do
+		local st, wrote = io.write(fd, ((data as usize) + off) as *const u8, len - off)
+		if wrote <= 0 then
+			return false
+		end
+		off = off + (wrote as usize)
+	end
+	return true
+end
+
+function write_fs_all(handle: i64, data: *const u8, len: usize): bool
+	local off: usize = 0
+	while off < len do
+		local wrote: isize = fs.write(handle, ((data as usize) + off) as *const u8, len - off)
+		if wrote == -4 then
+			continue
+		end
+		if wrote <= 0 then
+			return false
+		end
+		off = off + (wrote as usize)
+	end
+	return true
+end
+
+function out_bytes(data: *const u8, len: usize)
+	local fd: io.Fd
+	io.stdout(&fd)
+	write_fd_all(&fd, data, len)
+end
+
+function err_bytes(data: *const u8, len: usize)
+	local fd: io.Fd
+	io.stderr(&fd)
+	write_fd_all(&fd, data, len)
+end
+
+function out_str(s: *const u8)
+	out_bytes(s, sstr.len(s))
+end
+
+function err_str(s: *const u8)
+	err_bytes(s, sstr.len(s))
+end
+
+function fs_str(handle: i64, s: *const u8): bool
+	return write_fs_all(handle, s, sstr.len(s))
+end
+
+function fmt_hex16(dst: *u8, val: u64)
+	local digits: *const u8 = "0123456789abcdef"
+	local i: usize = 0
+	while i < 16 do
+		local shift: u64 = (15 - (i as u64)) * 4
+		local nib: usize = ((val >> shift) & 15) as usize
+		dst[i] = digits[nib]
+		i = i + 1
+	end
+end
+
+function out_hex16(val: u64)
+	local buf: [16]u8
+	fmt_hex16(&buf[0], val)
+	out_bytes(&buf[0], 16)
+end
+
+function err_hex16(val: u64)
+	local buf: [16]u8
+	fmt_hex16(&buf[0], val)
+	err_bytes(&buf[0], 16)
+end
+
+function fs_hex16(handle: i64, val: u64): bool
+	local buf: [16]u8
+	fmt_hex16(&buf[0], val)
+	return write_fs_all(handle, &buf[0], 16)
+end
+
+function out_u64(val: u64)
+	local buf: [32]u8
+	local n, _ok = fmt.u64_dec(&buf[0], 32, val)
+	out_bytes(&buf[0], n)
+end
+
+function err_u64(val: u64)
+	local buf: [32]u8
+	local n, _ok = fmt.u64_dec(&buf[0], 32, val)
+	err_bytes(&buf[0], n)
+end
+
+function out_i64(val: i64)
+	local buf: [32]u8
+	local n, _ok = fmt.i64_dec(&buf[0], 32, val)
+	out_bytes(&buf[0], n)
+end
+
+function fs_u64(handle: i64, val: u64): bool
+	local buf: [32]u8
+	local n, _ok = fmt.u64_dec(&buf[0], 32, val)
+	return write_fs_all(handle, &buf[0], n)
+end
+
+function fs_i64(handle: i64, val: i64): bool
+	local buf: [32]u8
+	local n, _ok = fmt.i64_dec(&buf[0], 32, val)
+	return write_fs_all(handle, &buf[0], n)
+end
+
+function out_pad(s: *const u8, width: usize)
+	local n: usize = sstr.len(s)
+	out_bytes(s, n)
+	local sp: u8 = 32
+	while n < width do
+		out_bytes(&sp, 1)
+		n = n + 1
+	end
+end
+
+function err_pad(s: *const u8, width: usize)
+	local n: usize = sstr.len(s)
+	err_bytes(s, n)
+	local sp: u8 = 32
+	while n < width do
+		err_bytes(&sp, 1)
+		n = n + 1
+	end
+end
+
+// ---- Deterministic FNV-1a 64-bit hashing ----
+
+function fnv1a64_bytes(data: *const u8, len: usize): u64
+	local h: u64 = 14695981039346656037
+	local i: usize = 0
+	while i < len do
+		h = h ^ (data[i] as u64)
+		h = h * 1099511628211
+		i = i + 1
+	end
+	return h
+end
+
+// ---- File reading & PPM/JSON writing ----
+
+function read_file_all(path: *const u8, out: *FileBuf): bool
+	out.ptr = 0 as *u8
+	out.len = 0
+	out.cap = 0
+	local sz: i64 = fs.file_size(path)
+	if sz < 0 then
+		return false
+	end
+	local h: i64 = fs.open_ro(path)
+	if h < 0 then
+		return false
+	end
+	local cap: usize = (sz as usize) + 1
+	local buf: *u8 = vm.alloc_rw(cap)
+	if (buf as usize) == 0 then
+		fs.close(h)
+		return false
+	end
+	local got: usize = 0
+	local want: usize = sz as usize
+	while got < want do
+		local n: isize = fs.read(h, ((buf as usize) + got) as *u8, want - got)
+		if n == -4 then
+			continue
+		end
+		if n <= 0 then
+			fs.close(h)
+			vm.free(buf, cap)
+			return false
+		end
+		got = got + (n as usize)
+	end
+	fs.close(h)
+	buf[want] = 0
+	out.ptr = buf
+	out.len = want
+	out.cap = cap
+	return true
+end
+
+function free_file_buf(fb: *FileBuf)
+	if (fb.ptr as usize) ~= 0 and fb.cap > 0 then
+		vm.free(fb.ptr, fb.cap)
+	end
+	fb.ptr = 0 as *u8
+	fb.len = 0
+	fb.cap = 0
+end
+
+function write_ppm_argb(path: *const u8, argb: *const u32, w: i32, h: i32): bool
+	if w <= 0 or h <= 0 then
+		return false
+	end
+	local fd: i64 = fs.open_write_trunc(path)
+	if fd < 0 then
+		return false
+	end
+	if not fs_str(fd, "P6\n") or not fs_i64(fd, w as i64) or not fs_str(fd, " ") or not fs_i64(fd, h as i64) or not fs_str(fd, "\n255\n") then
+		fs.close(fd)
+		return false
+	end
+	local row_bytes: usize = (w as usize) * 3
+	local row: *u8 = vm.alloc_rw(row_bytes)
+	if (row as usize) == 0 then
+		fs.close(fd)
+		return false
+	end
+	local ok: bool = true
+	local y: usize = 0
+	local hu: usize = h as usize
+	local wu: usize = w as usize
+	while y < hu do
+		local x: usize = 0
+		while x < wu do
+			local px: u32 = argb[y * wu + x]
+			row[x * 3 + 0] = ((px >> 16) & 255) as u8
+			row[x * 3 + 1] = ((px >> 8) & 255) as u8
+			row[x * 3 + 2] = (px & 255) as u8
+			x = x + 1
+		end
+		if not write_fs_all(fd, row, row_bytes) then
+			ok = false
+			break
+		end
+		y = y + 1
+	end
+	vm.free(row, row_bytes)
+	if fs.close(fd) < 0 then
+		ok = false
+	end
+	return ok
+end
+
+function write_json_escaped(fd: i64, s: *const u8): bool
+	local digits: *const u8 = "0123456789abcdef"
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c == 34 or c == 92 then
+			local esc: [2]u8
+			esc[0] = 92
+			esc[1] = c
+			if not write_fs_all(fd, &esc[0], 2) then
+				return false
+			end
+		elseif c < 32 then
+			local esc: [6]u8
+			esc[0] = 92
+			esc[1] = 117
+			esc[2] = 48
+			esc[3] = 48
+			esc[4] = digits[((c >> 4) & 15) as usize]
+			esc[5] = digits[(c & 15) as usize]
+			if not write_fs_all(fd, &esc[0], 6) then
+				return false
+			end
+		else
+			if not write_fs_all(fd, &c, 1) then
+				return false
+			end
+		end
+		i = i + 1
+	end
+	return true
+end
+
+// ---- Specimens & 13 Baseline Cases ----
+
+function get_specimen(kind: u32): (*const u8, usize)
+	if kind == 1 then
+		local p, n = specimens.materials()
+		return p, n as usize
+	end
+	if kind == 2 then
+		local p, n = specimens.prefs()
+		return p, n as usize
+	end
+	local p, n = specimens.controls()
+	return p, n as usize
+end
+
+function get_case(idx: usize, out: *CaseSpec): bool
+	out.now_ns = 1000000000
+	out.reduce_motion = 0
+	out.backdrop = 0
+	out.vp_w = 560
+	out.vp_h = 380
+	out.scale_q16 = 65536
+	out.specimen_kind = 0
+	if idx == 0 then
+		out.id = "controls_light_blue_1x"
+		out.theme = 0
+		out.accent = 0
+		return true
+	elseif idx == 1 then
+		out.id = "controls_dark_blue_1x"
+		out.theme = 1
+		out.accent = 0
+		return true
+	elseif idx == 2 then
+		out.id = "controls_light_purple_1x"
+		out.theme = 0
+		out.accent = 1
+		return true
+	elseif idx == 3 then
+		out.id = "controls_dark_red_1x"
+		out.theme = 1
+		out.accent = 3
+		return true
+	elseif idx == 4 then
+		out.id = "controls_light_green_1x"
+		out.theme = 0
+		out.accent = 6
+		return true
+	elseif idx == 5 then
+		out.id = "controls_light_graphite_1x"
+		out.theme = 0
+		out.accent = 7
+		return true
+	elseif idx == 6 then
+		out.id = "controls_light_backdrop_1x"
+		out.theme = 0
+		out.accent = 0
+		out.backdrop = 1
+		return true
+	elseif idx == 7 then
+		out.id = "controls_light_150pct"
+		out.theme = 0
+		out.accent = 0
+		out.scale_q16 = 98304
+		return true
+	elseif idx == 8 then
+		out.id = "controls_dark_2x"
+		out.theme = 1
+		out.accent = 0
+		out.scale_q16 = 131072
+		out.reduce_motion = 1
+		return true
+	elseif idx == 9 then
+		out.id = "materials_light_blue_1x"
+		out.specimen_kind = 1
+		out.theme = 0
+		out.accent = 0
+		return true
+	elseif idx == 10 then
+		out.id = "materials_dark_blue_1x"
+		out.specimen_kind = 1
+		out.theme = 1
+		out.accent = 0
+		return true
+	elseif idx == 11 then
+		out.id = "prefs_light_blue_1x"
+		out.specimen_kind = 2
+		out.vp_w = 600
+		out.theme = 0
+		out.accent = 0
+		return true
+	elseif idx == 12 then
+		out.id = "prefs_dark_purple_1x"
+		out.specimen_kind = 2
+		out.vp_w = 600
+		out.theme = 1
+		out.accent = 1
+		return true
+	end
+	return false
+end
+
+// ---- Rendering ----
+
+function render_case(
+	cs: *const CaseSpec,
+	uiml_src: *const u8, uiml_len: usize,
+	fonts: *const u8, fonts_len: usize,
+	icons: *const u8, icons_len: usize,
+	css_override: *const u8, css_override_len: usize,
+	out: *RenderResult
+): bool
+	out.hash = 0
+	out.px_w = 0
+	out.px_h = 0
+	out.pixels = 0 as *u32
+	out.bytes = 0
+
+	local fp: usize = capi.milotic_footprint(0 as *const capi.MiloticLimits) as usize
+	local arena: *u8 = vm.alloc_rw(fp)
+	if (arena as usize) == 0 then
+		return false
+	end
+	local ctx: *capi.MiloticCtx = capi.milotic_init(arena, fp as u64, 0 as *const capi.MiloticLimits)
+	if (ctx as usize) == 0 then
+		vm.free(arena, fp)
+		return false
+	end
+
+	if (fonts as usize) ~= 0 and fonts_len > 0 then
+		if capi.milotic_load_fonts_glyf(ctx, fonts, fonts_len as u64) ~= 0 then
+			err_str("[ERROR] failed to load fonts\n")
+			vm.free(arena, fp)
+			return false
+		end
+	end
+	if (icons as usize) ~= 0 and icons_len > 0 then
+		if capi.milotic_load_icons_vpk(ctx, icons, icons_len as u64) ~= 0 then
+			err_str("[ERROR] failed to load icons\n")
+			vm.free(arena, fp)
+			return false
+		end
+	end
+
+	local diag: capi.MiloticDiagnostic
+	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+	local rc: u32 = 0
+	if (css_override as usize) ~= 0 then
+		rc = capi.milotic_load_css(ctx, css_override, css_override_len as u64, &diag)
+	else
+		local def_ptr, def_len = assets.system_css()
+		rc = capi.milotic_load_css(ctx, def_ptr, def_len as u64, &diag)
+	end
+	if rc ~= 0 then
+		err_str("[ERROR] CSS load failed (code=")
+		err_u64(rc as u64)
+		err_str(" line=")
+		err_u64(diag.line as u64)
+		err_str(" col=")
+		err_u64(diag.column as u64)
+		err_str(") for ")
+		err_str(cs.id)
+		err_str("\n")
+		vm.free(arena, fp)
+		return false
+	end
+
+	rc = capi.milotic_load_uiml(ctx, uiml_src, uiml_len as u64, &diag)
+	if rc ~= 0 then
+		err_str("[ERROR] UIML load failed (code=")
+		err_u64(rc as u64)
+		err_str(" line=")
+		err_u64(diag.line as u64)
+		err_str(" col=")
+		err_u64(diag.column as u64)
+		err_str(") for ")
+		err_str(cs.id)
+		err_str("\n")
+		vm.free(arena, fp)
+		return false
+	end
+
+	capi.milotic_set_reduce_motion(ctx, cs.reduce_motion)
+	capi.milotic_set_scale(ctx, cs.scale_q16, 0)
+	capi.milotic_set_appearance(ctx, cs.theme, cs.accent, 0)
+	capi.milotic_set_backdrop(ctx, cs.backdrop)
+
+	// Advance past any 160ms appearance morph so the frame is fully settled.
+	capi.milotic_tick(ctx, cs.vp_w, cs.vp_h, cs.now_ns)
+
+	local px_w64: i64 = (((cs.vp_w as i64) * (cs.scale_q16 as i64)) + 32768) >> 16
+	local px_h64: i64 = (((cs.vp_h as i64) * (cs.scale_q16 as i64)) + 32768) >> 16
+	if px_w64 <= 0 or px_h64 <= 0 or px_w64 > 16384 or px_h64 > 16384 then
+		err_str("[ERROR] invalid render dimensions for ")
+		err_str(cs.id)
+		err_str("\n")
+		vm.free(arena, fp)
+		return false
+	end
+	local px_w: i32 = px_w64 as i32
+	local px_h: i32 = px_h64 as i32
+	local px_bytes: usize = (px_w as usize) * (px_h as usize) * 4
+	local pixels: *u8 = vm.alloc_rw(px_bytes)
+	if (pixels as usize) == 0 then
+		vm.free(arena, fp)
+		return false
+	end
+	smem.zero(pixels, px_bytes)
+
+	capi.milotic_paint(ctx, pixels as *u32, px_w, px_h, px_w)
+	out.hash = fnv1a64_bytes(pixels as *const u8, px_bytes)
+	out.px_w = px_w
+	out.px_h = px_h
+	out.pixels = pixels as *u32
+	out.bytes = px_bytes
+
+	vm.free(arena, fp)
+	return true
+end
+
+// ---- Object-scoped JSON hash parser ----
+
+function is_json_ws(c: u8): bool
+	return c == 32 or c == 9 or c == 10 or c == 13
+end
+
+function hex_nibble(c: u8): i64
+	if c >= 48 and c <= 57 then
+		return (c - 48) as i64
+	elseif c >= 97 and c <= 102 then
+		return (c - 97 + 10) as i64
+	elseif c >= 65 and c <= 70 then
+		return (c - 65 + 10) as i64
+	end
+	return -1
+end
+
+// Skip a JSON string starting at opening quote `pos`; returns index after closing quote, or json_len on error.
+function skip_json_string(json: *const u8, json_len: usize, pos: usize): usize
+	if pos >= json_len or json[pos] ~= 34 then
+		return json_len
+	end
+	local i: usize = pos + 1
+	while i < json_len do
+		local c: u8 = json[i]
+		if c == 92 then
+			i = i + 2
+			continue
+		end
+		if c == 34 then
+			return i + 1
+		end
+		i = i + 1
+	end
+	return json_len
+end
+
+// State-machine JSON scanner: inspects depth-2 objects (each case entry inside "cases": [...]),
+// tracks string/escape state, and supports any key order between "id" and "frame_fnv1a64".
+function parse_expected_hash(json: *const u8, json_len: usize, case_id: *const u8, out_hash: *u64): bool
+	local case_len: usize = sstr.len(case_id)
+	local depth: i64 = 0
+	local obj_id_match: bool = false
+	local obj_has_hash: bool = false
+	local obj_hash: u64 = 0
+
+	local i: usize = 0
+	while i < json_len do
+		local c: u8 = json[i]
+		if c == 123 then
+			depth = depth + 1
+			if depth == 2 then
+				obj_id_match = false
+				obj_has_hash = false
+				obj_hash = 0
+			end
+			i = i + 1
+		elseif c == 125 then
+			if depth == 2 and obj_id_match and obj_has_hash then
+				out_hash[0] = obj_hash
+				return true
+			end
+			if depth > 0 then
+				depth = depth - 1
+			end
+			i = i + 1
+		elseif c == 34 then
+			local str_end: usize = skip_json_string(json, json_len, i)
+			if str_end > json_len then
+				return false
+			end
+			if depth == 2 then
+				local key_start: usize = i + 1
+				local key_len: usize = (str_end - 1) - key_start
+				local q: usize = str_end
+				while q < json_len and is_json_ws(json[q]) do
+					q = q + 1
+				end
+				if q < json_len and json[q] == 58 then
+					q = q + 1
+					while q < json_len and is_json_ws(json[q]) do
+						q = q + 1
+					end
+					if key_len == 2 and sstr.span_eq(((json as usize) + key_start) as *const u8, 2, "id", 2) then
+						if q < json_len and json[q] == 34 then
+							local val_end: usize = skip_json_string(json, json_len, q)
+							local val_len: usize = (val_end - 1) - (q + 1)
+							if val_end <= json_len and val_len == case_len and
+							   sstr.span_eq(((json as usize) + q + 1) as *const u8, case_len, case_id, case_len) then
+								obj_id_match = true
+							end
+							i = val_end
+							continue
+						end
+					elseif key_len == 13 and sstr.span_eq(((json as usize) + key_start) as *const u8, 13, "frame_fnv1a64", 13) then
+						if q < json_len and json[q] == 34 then
+							local val_end: usize = skip_json_string(json, json_len, q)
+							if val_end <= json_len then
+								local hp: usize = q + 1
+								local val: u64 = 0
+								local digits: usize = 0
+								local hex_ok: bool = true
+								while hp < (val_end - 1) do
+									local nib: i64 = hex_nibble(json[hp])
+									if nib < 0 or digits >= 16 then
+										hex_ok = false
+										break
+									end
+									val = (val << 4) | (nib as u64)
+									digits = digits + 1
+									hp = hp + 1
+								end
+								if hex_ok and digits > 0 then
+									obj_hash = val
+									obj_has_hash = true
+								end
+							end
+							i = val_end
+							continue
+						end
+					end
+				end
+			end
+			i = str_end
+		else
+			i = i + 1
+		end
+	end
+	return false
+end
+
+// ---- CSS Lifecycle API Tests ----
+
+function run_css_api_tests(fonts: *const u8, fonts_len: usize, icons: *const u8, icons_len: usize): bool
+	local fp: usize = capi.milotic_footprint(0 as *const capi.MiloticLimits) as usize
+	local arena: *u8 = vm.alloc_rw(fp)
+	if (arena as usize) == 0 then
+		return false
+	end
+	local ctx: *capi.MiloticCtx = capi.milotic_init(arena, fp as u64, 0 as *const capi.MiloticLimits)
+	if (ctx as usize) == 0 then
+		vm.free(arena, fp)
+		return false
+	end
+	if (fonts as usize) ~= 0 and fonts_len > 0 then
+		if capi.milotic_load_fonts_glyf(ctx, fonts, fonts_len as u64) ~= 0 then
+			err_str("[FAIL] milotic_load_fonts_glyf failed\n")
+			vm.free(arena, fp)
+			return false
+		end
+	end
+	if (icons as usize) ~= 0 and icons_len > 0 then
+		if capi.milotic_load_icons_vpk(ctx, icons, icons_len as u64) ~= 0 then
+			err_str("[FAIL] milotic_load_icons_vpk failed\n")
+			vm.free(arena, fp)
+			return false
+		end
+	end
+
+	local def_css, def_len = assets.system_css()
+	if (def_css as usize) == 0 or def_len == 0 then
+		err_str("[FAIL] default embedded CSS is empty\n")
+		vm.free(arena, fp)
+		return false
+	end
+
+	local uiml_ptr, uiml_len = specimens.controls()
+	local diag: capi.MiloticDiagnostic
+	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+	if capi.milotic_load_css(ctx, def_css, def_len as u64, &diag) ~= 0 or
+	   capi.milotic_load_uiml(ctx, uiml_ptr, uiml_len as u64, &diag) ~= 0 then
+		err_str("[FAIL] initial default CSS/UIML load failed\n")
+		vm.free(arena, fp)
+		return false
+	end
+
+	capi.milotic_set_scale(ctx, 65536, 0)
+	capi.milotic_set_appearance(ctx, 0, 0, 0)
+	capi.milotic_tick(ctx, 560, 380, 1000000000)
+
+	local fb_bytes: usize = 560 * 380 * 4
+	local fb1: *u8 = vm.alloc_rw(fb_bytes)
+	local fb2: *u8 = vm.alloc_rw(fb_bytes)
+	if (fb1 as usize) == 0 or (fb2 as usize) == 0 then
+		err_str("[FAIL] out of memory in CSS API tests\n")
+		if (fb1 as usize) ~= 0 then vm.free(fb1, fb_bytes) end
+		if (fb2 as usize) ~= 0 then vm.free(fb2, fb_bytes) end
+		vm.free(arena, fp)
+		return false
+	end
+	smem.zero(fb1, fb_bytes)
+	smem.zero(fb2, fb_bytes)
+	capi.milotic_paint(ctx, fb1 as *u32, 560, 380, 560)
+	local h_default: u64 = fnv1a64_bytes(fb1 as *const u8, fb_bytes)
+
+	// 1. Reloading identical CSS bytes must produce identical frame
+	if capi.milotic_load_css(ctx, def_css, def_len as u64, &diag) ~= 0 then
+		err_str("[FAIL] milotic_load_css(default) failed\n")
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+	capi.milotic_tick(ctx, 560, 380, 1000000000)
+	smem.zero(fb2, fb_bytes)
+	capi.milotic_paint(ctx, fb2 as *u32, 560, 380, 560)
+	local h_loaded: u64 = fnv1a64_bytes(fb2 as *const u8, fb_bytes)
+	if h_default ~= h_loaded then
+		err_str("[FAIL] load_css determinism mismatch\n")
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+
+	// 2. milotic_append_css overlay must change rendered output
+	local overlay: *const u8 = "window { background: #102030; }\nbutton.suggested { border-radius: 12pt; }\n"
+	if capi.milotic_append_css(ctx, overlay, sstr.len(overlay) as u64, &diag) ~= 0 then
+		err_str("[FAIL] milotic_append_css failed\n")
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+	capi.milotic_tick(ctx, 560, 380, 1000000000)
+	smem.zero(fb2, fb_bytes)
+	capi.milotic_paint(ctx, fb2 as *u32, 560, 380, 560)
+	local h_appended: u64 = fnv1a64_bytes(fb2 as *const u8, fb_bytes)
+	if h_appended == h_default then
+		err_str("[FAIL] milotic_append_css did not alter frame\n")
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+
+	// 3. milotic_reload_css with invalid CSS must fail AND preserve prior frame
+	local scratch_sz: usize = capi.milotic_reload_css_bytes(ctx) as usize
+	if scratch_sz == 0 then
+		scratch_sz = 1
+	end
+	local scratch: *u8 = vm.alloc_rw(scratch_sz)
+	if (scratch as usize) == 0 then
+		err_str("[FAIL] out of memory for reload scratch\n")
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+	local bad_css: *const u8 = "window { bogus-prop: ???; }\n"
+	local bad_src: capi.CssSources
+	bad_src.base = def_css
+	bad_src.base_len = def_len as u64
+	bad_src.app = bad_css
+	bad_src.app_len = sstr.len(bad_css) as u64
+	if capi.milotic_reload_css(ctx, &bad_src, scratch, scratch_sz as u64, &diag) == 0 then
+		err_str("[FAIL] milotic_reload_css accepted invalid CSS\n")
+		vm.free(scratch, scratch_sz)
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+	capi.milotic_tick(ctx, 560, 380, 1000000000)
+	smem.zero(fb2, fb_bytes)
+	capi.milotic_paint(ctx, fb2 as *u32, 560, 380, 560)
+	local h_after_bad: u64 = fnv1a64_bytes(fb2 as *const u8, fb_bytes)
+	if h_after_bad ~= h_appended then
+		err_str("[FAIL] failed reload mutated active cascade\n")
+		vm.free(scratch, scratch_sz)
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+
+	// 4. milotic_reload_css back to base-only must restore exact default frame
+	local base_src: capi.CssSources
+	base_src.base = def_css
+	base_src.base_len = def_len as u64
+	base_src.app = 0 as *const u8
+	base_src.app_len = 0
+	if capi.milotic_reload_css(ctx, &base_src, scratch, scratch_sz as u64, &diag) ~= 0 then
+		err_str("[FAIL] milotic_reload_css(base) failed\n")
+		vm.free(scratch, scratch_sz)
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+	capi.milotic_tick(ctx, 560, 380, 1000000000)
+	smem.zero(fb2, fb_bytes)
+	capi.milotic_paint(ctx, fb2 as *u32, 560, 380, 560)
+	local h_restored: u64 = fnv1a64_bytes(fb2 as *const u8, fb_bytes)
+	if h_restored ~= h_default then
+		err_str("[FAIL] reload_css(base) != default\n")
+		vm.free(scratch, scratch_sz)
+		vm.free(fb1, fb_bytes)
+		vm.free(fb2, fb_bytes)
+		vm.free(arena, fp)
+		return false
+	end
+
+	out_str("[PASS] CSS lifecycle APIs (default=")
+	out_hex16(h_default)
+	out_str(", appended=")
+	out_hex16(h_appended)
+	out_str(", rollback-ok, restored-ok)\n")
+	vm.free(scratch, scratch_sz)
+	vm.free(fb1, fb_bytes)
+	vm.free(fb2, fb_bytes)
+	vm.free(arena, fp)
+	return true
+end
+
+// ---- Path helper ----
+
+function join_ppm_path(dst: *u8, cap: usize, dir: *const u8, stem: *const u8): bool
+	local dlen: usize = sstr.len(dir)
+	local slen: usize = sstr.len(stem)
+	// dir + "/" + stem + ".ppm" + NUL
+	if dlen + 1 + slen + 4 + 1 > cap then
+		return false
+	end
+	smem.copy(dst, dir, dlen)
+	dst[dlen] = 47
+	smem.copy(((dst as usize) + dlen + 1) as *u8, stem, slen)
+	local off: usize = dlen + 1 + slen
+	dst[off + 0] = 46
+	dst[off + 1] = 112
+	dst[off + 2] = 112
+	dst[off + 3] = 109
+	dst[off + 4] = 0
+	return true
+end
+
+// ---- Main Entry Point ----
+
+export function main(argc: u64, argv: **const u8, envp: **const u8): i64
+	local fonts_path: *const u8 = 0 as *const u8
+	local icons_path: *const u8 = 0 as *const u8
+	local css_path: *const u8 = 0 as *const u8
+	local uiml_path: *const u8 = 0 as *const u8
+	local capture_path: *const u8 = 0 as *const u8
+	local verify_path: *const u8 = 0 as *const u8
+	local compare_path: *const u8 = 0 as *const u8
+	local ppm_dir: *const u8 = 0 as *const u8
+	local git_rev: *const u8 = "unknown"
+	local test_css_apis: bool = false
+
+	local i: u64 = 1
+	while i < argc do
+		local arg: *const u8 = argv[i]
+		if sstr.eq(arg, "--fonts") and (i + 1) < argc then
+			i = i + 1
+			fonts_path = argv[i]
+		elseif sstr.eq(arg, "--icons") and (i + 1) < argc then
+			i = i + 1
+			icons_path = argv[i]
+		elseif sstr.eq(arg, "--css") and (i + 1) < argc then
+			i = i + 1
+			css_path = argv[i]
+		elseif sstr.eq(arg, "--uiml") and (i + 1) < argc then
+			i = i + 1
+			uiml_path = argv[i]
+		elseif sstr.eq(arg, "--capture") and (i + 1) < argc then
+			i = i + 1
+			capture_path = argv[i]
+		elseif sstr.eq(arg, "--verify") and (i + 1) < argc then
+			i = i + 1
+			verify_path = argv[i]
+		elseif sstr.eq(arg, "--compare") and (i + 1) < argc then
+			i = i + 1
+			compare_path = argv[i]
+		elseif sstr.eq(arg, "--ppm-dir") and (i + 1) < argc then
+			i = i + 1
+			ppm_dir = argv[i]
+		elseif sstr.eq(arg, "--rev") and (i + 1) < argc then
+			i = i + 1
+			git_rev = argv[i]
+		elseif sstr.eq(arg, "--test-css-apis") then
+			test_css_apis = true
+		else
+			err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+			return 2
+		end
+		i = i + 1
+	end
+
+	if (verify_path as usize) ~= 0 and (compare_path as usize) ~= 0 then
+		err_str("[ERROR] --verify and --compare are mutually exclusive\n")
+		return 2
+	end
+	if (uiml_path as usize) ~= 0 and ((capture_path as usize) ~= 0 or (verify_path as usize) ~= 0 or (compare_path as usize) ~= 0) then
+		err_str("[ERROR] --uiml cannot be combined with --capture, --verify, or --compare\n")
+		return 2
+	end
+	if (uiml_path as usize) == 0 and (capture_path as usize) == 0 and (verify_path as usize) == 0 and (compare_path as usize) == 0 and not test_css_apis then
+		err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+		return 2
+	end
+
+	local fonts_fb: FileBuf
+	local icons_fb: FileBuf
+	local css_fb: FileBuf
+	local uiml_fb: FileBuf
+	smem.zero(&fonts_fb as *u8, sizeof(FileBuf))
+	smem.zero(&icons_fb as *u8, sizeof(FileBuf))
+	smem.zero(&css_fb as *u8, sizeof(FileBuf))
+	smem.zero(&uiml_fb as *u8, sizeof(FileBuf))
+
+	if (fonts_path as usize) ~= 0 and not read_file_all(fonts_path, &fonts_fb) then
+		err_str("[ERROR] cannot read fonts: ")
+		err_str(fonts_path)
+		err_str("\n")
+		return 1
+	end
+	if (icons_path as usize) ~= 0 and not read_file_all(icons_path, &icons_fb) then
+		err_str("[ERROR] cannot read icons: ")
+		err_str(icons_path)
+		err_str("\n")
+		free_file_buf(&fonts_fb)
+		return 1
+	end
+	if (css_path as usize) ~= 0 and not read_file_all(css_path, &css_fb) then
+		err_str("[ERROR] cannot read css: ")
+		err_str(css_path)
+		err_str("\n")
+		free_file_buf(&icons_fb)
+		free_file_buf(&fonts_fb)
+		return 1
+	end
+	if (uiml_path as usize) ~= 0 and not read_file_all(uiml_path, &uiml_fb) then
+		err_str("[ERROR] cannot read uiml: ")
+		err_str(uiml_path)
+		err_str("\n")
+		free_file_buf(&css_fb)
+		free_file_buf(&icons_fb)
+		free_file_buf(&fonts_fb)
+		return 1
+	end
+
+	local exit_code: i64 = 0
+
+	if test_css_apis then
+		if not run_css_api_tests(fonts_fb.ptr as *const u8, fonts_fb.len, icons_fb.ptr as *const u8, icons_fb.len) then
+			exit_code = 1
+		end
+	end
+
+	// Single UIML render mode
+	if exit_code == 0 and (uiml_path as usize) ~= 0 then
+		local single: CaseSpec
+		single.id = "custom"
+		single.specimen_kind = 0
+		single.vp_w = 800
+		single.vp_h = 520
+		single.scale_q16 = 65536
+		single.theme = 0
+		single.accent = 0
+		single.backdrop = 0
+		single.reduce_motion = 0
+		single.now_ns = 1000000000
+		local rr: RenderResult
+		if not render_case(&single, uiml_fb.ptr as *const u8, uiml_fb.len,
+				fonts_fb.ptr as *const u8, fonts_fb.len,
+				icons_fb.ptr as *const u8, icons_fb.len,
+				css_fb.ptr as *const u8, css_fb.len, &rr) then
+			exit_code = 1
+		else
+			out_str("[OK] ")
+			out_str(uiml_path)
+			out_str(" (")
+			out_i64(rr.px_w as i64)
+			out_str("x")
+			out_i64(rr.px_h as i64)
+			out_str(") fnv1a64=")
+			out_hex16(rr.hash)
+			out_str("\n")
+			if (ppm_dir as usize) ~= 0 then
+				local pbuf: [512]u8
+				if not join_ppm_path(&pbuf[0], 512, ppm_dir, "custom") or
+				   not write_ppm_argb(&pbuf[0], rr.pixels as *const u32, rr.px_w, rr.px_h) then
+					err_str("[ERROR] failed to write PPM to ")
+					err_str(ppm_dir)
+					err_str("\n")
+					exit_code = 1
+				end
+			end
+			vm.free(rr.pixels as *u8, rr.bytes)
+		end
+	end
+
+	local n_cases: usize = 13
+	local def_css_ptr, def_css_len = assets.system_css()
+	local css_hash: u64 = 0
+	local css_out_len: usize = 0
+	if (css_path as usize) ~= 0 then
+		css_hash = fnv1a64_bytes(css_fb.ptr as *const u8, css_fb.len)
+		css_out_len = css_fb.len
+	else
+		css_hash = fnv1a64_bytes(def_css_ptr, def_css_len as usize)
+		css_out_len = def_css_len as usize
+	end
+	local fonts_hash: u64 = 0
+	if (fonts_fb.ptr as usize) ~= 0 then
+		fonts_hash = fnv1a64_bytes(fonts_fb.ptr as *const u8, fonts_fb.len)
+	end
+	local icons_hash: u64 = 0
+	if (icons_fb.ptr as usize) ~= 0 then
+		icons_hash = fnv1a64_bytes(icons_fb.ptr as *const u8, icons_fb.len)
+	end
+
+	// Capture mode (write to .tmp then atomically rename into place)
+	if exit_code == 0 and (capture_path as usize) ~= 0 then
+		local tmp_path: [512]u8
+		local clen: usize = sstr.len(capture_path)
+		if clen + 5 > 512 then
+			err_str("[ERROR] capture path too long: ")
+			err_str(capture_path)
+			err_str("\n")
+			exit_code = 1
+		else
+			smem.copy(&tmp_path[0], capture_path, clen)
+			tmp_path[clen + 0] = 46
+			tmp_path[clen + 1] = 116
+			tmp_path[clen + 2] = 109
+			tmp_path[clen + 3] = 112
+			tmp_path[clen + 4] = 0
+			local out_fd: i64 = fs.open_write_trunc(&tmp_path[0])
+			if out_fd < 0 then
+				err_str("[ERROR] cannot write ")
+				err_str(capture_path)
+				err_str("\n")
+				exit_code = 1
+			else
+				local ok: bool = true
+				ok = ok and fs_str(out_fd, "{\n  \"milotic_rev\": \"")
+				ok = ok and write_json_escaped(out_fd, git_rev)
+				ok = ok and fs_str(out_fd, "\",\n  \"stylesheet_bytes\": ")
+				ok = ok and fs_u64(out_fd, css_out_len as u64)
+				ok = ok and fs_str(out_fd, ",\n  \"stylesheet_fnv1a64\": \"")
+				ok = ok and fs_hex16(out_fd, css_hash)
+				ok = ok and fs_str(out_fd, "\",\n  \"fonts_bytes\": ")
+				ok = ok and fs_u64(out_fd, fonts_fb.len as u64)
+				ok = ok and fs_str(out_fd, ",\n  \"fonts_fnv1a64\": \"")
+				ok = ok and fs_hex16(out_fd, fonts_hash)
+				ok = ok and fs_str(out_fd, "\",\n  \"icons_bytes\": ")
+				ok = ok and fs_u64(out_fd, icons_fb.len as u64)
+				ok = ok and fs_str(out_fd, ",\n  \"icons_fnv1a64\": \"")
+				ok = ok and fs_hex16(out_fd, icons_hash)
+				ok = ok and fs_str(out_fd, "\",\n  \"cases\": [\n")
+
+				local ci: usize = 0
+				while ok and ci < n_cases do
+					local cs: CaseSpec
+					get_case(ci, &cs)
+					local sp_ptr, sp_len = get_specimen(cs.specimen_kind)
+					local rr: RenderResult
+					if not render_case(&cs, sp_ptr, sp_len,
+							fonts_fb.ptr as *const u8, fonts_fb.len,
+							icons_fb.ptr as *const u8, icons_fb.len,
+							css_fb.ptr as *const u8, css_fb.len, &rr) then
+						ok = false
+						break
+					end
+					if (ppm_dir as usize) ~= 0 then
+						local pbuf: [512]u8
+						if not join_ppm_path(&pbuf[0], 512, ppm_dir, cs.id) or
+						   not write_ppm_argb(&pbuf[0], rr.pixels as *const u32, rr.px_w, rr.px_h) then
+							err_str("[ERROR] failed to write PPM for ")
+							err_str(cs.id)
+							err_str("\n")
+							vm.free(rr.pixels as *u8, rr.bytes)
+							ok = false
+							break
+						end
+					end
+					ok = ok and fs_str(out_fd, "    {\"id\": \"")
+					ok = ok and fs_str(out_fd, cs.id)
+					ok = ok and fs_str(out_fd, "\", \"vp\": [")
+					ok = ok and fs_i64(out_fd, cs.vp_w as i64)
+					ok = ok and fs_str(out_fd, ", ")
+					ok = ok and fs_i64(out_fd, cs.vp_h as i64)
+					ok = ok and fs_str(out_fd, "], \"px\": [")
+					ok = ok and fs_i64(out_fd, rr.px_w as i64)
+					ok = ok and fs_str(out_fd, ", ")
+					ok = ok and fs_i64(out_fd, rr.px_h as i64)
+					ok = ok and fs_str(out_fd, "], \"scale_q16\": ")
+					ok = ok and fs_u64(out_fd, cs.scale_q16 as u64)
+					ok = ok and fs_str(out_fd, ", \"theme\": ")
+					ok = ok and fs_u64(out_fd, cs.theme as u64)
+					ok = ok and fs_str(out_fd, ", \"accent\": ")
+					ok = ok and fs_u64(out_fd, cs.accent as u64)
+					ok = ok and fs_str(out_fd, ", \"backdrop\": ")
+					ok = ok and fs_u64(out_fd, cs.backdrop as u64)
+					ok = ok and fs_str(out_fd, ", \"reduce_motion\": ")
+					ok = ok and fs_u64(out_fd, cs.reduce_motion as u64)
+					ok = ok and fs_str(out_fd, ", \"now_ns\": ")
+					ok = ok and fs_u64(out_fd, cs.now_ns)
+					ok = ok and fs_str(out_fd, ", \"frame_fnv1a64\": \"")
+					ok = ok and fs_hex16(out_fd, rr.hash)
+					if (ci + 1) < n_cases then
+						ok = ok and fs_str(out_fd, "\"},\n")
+					else
+						ok = ok and fs_str(out_fd, "\"}\n")
+					end
+					vm.free(rr.pixels as *u8, rr.bytes)
+					ci = ci + 1
+				end
+				ok = ok and fs_str(out_fd, "  ]\n}\n")
+				if fs.close(out_fd) < 0 then
+					ok = false
+				end
+				if ok and fs.rename(&tmp_path[0], capture_path) < 0 then
+					ok = false
+				end
+				if not ok then
+					fs.remove(&tmp_path[0])
+					err_str("[ERROR] failed to write ")
+					err_str(capture_path)
+					err_str("\n")
+					exit_code = 1
+				else
+					out_str("[CAPTURED] ")
+					out_u64(n_cases as u64)
+					out_str(" baseline frames -> ")
+					out_str(capture_path)
+					out_str(" (css=")
+					out_hex16(css_hash)
+					out_str(")\n")
+				end
+			end
+		end
+	end
+
+	// Verify / Compare mode
+	if exit_code == 0 and ((verify_path as usize) ~= 0 or (compare_path as usize) ~= 0) then
+		local mpath: *const u8 = verify_path
+		if (mpath as usize) == 0 then
+			mpath = compare_path
+		end
+		local mjson: FileBuf
+		smem.zero(&mjson as *u8, sizeof(FileBuf))
+		if not read_file_all(mpath, &mjson) then
+			err_str("[ERROR] cannot read manifest ")
+			err_str(mpath)
+			err_str("\n")
+			exit_code = 1
+		else
+			local matched: usize = 0
+			local mismatched: usize = 0
+			local ci: usize = 0
+			while ci < n_cases do
+				local cs: CaseSpec
+				get_case(ci, &cs)
+				local expected: u64 = 0
+				if not parse_expected_hash(mjson.ptr as *const u8, mjson.len, cs.id, &expected) then
+					err_str("[ERROR] missing case ")
+					err_str(cs.id)
+					err_str(" in ")
+					err_str(mpath)
+					err_str("\n")
+					exit_code = 1
+					break
+				end
+				local sp_ptr, sp_len = get_specimen(cs.specimen_kind)
+				local rr: RenderResult
+				if not render_case(&cs, sp_ptr, sp_len,
+						fonts_fb.ptr as *const u8, fonts_fb.len,
+						icons_fb.ptr as *const u8, icons_fb.len,
+						css_fb.ptr as *const u8, css_fb.len, &rr) then
+					exit_code = 1
+					break
+				end
+				if rr.hash == expected then
+					matched = matched + 1
+					if (compare_path as usize) ~= 0 then
+						out_str("  [IDENTICAL] ")
+						out_pad(cs.id, 28)
+						out_str(" ")
+						out_hex16(rr.hash)
+						out_str("\n")
+					end
+				else
+					mismatched = mismatched + 1
+					if (verify_path as usize) ~= 0 then
+						err_str("  [MISMATCH] ")
+						err_pad(cs.id, 28)
+						err_str(" expected=")
+						err_hex16(expected)
+						err_str(" got=")
+						err_hex16(rr.hash)
+						err_str("\n")
+					else
+						out_str("  [CHANGED]   ")
+						out_pad(cs.id, 28)
+						out_str(" baseline=")
+						out_hex16(expected)
+						out_str(" current=")
+						out_hex16(rr.hash)
+						out_str("\n")
+					end
+				end
+				vm.free(rr.pixels as *u8, rr.bytes)
+				ci = ci + 1
+			end
+			free_file_buf(&mjson)
+			if exit_code == 0 then
+				if (verify_path as usize) ~= 0 then
+					if mismatched > 0 then
+						err_str("[FAIL] Style fidelity verification: ")
+						err_u64(matched as u64)
+						err_str(" matched, ")
+						err_u64(mismatched as u64)
+						err_str(" mismatched\n")
+						exit_code = 1
+					else
+						out_str("[PASS] Style fidelity verification: ")
+						out_u64(matched as u64)
+						out_str("/")
+						out_u64(n_cases as u64)
+						out_str(" exact frame matches\n")
+					end
+				else
+					out_str("[COMPARE] ")
+					out_u64(matched as u64)
+					out_str(" identical, ")
+					out_u64(mismatched as u64)
+					out_str(" changed out of ")
+					out_u64(n_cases as u64)
+					out_str(" cases\n")
+				end
+			end
+		end
+	end
+
+	free_file_buf(&uiml_fb)
+	free_file_buf(&css_fb)
+	free_file_buf(&icons_fb)
+	free_file_buf(&fonts_fb)
+	return exit_code
+end
+
+end
