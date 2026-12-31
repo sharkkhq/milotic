@@ -79,6 +79,10 @@ struct GalleryState
 	buttons_held:  u32
 	running:       u32
 	need_present:  u32
+	envp:          u64
+	win_title:     *const u8
+	has_policy:    u32
+	policy:        capi.MiloticHostPolicy
 end
 
 region text, exec, align=16
@@ -355,6 +359,31 @@ function parse_accent(s: *const u8, out: *u32): bool
 		return true
 	end
 	return false
+end
+
+function parse_policy(s: *const u8, out: *capi.MiloticHostPolicy): bool
+	smem.zero(out as *u8, sizeof(capi.MiloticHostPolicy))
+	out.path_sep = 47 // '/'
+	if sstr.eq(s, "pantheon") then
+		out.chrome_layout = mtypes.CHROME_LAYOUT_PANTHEON
+	elseif sstr.eq(s, "kde") or sstr.eq(s, "win32") then
+		out.flags = mtypes.HOST_CLICK_THROUGH | mtypes.HOST_SELECT_ON_FOCUS
+		out.chrome_layout = mtypes.CHROME_LAYOUT_END
+		out.resize_border_pt = 6
+		if sstr.eq(s, "kde") then
+			out.window_radius_pt = 4
+		else
+			out.path_sep = 92 // '\\'
+		end
+	elseif sstr.eq(s, "macos") then
+		out.flags = mtypes.HOST_SUPER_PRIMARY | mtypes.HOST_NATURAL_SCROLL
+		out.chrome_layout = mtypes.CHROME_LAYOUT_START
+		out.resize_border_pt = 6
+		out.window_radius_pt = 10
+	else
+		return false
+	end
+	return true
 end
 
 // ---- Path helpers ----
@@ -852,6 +881,10 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState): bool
 end
 
 function apply_appearance(st: *GalleryState, now_ns: u64)
+	if st.has_policy ~= 0 then
+		capi.milotic_set_host_policy(st.chrome, &st.policy)
+		capi.milotic_set_host_policy(st.preview, &st.policy)
+	end
 	capi.milotic_set_scale(st.chrome, 65536, 0)
 	capi.milotic_set_appearance(st.chrome, st.theme, st.accent, now_ns)
 	capi.milotic_set_backdrop(st.chrome, 0)
@@ -1098,6 +1131,9 @@ function run_interactive(st: *GalleryState): i64
 	win.backend_bytes = backend_bytes as u64
 
 	local title_z: *const u8 = "Jirachi Design Gallery"
+	if (st.win_title as usize) ~= 0 then
+		title_z = st.win_title
+	end
 	local app_id_z: *const u8 = "com.sharkkhq.jirachi.gallery"
 	local cfg_flags: u32 = wabi.WIN_CFG_NO_ESC_QUIT | wabi.WIN_CFG_SSD
 	if st.theme == 1 then
@@ -1111,7 +1147,7 @@ function run_interactive(st: *GalleryState): i64
 		height = st.win_h as u32,
 		title_utf8_z = title_z as u64,
 		app_id_utf8_z = app_id_z as u64,
-		platform_ctx = 0,
+		platform_ctx = st.envp,
 		backdrop = wabi.WIN_BLUR_NONE,
 		titlebar_h = 38,
 	}
@@ -1271,6 +1307,10 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	local icons_path: *const u8 = 0 as *const u8
 	local headless_ppm: *const u8 = 0 as *const u8
 	local specimen_id: *const u8 = 0 as *const u8
+	local opt_title: *const u8 = 0 as *const u8
+	local opt_has_policy: u32 = 0
+	local opt_policy: capi.MiloticHostPolicy
+	smem.zero(&opt_policy as *u8, sizeof(capi.MiloticHostPolicy))
 	local opt_w: i32 = 1180
 	local opt_h: i32 = 760
 	local opt_theme: u32 = 0
@@ -1299,6 +1339,16 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		elseif sstr.eq(arg, "--specimen") and (i + 1) < argc then
 			i = i + 1
 			specimen_id = argv[i]
+		elseif sstr.eq(arg, "--title") and (i + 1) < argc then
+			i = i + 1
+			opt_title = argv[i]
+		elseif sstr.eq(arg, "--policy") and (i + 1) < argc then
+			i = i + 1
+			if not parse_policy(argv[i], &opt_policy) then
+				err_str("[ERROR] invalid --policy (expected pantheon|kde|win32|macos)\n")
+				return 2
+			end
+			opt_has_policy = 1
 		elseif sstr.eq(arg, "--width") and (i + 1) < argc then
 			i = i + 1
 			if not parse_pos_i32(argv[i], 480, 4096, &opt_w) then
@@ -1336,7 +1386,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 				return 2
 			end
 		else
-			err_str("Usage: jirachi_gallery [--catalog P] [--css P] [--fonts P] [--icons P] [--specimen ID] [--theme light|dark] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--width W] [--height H] [--headless-ppm P]\n")
+			err_str("Usage: jirachi_gallery [--catalog P] [--css P] [--fonts P] [--icons P] [--specimen ID] [--title T] [--policy pantheon|kde|win32|macos] [--theme light|dark] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--width W] [--height H] [--headless-ppm P]\n")
 			return 2
 		end
 		i = i + 1
@@ -1354,6 +1404,10 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	st.accent = opt_accent
 	st.backdrop = opt_backdrop
 	st.reduce_motion = opt_reduce_motion
+	st.envp = envp as u64
+	st.win_title = opt_title
+	st.has_policy = opt_has_policy
+	st.policy = opt_policy
 	st.chrome_cap = 65536
 	st.chrome_uiml = vm.alloc_rw(st.chrome_cap)
 	if (st.chrome_uiml as usize) == 0 then
