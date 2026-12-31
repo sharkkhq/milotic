@@ -1,0 +1,24 @@
+{
+  "milotic_rev": "89beb62",
+  "stylesheet_bytes": 21643,
+  "stylesheet_fnv1a64": "027635a0c9a4fcce",
+  "fonts_bytes": 306640,
+  "fonts_fnv1a64": "a80467897b06b69a",
+  "icons_bytes": 347584,
+  "icons_fnv1a64": "a7d7ab29a34669bb",
+  "cases": [
+    {"id": "controls_light_blue_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "0534ee68ba834d38"},
+    {"id": "controls_dark_blue_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 1, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "38d5a58d19ff2b8d"},
+    {"id": "controls_light_purple_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 1, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "003b7baa656878a0"},
+    {"id": "controls_dark_red_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 1, "accent": 3, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "ef0702dd65e02844"},
+    {"id": "controls_light_green_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 6, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "9d5cd756ab342554"},
+    {"id": "controls_light_graphite_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 7, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "e5c16f28de67bc50"},
+    {"id": "controls_light_backdrop_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 0, "backdrop": 1, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "ff618120ac06b484"},
+    {"id": "controls_light_150pct", "vp": [560, 380], "px": [840, 570], "scale_q16": 98304, "theme": 0, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "6c6c47d08173f0dc"},
+    {"id": "controls_dark_2x", "vp": [560, 380], "px": [1120, 760], "scale_q16": 131072, "theme": 1, "accent": 0, "backdrop": 0, "reduce_motion": 1, "now_ns": 1000000000, "frame_fnv1a64": "9691bd75e3785439"},
+    {"id": "materials_light_blue_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 0, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "5ad67ce0244583c3"},
+    {"id": "materials_dark_blue_1x", "vp": [560, 380], "px": [560, 380], "scale_q16": 65536, "theme": 1, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "e102f0945d9515bd"},
+    {"id": "prefs_light_blue_1x", "vp": [600, 380], "px": [600, 380], "scale_q16": 65536, "theme": 0, "accent": 0, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "1819c8df457ca54e"},
+    {"id": "prefs_dark_purple_1x", "vp": [600, 380], "px": [600, 380], "scale_q16": 65536, "theme": 1, "accent": 1, "backdrop": 0, "reduce_motion": 0, "now_ns": 1000000000, "frame_fnv1a64": "d19d4659b1e3c525"}
+  ]
+}
