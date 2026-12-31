@@ -1,0 +1,177 @@
+// Self-contained Milotic UI and Chai Python C ABI.
+import "../c_api.hydro" as capi
+import "../types.hydro" as types
+import "../embedded_assets.hydro" as assets
+import "std/bifrost/pixel.hydro" as pixel
+import "std/math/float64.hydro" as mf
+import "std/scan.hydro" as scan
+import "./c_chai_api.hydro" as chapi
+
+export embed sdk_ui_py "sdk_ui.py", align=16
+
+region text, exec, align=16
+    // Classify nonstandard code regions and keep the scan table in ADR range.
+    emit pixel.blur
+    emit mf.text_gp
+    emit scan.text
+    emit scan.rodata
+
+    export "c" function milotic_default_css(out_len: *u64): *const u8
+        local p, n = assets.system_css()
+        if (out_len as u64) ~= 0 then out_len[0] = n as u64 end
+        return p
+    end
+
+    export "c" function milotic_load_default_css(ctx: *capi.MiloticCtx, out_diag: *capi.MiloticDiagnostic): u32
+        local p, n = assets.system_css()
+        return capi.milotic_load_css(ctx, p, n as u64, out_diag)
+    end
+
+    export "c" function milotic_paint_quads(
+        ctx: *capi.MiloticCtx, vp_w: i32, vp_h: i32, out_quads: *types.UiQuadInstance,
+        cap: u32, out_count: *u32, out_overflow: *u32
+    ): u32
+        local args: capi.PaintQuadsArgs = {
+            ctx = ctx, vp_w = vp_w, vp_h = vp_h, out_quads = out_quads,
+            cap = cap, _pad0 = 0, out_count = out_count, out_overflow = out_overflow,
+        }
+        return capi.milotic_paint_quads_impl(&args)
+    end
+
+    export "c" function milotic_chai_sdk_py(out_len: *u64): *const u8
+        local p, n = sdk_ui_py()
+        if (out_len as u64) ~= 0 then out_len[0] = n as u64 end
+        return p
+    end
+
+    export "c" function milotic_chai_init(
+        arena: *u8, bytes: u64, limits: *const capi.MiloticLimits, heap_bytes: u64
+    ): *chapi.MiloticChaiCtx
+        local ctx = chapi.milotic_chai_init_core(arena, bytes, limits, heap_bytes, chapi.chai_dispatch_entry as u64)
+        if (ctx as u64) == 0 then return ctx end
+        local p, n = sdk_ui_py()
+        if chapi.milotic_chai_eval(ctx, p, n as u64, 0) ~= 0 then
+            chapi.milotic_chai_destroy(ctx)
+            return 0 as *chapi.MiloticChaiCtx
+        end
+        return ctx
+    end
+end
+
+export "c" milotic_footprint                  = capi.milotic_footprint
+export "c" milotic_init                       = capi.milotic_init
+export "c" milotic_set_host_policy            = capi.milotic_set_host_policy
+export "c" milotic_get_host_policy            = capi.milotic_get_host_policy
+export "c" milotic_set_window_controls        = capi.milotic_set_window_controls
+export "c" milotic_set_header_scheme          = capi.milotic_set_header_scheme
+export "c" milotic_set_node_stripes           = capi.milotic_set_node_stripes
+export "c" milotic_set_font_fallback          = capi.milotic_set_font_fallback
+export "c" milotic_inspect_fonts              = capi.milotic_inspect_fonts
+export "c" milotic_load_fonts_glyf            = capi.milotic_load_fonts_glyf
+export "c" milotic_load_icons_vpk             = capi.milotic_load_icons_vpk
+export "c" milotic_set_media_slots            = capi.milotic_set_media_slots
+export "c" milotic_set_atlases                = capi.milotic_set_atlases
+export "c" milotic_set_skins                  = capi.milotic_set_skins
+export "c" milotic_compose_folder_peek_rgba   = capi.milotic_compose_folder_peek_rgba
+export "c" milotic_set_appearance             = capi.milotic_set_appearance
+export "c" milotic_set_scale                  = capi.milotic_set_scale
+export "c" milotic_set_reduce_motion          = capi.milotic_set_reduce_motion
+export "c" milotic_load_uiml                  = capi.milotic_load_uiml
+export "c" milotic_load_css                   = capi.milotic_load_css
+export "c" milotic_append_css                 = capi.milotic_append_css
+export "c" milotic_tick                       = capi.milotic_tick
+export "c" milotic_next_anim_delay_ns         = capi.milotic_next_anim_delay_ns
+export "c" milotic_dirty_rects                = capi.milotic_dirty_rects
+export "c" milotic_paint                      = capi.milotic_paint
+export "c" milotic_paint_rgba                 = capi.milotic_paint_rgba
+export "c" milotic_paint_over                 = capi.milotic_paint_over
+export "c" milotic_paint_over_rgba            = capi.milotic_paint_over_rgba
+export "c" milotic_pointer_move               = capi.milotic_pointer_move
+export "c" milotic_pointer_leave              = capi.milotic_pointer_leave
+export "c" milotic_pointer_button             = capi.milotic_pointer_button
+export "c" milotic_scroll                     = capi.milotic_scroll
+export "c" milotic_key                        = capi.milotic_key
+export "c" milotic_paste_utf8                 = capi.milotic_paste_utf8
+export "c" milotic_set_backdrop               = capi.milotic_set_backdrop
+export "c" milotic_set_maximized              = capi.milotic_set_maximized
+export "c" milotic_cursor                     = capi.milotic_cursor
+export "c" milotic_register_cursor            = capi.milotic_register_cursor
+export "c" milotic_set_cursor_override        = capi.milotic_set_cursor_override
+export "c" milotic_cursor_image               = capi.milotic_cursor_image
+export "c" milotic_has_pointer_capture        = capi.milotic_has_pointer_capture
+export "c" milotic_take_event_error           = capi.milotic_take_event_error
+export "c" milotic_peek_event                 = capi.milotic_peek_event
+export "c" milotic_poll_event                 = capi.milotic_poll_event
+export "c" milotic_inspect                    = capi.milotic_inspect
+export "c" milotic_inspect_node               = capi.milotic_inspect_node
+export "c" milotic_inspect_pick               = capi.milotic_inspect_pick
+export "c" milotic_inspect_rules              = capi.milotic_inspect_rules
+export "c" milotic_inspect_binding            = capi.milotic_inspect_binding
+export "c" milotic_node_handle                = capi.milotic_node_handle
+export "c" milotic_resolve_handle             = capi.milotic_resolve_handle
+export "c" milotic_find                       = capi.milotic_find
+export "c" milotic_get_node_rect              = capi.milotic_get_node_rect
+export "c" milotic_get_viewport_rect          = capi.milotic_get_viewport_rect
+export "c" milotic_add_node                   = capi.milotic_add_node
+export "c" milotic_add_named_node             = capi.milotic_add_named_node
+export "c" milotic_clear_children             = capi.milotic_clear_children
+export "c" milotic_set_id                     = capi.milotic_set_id
+export "c" milotic_observe                    = capi.milotic_observe
+export "c" milotic_begin_reaction             = capi.milotic_begin_reaction
+export "c" milotic_end_reaction               = capi.milotic_end_reaction
+export "c" milotic_register_handler           = capi.milotic_register_handler
+export "c" milotic_validate_handlers          = capi.milotic_validate_handlers
+export "c" milotic_dispatch                   = capi.milotic_dispatch
+export "c" milotic_event_get                  = capi.milotic_event_get
+export "c" milotic_event_control              = capi.milotic_event_control
+export "c" milotic_state_get                  = capi.milotic_state_get
+export "c" milotic_state_set                  = capi.milotic_state_set
+export "c" milotic_set_text                   = capi.milotic_set_text
+export "c" milotic_set_text_value             = capi.milotic_set_text_value
+export "c" milotic_get_text                   = capi.milotic_get_text
+export "c" milotic_get_text_value             = capi.milotic_get_text_value
+export "c" milotic_set_value                  = capi.milotic_set_value
+export "c" milotic_get_value                  = capi.milotic_get_value
+export "c" milotic_set_checked                = capi.milotic_set_checked
+export "c" milotic_get_checked                = capi.milotic_get_checked
+export "c" milotic_add_class                  = capi.milotic_add_class
+export "c" milotic_remove_class               = capi.milotic_remove_class
+export "c" milotic_set_disabled               = capi.milotic_set_disabled
+export "c" milotic_set_icon                   = capi.milotic_set_icon
+export "c" milotic_set_tooltip                = capi.milotic_set_tooltip
+export "c" milotic_handler_slot               = capi.milotic_handler_slot
+export "c" milotic_set_handler                = capi.milotic_set_handler
+export "c" milotic_set_active_child           = capi.milotic_set_active_child
+export "c" milotic_focus                      = capi.milotic_focus
+export "c" milotic_scroll_to                  = capi.milotic_scroll_to
+export "c" milotic_menu_begin                 = capi.milotic_menu_begin
+export "c" milotic_menu_add_item              = capi.milotic_menu_add_item
+export "c" milotic_menu_finish                = capi.milotic_menu_finish
+export "c" milotic_menu_dismiss               = capi.milotic_menu_dismiss
+export "c" milotic_popover_show               = capi.milotic_popover_show
+export "c" milotic_popover_dismiss            = capi.milotic_popover_dismiss
+export "c" milotic_dialog_open                = capi.milotic_dialog_open
+export "c" milotic_dialog_dismiss             = capi.milotic_dialog_dismiss
+export "c" milotic_chooser_open               = capi.milotic_chooser_open
+export "c" milotic_chooser_add_entry          = capi.milotic_chooser_add_entry
+export "c" milotic_chooser_dismiss            = capi.milotic_chooser_dismiss
+
+export "c" milotic_chai_footprint             = chapi.milotic_chai_footprint
+export "c" milotic_chai_destroy               = chapi.milotic_chai_destroy
+export "c" milotic_chai_ui                    = chapi.milotic_chai_ui
+export "c" milotic_chai_set_fuel              = chapi.milotic_chai_set_fuel
+export "c" milotic_chai_set_hash_seed         = chapi.milotic_chai_set_hash_seed
+export "c" milotic_chai_gc_collect            = chapi.milotic_chai_gc_collect
+export "c" milotic_chai_set_jit_hooks         = chapi.milotic_chai_set_jit_hooks
+export "c" milotic_chai_eval                  = chapi.milotic_chai_eval
+export "c" milotic_chai_last_output           = chapi.milotic_chai_last_output
+export "c" milotic_chai_pump                  = chapi.milotic_chai_pump
+export "c" milotic_chai_fire_interval         = chapi.milotic_chai_fire_interval
+export "c" milotic_chai_notify_resize         = chapi.milotic_chai_notify_resize
+export "c" milotic_chai_notify_appearance     = chapi.milotic_chai_notify_appearance
+export "c" milotic_chai_supply_clipboard      = chapi.milotic_chai_supply_clipboard
+export "c" milotic_chai_dismiss_toast         = chapi.milotic_chai_dismiss_toast
+export "c" milotic_chai_tick                  = chapi.milotic_chai_tick
+export "c" milotic_chai_paint                 = chapi.milotic_chai_paint
+export "c" milotic_chai_paint_rgba            = chapi.milotic_chai_paint_rgba
+export "c" milotic_chai_poll_action           = chapi.milotic_chai_poll_action
