@@ -4,11 +4,17 @@
 
 - **Strict UIML v1 parser** — declarative widgets, single-pass UTF-8, zero HTML5/DOM quirks (`docs/uiml-and-css.md`).
 - **Scoped Flex/Grid CSS v1 engine** — allowlisted properties, unconditional `border-box`, 12-bit linear-light semantic `@color` tokens (Light & Dark themes + 8 Aqua 5-shade accent ramps).
-- **Canonical Pantheon default stylesheet** — `styles/system.css` included directly in the repo (and embedded into `libmilotic.a` via `milotic_load_default_css`).
+- **Replaceable embedded style** — `milotic_load_default_css` loads the Pantheon-style [default stylesheet](styles/system.css) bundled in `libmilotic.a`.
 - **Deterministic 2-phase (4 linear `O(N)` sweeps) height-for-width layout** — Q16.16 live Retina scaling, smooth physics scroller, Tippy.js-style anchored overlays.
 - **12-bit linear-light renderer** — SDF rounded boxes, elevation shadows, `.glyf` font rendering, `.vpk` VEX icons, and built-in MIT procedural icon fallbacks when no icon pack is loaded.
 - **Freestanding C ABI (`include/milotic.h` + `libmilotic.a` / `libmilotic.so`)** — zero libc calls, zero OS syscalls, zero global mutable state, 61 `STB_GLOBAL` `milotic_*` symbols, works from C, C++, Rust, Zig, or bare-metal OSes.
 - **Configurable `HostPolicy`** — tune CSD window button layout (`PANTHEON`, `NONE`, `END`, `START`), `Cmd` vs `Ctrl` primary shortcuts, inner-border resize vs external compositor halo, rounded CSD corner alpha masking, and POSIX/Windows path separators.
+
+## Portable appearance and native behavior
+
+Milotic draws its own controls, so an application can keep the same appearance across desktop and bare-metal hosts. Use one UIML tree and choose the [stylesheet](docs/uiml-and-css.md#53-default-stylesheet-stylessystemcss) separately from [host policy](docs/porting.md#2-platform-presets-via-hostpolicy). For example, a macOS host can keep the embedded style while using Command shortcuts and an AppKit title bar.
+
+The [design system and native fidelity roadmap](WISHLIST.md#design-system-and-native-fidelity) proposes moving the Ruby/Emerald design language into its own project while continuing to embed a versioned default here. The goal is to reproduce native styles faithfully without platform-specific markup or a dependency on native widgets. The extraction and additional styles are future work.
 
 ## Authoring a Milotic app
 
@@ -27,7 +33,7 @@ Sapphire compiles `.hydro` imports directly from the source tree. `make lib` bui
 | Path | Role |
 | :--- | :--- |
 | `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro`, `simd_ops.asm` | Portable Hydro UI toolkit core + 6-ABI proven SIMD pixel/scan hot paths |
-| `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
+| `styles/system.css` | Embedded Pantheon-style light/dark default and utility classes |
 | `signals.hydro` | Document signals, UIML property bindings, dependency ordering and coalesced watchers |
 | `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, scripting-free) |
 | `bifrost/`, `include/milotic_bifrost.h` | Optional Bifrost Ergo GPU/SIMD renderer (`libmilotic_bifrost.a` / `.so`, AMD RDNA2/3 + runtime AVX2/SSE2/NEON CPU fallback, GPU textures, 9-slice, BCn/ASTC, R8 glyph atlas) |

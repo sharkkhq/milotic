@@ -30,6 +30,12 @@ struct HostPolicy
 end
 ```
 
+### Choosing appearance and behavior independently
+
+Choose the stylesheet for the application's appearance and the policy for the host's conventions. The presets below do not select a widget theme. For example, the same embedded stylesheet and UIML can use `HOST_SUPER_PRIMARY` with an AppKit title bar on macOS and Ctrl shortcuts with client-side decorations on another host. Setting `CHROME_LAYOUT_PANTHEON` selects a button arrangement, not a palette.
+
+Keep window management, clipboard access and system services in the host. A matching visual style cannot provide an input method, an accessibility bridge or access to the compositor's backdrop. When porting, check these integrations separately from rendered pixels. The [native fidelity roadmap](../WISHLIST.md#design-system-and-native-fidelity) describes proposed coverage beyond today's `HostPolicy`.
+
 ### Recommended Presets
 
 | Target Platform | `flags` | `chrome_layout` | `resize_border_pt` | `window_radius_pt` | `path_sep` | Notes |
@@ -203,6 +209,8 @@ loop:
 When `HostPolicy.window_radius_pt > 0` and `tree.maximized == 0`, `paint` runs an SDF corner mask at the end of the pass that writes alpha `0` outside the rounded window corners for transparent CSD surfaces.
 
 ### 5.2 Stylesheet, Fonts & Icons
+
+For cross-host comparisons, hold the UIML, [base and overlay styles](uiml-and-css.md#4-scoped-css-v1-css--tokens-selectors--cascade), font and icon data, viewport, scale, appearance, accent and animation time constant. Compare the client area separately from host-drawn decorations. To assess native fidelity, also compare against the target platform's own controls and replay the same interactions. Two hosts can agree with each other and still differ from the native reference.
 
 | Asset | Supply Mechanism | Fallback when Omitted | License |
 | :--- | :--- | :--- | :--- |

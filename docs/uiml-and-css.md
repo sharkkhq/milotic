@@ -7,7 +7,12 @@
 
 ## 1. Purpose & Anti-Browser-Creep Invariant
 
-Milotic is a freestanding, zero-hidden-allocation client-side UI framework for native desktop applications. It provides crisp elementary/Pantheon defaults and expressive custom layouts without ever growing into a web browser engine.
+Milotic is a freestanding, zero-hidden-allocation client-side UI framework for native desktop applications. The embedded style is one use of the language, not its specification.
+
+- **UIML describes structure, semantics and behavior.** Compose a settings card with `<section class="card">` and ordinary controls. A distinct visual treatment alone does not justify a new element.
+- **CSS describes reusable layout and painting operations.** A style can combine a background, border and shadow into a card. The recipe belongs in the stylesheet, not in a `card` property or keyword.
+
+For a proposed extension, show what existing primitives cannot express, how a different design system could use the same capability and how it preserves bounded resource use. The [design roadmap](../WISHLIST.md#design-system-and-native-fidelity) does not extend the v1 grammar.
 
 Any tag, selector combinator, at-rule, or CSS property outside the finite tables in Sections 2–5 is **forbidden by default** and rejected at parse time with line/column diagnostics. Extending the language requires an explicit amendment to this specification justified against Section 7 (Refusal Ledger).
 
@@ -190,7 +195,7 @@ Stylesheets are compiled once at load time into a **flat, integer-indexed rule a
 
 - **Encoding:** UTF-8 without BOM (`ERR_BOM`) and without bare CR (`ERR_BARE_CR`).
 - **Comments:** `/* ... */` block comments (unterminated comments fail with `ERR_SYNTAX`).
-- **Layering:** Load the base stylesheet with `load_css(...)` and optionally layer an application stylesheet with `append_css(...)`. Overlay `@color` tokens override base tokens.
+- **Layering:** Load the base stylesheet with `load_css(...)` and optionally layer an application stylesheet with `append_css(...)`. For a color reference, an overlay `@color` wins over a dynamic built-in, which wins over a same-named base token. Replacing the base sheet alone does not replace the built-in palette.
 
 ### 4.1 `@color` Semantic Tokens & 12-Bit Linear-Light Color
 
@@ -346,12 +351,16 @@ For rails, use `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V` to keep end ca
 
 ### 5.3 Default Stylesheet (`styles/system.css`)
 
-Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles the native widgets and provides standard utility classes:
+Milotic ships an MIT-licensed [Pantheon-style default](../styles/system.css) for light and dark appearances and eight Aqua accents. In the C API, use `milotic_load_default_css` for the embedded base or `milotic_load_css` for a replacement. Use `milotic_append_css` for application overrides. Check each result before proceeding.
+
+The default provides these classes. A replacement sheet must supply any visual conventions the application relies on:
 
 - **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.glass`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
 - **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`
 - **Typography & Status:** `.title-1` (`24pt`), `.title-2` (`18pt`), `.title-3` (`15pt`), `.title-4` (`13pt`), `.caption` (`11pt`), `.dim-label`, `.accent-label`, `.monospace`, `.badge`
 - **Components:** `.tab-bar`, `.tab`, `.tab.active`, `.info-bar` (`.info`, `.warning`, `.error`, `.question`), `.placeholder`, `.toast`
+
+**Current compatibility constraints:** Replacing CSS does not replace all internal widget painting. For example, the renderer recognizes `.linked` when painting shared edges. Input handling also checks `.destructive` and `.destructive-action` to prevent the click that activates a window from invoking a destructive action. Retain these classes when restyling existing actions; changing a color alone does not provide that protection.
 
 ---
 
