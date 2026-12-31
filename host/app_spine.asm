@@ -14,6 +14,7 @@ import "./desktop.hydro" as desktop
 if_abi darwin
 	import "std/os/macos_window.asm" as mac
 elseif_abi win64
+	import "std/abi/win32.asm" as w32
 	import "std/os/win32_csd.asm" as wcsd
 	import "std/mem.hydro" as mem
 	import "std/arch/cpu.asm" as scpu
@@ -274,6 +275,44 @@ region win64_helpers, exec, align=16
 		end
 
 		align 16
+	_sp_w32_wnd_proc:
+		do
+			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+			let r0 @ abi.ret0, fn @ abi.t0
+			let r_hwnd @ abi.s0, r_msg @ abi.s1, r_wp @ abi.s2, r_lp @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, outargs 32, align 16
+				if a1:32 == w32.WM_NCCREATE then
+					invoke wcsd.wnd_proc
+					goto .sp_wp_done
+				end
+				r_hwnd := a0
+				r_msg := a1
+				r_wp := a2
+				r_lp := a3
+				a0 := r_hwnd
+				a1 = w32.GWLP_USERDATA
+				addr @fn, iat_GetWindowLongPtrA
+				fn = mem64[fn]
+				invoke_ind @fn
+				if r0 == 0 then
+					a0 := r_hwnd
+					a1 := r_msg
+					a2 := r_wp
+					a3 := r_lp
+					invoke wcsd.wnd_proc
+					goto .sp_wp_done
+				end
+				a0 := r0
+				a1 := r_msg
+				a2 := r_wp
+				a3 := r_lp
+				invoke wcsd.wnd_proc_msg
+				.sp_wp_done:
+			end
+			ret
+		end
+
+		align 16
 	_sp_win64_init_procs:
 		do
 			let a0 @ abi.arg0, a1 @ abi.arg1
@@ -434,6 +473,8 @@ region win64_helpers, exec, align=16
 				addr @slot, iat_DwmGetColorizationColor
 				v = mem64[slot]
 				mem64[p + 80] = v
+				addr @v, _sp_w32_wnd_proc
+				mem64[p + 88] = v
 
 				a0 := r_bk
 				a1 := r_bk
