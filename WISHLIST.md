@@ -1,4 +1,113 @@
-# Milotic on Sapphire 2.0
+# Milotic wishlist
+
+- [Design system and native fidelity](#design-system-and-native-fidelity)
+- [Milotic on Sapphire 2.0](#milotic-on-sapphire-20)
+
+## Design system and native fidelity
+
+**Proposed work.** Preserve what already works: Milotic draws the same embedded
+style consistently across hosts, including bare metal. The additional goal is to
+reproduce a specific platform's native style exactly, without requiring its
+widget toolkit. The same UIML should support either a consistent application
+identity everywhere or the local look and feel. Neither choice should cost the
+user their native shortcuts, editing conventions or accessibility preferences.
+
+### Ownership and invariants
+
+| Owner | Responsibility |
+| --- | --- |
+| Milotic | General UIML and CSS, layout, interaction mechanisms, rendering, embedded releases and native fidelity comparisons. |
+| Ruby/Emerald design system (**Prism**, working name) | Independent repository for the design language, rationale, tokens, reference experiences and Milotic style implementation. |
+| Ruby/Emerald and other hosts | Platform conventions, user preferences, windowing, compositor and native services. |
+
+- UIML describes structure, semantics and behavior. Compose a preference card
+  from a section and controls; do not add a tag for its appearance.
+- CSS describes general operations. A style can combine tint, blur and borders
+  to make glass; the engine need not know a particular glass recipe. Prefer
+  composition and build-time token processing to new syntax or required classes.
+- Keep appearance, interaction policy and host services independently selectable.
+  A style owns the appearance of a slider's track and thumb, not its value,
+  hit testing or keyboard behavior. Restyling must not change action safety.
+- Preserve caller-owned memory, bounded work, offline builds and the freestanding
+  core. Use software, GPU and compositor capabilities without making a GPU or a
+  particular OS a requirement. Do not start with a renderer rewrite.
+
+### 1. Capture and extract the current default
+
+- [ ] Inventory `styles/system.css`, built-in colors in `css.hydro` and
+  `ui_color.hydro`, motion, control parts, overlays and host conventions.
+  Capture the current Pantheon-style default before changing its source.
+  Record revision, fonts, icons, viewport, scale, appearance, accent, interaction
+  state and frame time so the same inputs can be replayed.
+- [ ] Establish the independent Ruby/Emerald repository. Keep the design guide
+  usable without Milotic. Publish a versioned, permissively licensed style
+  artifact with minimum Milotic capabilities, asset notices and provenance.
+  Vendor a pinned release in Milotic, keeping `styles/system.css` as the
+  embedded entry point. No second editable source, submodule or build-time fetch.
+- [ ] Verify the extraction separately from any redesign. Require unchanged
+  reference frames, behavior, public classes and token names. Exercise
+  `milotic_load_default_css`, `milotic_load_css`, `milotic_append_css` and
+  `milotic_reload_css` with existing applications and overrides. Document how
+  to update and roll back the embedded release.
+
+### 2. Build the Ruby/Emerald design corpus
+
+- [ ] Define principles, color and contrast, type, spacing, geometry, elevation,
+  iconography and motion. Specify how canvas, chrome, card, well, control,
+  glass and scrim materials compose, including opaque and reduced-motion
+  alternatives. Keep primitive, semantic and component tokens in the design
+  source rather than turning each token into a language keyword.
+- [ ] Design Settings, Files and Text Editor alongside Emerald window chrome,
+  panels, launcher, quick settings and notifications. Exercise real workflows,
+  including narrow layouts, long translations, loading, empty and error states.
+  Use these compositions to refine the foundations before cataloguing widgets.
+- [ ] Cover every component and recurring pattern, including forms, navigation,
+  selection, search, menus, dialogs and recovery. Pair usage and rationale with
+  measured anatomy, variants, interaction states, keyboard and pointer behavior,
+  accessibility, runnable UIML/CSS and reference frames.
+- [ ] Drive a native gallery and published guide from the same specimens. Show
+  actual Milotic captures rather than browser imitations. Review light/dark,
+  accents, focus visibility and contrast on composited surfaces. Record
+  intentional visual changes independently of toolkit fixes.
+
+### 3. Prove generality with another native style
+
+- [ ] Independently implement a substantially different, versioned native style
+  (for example Aqua, Fluent or Breeze) alongside Prism. Use redistributable
+  assets. Run the same UIML under both styles and vary host policy separately.
+  Keep a bare or flat fixture to expose remaining default paint, not as the
+  sole proof of fidelity. Allow styles to be embedded independently.
+- [ ] Compare both styles before extending the [language](docs/uiml-and-css.md).
+  Check dynamic token precedence, header foreground exceptions, `.linked`
+  borders and the internal painting of controls, menus, dialogs and file
+  choosers. Expose existing capabilities first. Add a general operation only
+  for a demonstrated gap, with a specimen, resource cost and regression case.
+- [ ] Give consequential actions explicit semantics before retiring class-based
+  checks in `milotic.hydro`. Preserve activating-click protection for existing
+  `.destructive` and `.destructive-action` applications through migration.
+- [ ] Extend [host policy and integration](docs/porting.md) where native
+  comparisons show gaps in editing, selection, focus, scrolling, menu tracking,
+  gestures or window activation. Respect system preferences. Use host services
+  for IME, accessibility, clipboard, system prompts and compositor-owned effects;
+  document fallbacks where the host cannot supply them.
+
+### 4. Make fidelity reproducible in Milotic
+
+- [ ] Keep native references separate from Prism's design examples. Pair each
+  target OS and style version with native captures, Milotic output and an input
+  trace. Compare geometry, text baselines, control states, animation timing and
+  interruption, focus, activation and service outcomes, not screenshots alone.
+- [ ] Replay across hosts, software and available GPU paths, fractional and
+  high DPI, light/dark, all supported accents, active/inactive windows, reduced
+  motion and icon fallbacks. Include bare-metal runs and record unavailable
+  services or hardware explicitly.
+- [ ] Require exact comparisons for reproducible pixels. Isolate differences
+  due to font rasterization, backend precision or compositor input and justify
+  any tolerance per case. Review before/after images, frame cost and memory
+  before accepting a new baseline. A matching cross-platform render alone does
+  not establish a match to the native reference.
+
+## Milotic on Sapphire 2.0
 
 **Goal:** build the freestanding toolkit, optional packages and desktop app from
 Hydro roots without Milotic-owned production assembly. Keep the C SDK and the
@@ -12,7 +121,7 @@ The boxes below track **Milotic work**, not compiler availability. Check them
 only against a named revision and reproducible results. Earlier audit findings
 are regression cases to rerun, not claims about the current compiler.
 
-## P0 · Establish a trustworthy baseline
+### P0 · Establish a trustworthy baseline
 
 - [ ] Record the Milotic revision, Sapphire binary digest and source revision,
   matching `std/`, runtime revisions, host, compiler/linker versions, optimization,
@@ -34,7 +143,7 @@ are regression cases to rerun, not claims about the current compiler.
   state and no libc or OS calls in the core. Keep scripting, GPU, media and
   desktop dependencies optional. Importing an unused leaf must emit zero bytes.
 
-### Recheck compiler fixes against real objects
+#### Recheck compiler fixes against real objects
 
 Upstream: [sharkkhq/sapphire#364](https://github.com/sharkkhq/sapphire/issues/364)
 (generated register reads), [sharkkhq/sapphire#365](https://github.com/sharkkhq/sapphire/issues/365)
@@ -57,7 +166,7 @@ Upstream: [sharkkhq/sapphire#364](https://github.com/sharkkhq/sapphire/issues/36
   tools. Require no undefined symbols in standalone core, media or Bifrost
   objects; compare separate bridge imports to their declared interfaces.
 
-## P0 · Restore optional runtimes without compatibility copies
+### P0 · Restore optional runtimes without compatibility copies
 
 - [ ] Confirm the selected Kahlua `lib.asm` and `rt.asm` consume canonical
   `mem_simd`, `scan`, `math/f64_bits`, `parse`, `alloc/seg` and `hash/siphash`
@@ -73,7 +182,7 @@ Upstream: [sharkkhq/sapphire#364](https://github.com/sharkkhq/sapphire/issues/36
 - [ ] After Kahlua works, run the desktop and Vapor integrations. Qualify Ruby OS
   separately; a Linux C host does not demonstrate freestanding host compatibility.
 
-## P0 · Replace the riskiest handwritten code first
+### P0 · Replace the riskiest handwritten code first
 
 Upstream: [sharkkhq/sapphire#381](https://github.com/sharkkhq/sapphire/issues/381)
 (UI leaves) and [sharkkhq/sapphire#375](https://github.com/sharkkhq/sapphire/issues/375)
@@ -101,7 +210,7 @@ use an independent integer reference rather than preserving a bad result.
   clipped and edge-aligned surfaces, both themes and fractional DPI. Check
   standalone imports, region ownership and machine costs after each conversion.
 
-## P1 · Build independently linkable Hydro libraries
+### P1 · Build independently linkable Hydro libraries
 
 Upstream: [sharkkhq/sapphire#369](https://github.com/sharkkhq/sapphire/issues/369)
 (C ABI), [sharkkhq/sapphire#370](https://github.com/sharkkhq/sapphire/issues/370)
@@ -126,7 +235,7 @@ Upstream: [sharkkhq/sapphire#369](https://github.com/sharkkhq/sapphire/issues/36
   run callback tests before deletion. Reject duplicate core definitions and
   accidental implementation imports. Test both archive and shared-library users.
 
-## P1 · Embed assets and qualify the renderer
+### P1 · Embed assets and qualify the renderer
 
 Upstream: [sharkkhq/sapphire#374](https://github.com/sharkkhq/sapphire/issues/374)
 (embedded spans) and [sharkkhq/sapphire#376](https://github.com/sharkkhq/sapphire/issues/376)
@@ -147,7 +256,7 @@ Upstream: [sharkkhq/sapphire#374](https://github.com/sharkkhq/sapphire/issues/37
   from the rendering math before accepting GPU output. A successful submission
   or a different hash alone says nothing about visual correctness.
 
-## P1 · Package a freestanding desktop application
+### P1 · Package a freestanding desktop application
 
 Upstream: [sharkkhq/sapphire#377](https://github.com/sharkkhq/sapphire/issues/377)
 (GUI profiles), [sharkkhq/sapphire#378](https://github.com/sharkkhq/sapphire/issues/378)
@@ -168,7 +277,7 @@ Upstream: [sharkkhq/sapphire#377](https://github.com/sharkkhq/sapphire/issues/37
   argument forwarding, headless rendering, inspector, CSS reload and exit codes.
   Verify bad CSS preserves the last good UI and a failed launch reports why.
 
-## P1 · Make qualification reproducible
+### P1 · Make qualification reproducible
 
 - [ ] Keep Make for archives, C hosts, bytecode, packaging and tests. Share
   object recipes but keep per-package dependencies and supported targets explicit.
@@ -190,7 +299,7 @@ Upstream: [sharkkhq/sapphire#377](https://github.com/sharkkhq/sapphire/issues/37
   [sharkkhq/sapphire#382](https://github.com/sharkkhq/sapphire/issues/382) removed
   the old Defogger Studio pin requirement. Do not restore a circular dependency.
 
-### Existing commands to collect evidence
+#### Existing commands to collect evidence
 
 Run groups independently so a missing runtime does not hide core results.
 Use fresh output directories per configuration. `test-vapor` requires a built
@@ -214,7 +323,7 @@ Inspect actual backend output: the current Bifrost recipe conditionally runs
 NEON under QEMU and AMD on a render device. Its final banner is not proof that
 either ran. Record missing hardware, toolchains and dependencies as skips.
 
-### Six-profile report for the upstream tracker
+#### Six-profile report for the upstream tracker
 
 This is the **starting Makefile coverage**, not a pass matrix. The library
 columns describe object generation, not native shared-library availability.
@@ -237,7 +346,7 @@ Expand portable roots to all six profiles and document platform-specific gaps.
   assembly roots or raw composition blocks. Attach the report and migration
   revision to the tracker. Request closure only when its exit criteria are met.
 
-## P2 · Modernize internals after parity
+### P2 · Modernize internals after parity
 
 - [ ] Introduce borrowed spans at internal boundaries for UIML/CSS input, UTF-8
   measurement, signal rows, media scratch, quad buffers and script strings.
