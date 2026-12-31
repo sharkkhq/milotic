@@ -167,7 +167,7 @@ region text
 	// 1. Multi-Format Image Probe, Header, Decode, Encode & Milotic Bridges
 	// ========================================================================
 
-	export function milotic_image_probe(src: *const u8, src_len: u64): u32
+	export "c" function milotic_image_probe(src: *const u8, src_len: u64): u32
 		if (src as u64) == 0 or src_len == 0 then
 			return it.CODEC_UNKNOWN as u32
 		end
@@ -359,7 +359,7 @@ region text
 		return it.ERR_UNSUPPORTED as i32
 	end
 
-	export function milotic_image_decode_header(src: *const u8, src_len: u64, out_info: *it.ImageInfo): i32
+	export "c" function milotic_image_decode_header(src: *const u8, src_len: u64, out_info: *it.ImageInfo): i32
 		if (src as u64) == 0 or src_len == 0 or (out_info as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -426,7 +426,7 @@ region text
 		end
 	end
 
-	export function milotic_image_decode(desc: *const it.DecodeDesc): i32
+	export "c" function milotic_image_decode(desc: *const it.DecodeDesc): i32
 		if (desc as u64) == 0 or (desc.src as u64) == 0 or desc.src_len == 0 or (desc.dst as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -602,7 +602,7 @@ region text
 		return it.OK as i32
 	end
 
-	export function milotic_image_encode_bound(codec: u32, width: u32, height: u32, flags: u32): u64
+	export "c" function milotic_image_encode_bound(codec: u32, width: u32, height: u32, flags: u32): u64
 		if width == 0 or height == 0 then return 0 end
 		if codec == (it.CODEC_PNG as u32) then
 			return png.encode_bound(width, height, flags) as u64
@@ -637,7 +637,7 @@ region text
 		return 0
 	end
 
-	export function milotic_image_encode_scratch(codec: u32, width: u32, height: u32, src_format: u32): u64
+	export "c" function milotic_image_encode_scratch(codec: u32, width: u32, height: u32, src_format: u32): u64
 		if width == 0 or height == 0 then return 0 end
 		local base: u64 = codec_encode_scratch(codec, width, height)
 		local extra: u64 = 0
@@ -667,7 +667,7 @@ region text
 			or codec == (it.CODEC_PAM as u32)
 	end
 
-	export function milotic_image_encode(codec: u32, desc: *const it.EncodeDesc): i32
+	export "c" function milotic_image_encode(codec: u32, desc: *const it.EncodeDesc): i32
 		if (desc as u64) == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -763,17 +763,17 @@ region text
 		return it.ERR_UNSUPPORTED as i32
 	end
 
-	export function milotic_image_composite_frame(desc: *const px.CompositeDesc): i32
+	export "c" function milotic_image_composite_frame(desc: *const px.CompositeDesc): i32
 		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
 		return px.composite_frame(desc)
 	end
 
-	export function milotic_image_dispose_frame(desc: *const px.CompositeDesc): i32
+	export "c" function milotic_image_dispose_frame(desc: *const px.CompositeDesc): i32
 		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
 		return px.dispose_frame(desc)
 	end
 
-	export function milotic_image_scale(mode: u32, desc: *const imgscale.ScaleDesc): i32
+	export "c" function milotic_image_scale(mode: u32, desc: *const imgscale.ScaleDesc): i32
 		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
 		local rc: i64 = 0
 		if mode == 0 then
@@ -788,7 +788,7 @@ region text
 		return rc as i32
 	end
 
-	export function milotic_image_to_cursor(info: *const it.ImageInfo, premul_argb: *const u32, cursor_id: u32, out_cursor: *capi.MiloticCursorImage): i32
+	export "c" function milotic_image_to_cursor(info: *const it.ImageInfo, premul_argb: *const u32, cursor_id: u32, out_cursor: *capi.MiloticCursorImage): i32
 		if (info as u64) == 0 or (premul_argb as u64) == 0 or (out_cursor as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -809,7 +809,7 @@ region text
 		return it.OK as i32
 	end
 
-	export function milotic_image_to_media_slot(info: *const it.ImageInfo, premul_argb: *const u32, node_id: i32, out_slot: *mtypes.MediaSlot): i32
+	export "c" function milotic_image_to_media_slot(info: *const it.ImageInfo, premul_argb: *const u32, node_id: i32, out_slot: *mtypes.MediaSlot): i32
 		if (info as u64) == 0 or (premul_argb as u64) == 0 or (out_slot as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -832,7 +832,7 @@ region text
 	// 2. Freestanding Compression & Decompression
 	// ========================================================================
 
-	export function milotic_compress_probe(src: *const u8, src_len: u64): u32
+	export "c" function milotic_compress_probe(src: *const u8, src_len: u64): u32
 		if (src as u64) == 0 or src_len < 2 then return COMP_AUTO end
 		if src_len >= 4 then
 			local m: u32 = rd_u32_le(src, 0)
@@ -854,7 +854,7 @@ region text
 		return COMP_AUTO
 	end
 
-	export function milotic_compress_scratch(codec: u32, is_encode: u32): u64
+	export "c" function milotic_compress_scratch(codec: u32, is_encode: u32): u64
 		if codec == COMP_ZSTD then
 			if is_encode ~= 0 then
 				return zstd.ZSTD_COMPRESS_SCRATCH_SZ as u64
@@ -886,7 +886,7 @@ region text
 		return 0
 	end
 
-	export function milotic_compress_bound(codec: u32, src_len: u64): u64
+	export "c" function milotic_compress_bound(codec: u32, src_len: u64): u64
 		if codec == COMP_ZSTD then
 			return zstd.compress_bound(src_len as usize) as u64
 		elseif codec == COMP_LZ4_FRAME then
@@ -907,7 +907,7 @@ region text
 		return 0
 	end
 
-	export function milotic_decompress_content_size(codec: u32, src: *const u8, src_len: u64, out_size: *u64): i32
+	export "c" function milotic_decompress_content_size(codec: u32, src: *const u8, src_len: u64, out_size: *u64): i32
 		if (src as u64) == 0 or src_len == 0 or (out_size as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -954,7 +954,7 @@ region text
 		return it.ERR_UNSUPPORTED as i32
 	end
 
-	export function milotic_compress(desc: *const CompressDesc): i32
+	export "c" function milotic_compress(desc: *const CompressDesc): i32
 		if (desc as u64) == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1034,7 +1034,7 @@ region text
 		return it.ERR_UNSUPPORTED as i32
 	end
 
-	export function milotic_decompress(desc: *const CompressDesc): i32
+	export "c" function milotic_decompress(desc: *const CompressDesc): i32
 		if (desc as u64) == 0 or (desc.src as u64) == 0 or desc.src_len == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1166,18 +1166,18 @@ region text
 		return it.ERR_INVALID as i32
 	end
 
-	export function milotic_spk_scratch(codec: u32, chunk_bytes: u32): u64
+	export "c" function milotic_spk_scratch(codec: u32, chunk_bytes: u32): u64
 		return spk.spk_read_scratch_bytes(codec, chunk_bytes) as u64
 	end
 
-	export function milotic_spk_open(desc: *const SpkOpenDesc): i32
+	export "c" function milotic_spk_open(desc: *const SpkOpenDesc): i32
 		if (desc as u64) == 0 or (desc.data as u64) == 0 or desc.len == 0 or (desc.out_archive as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_spk_err(spk.spk_validate(desc.data, desc.len as usize, desc.out_archive, desc.scratch, desc.scratch_len as usize))
 	end
 
-	export function milotic_spk_find(arch: *const spk.SpkArchive, path: *const u8, path_len: u64, out_entry: *SpkEntryInfo): i32
+	export "c" function milotic_spk_find(arch: *const spk.SpkArchive, path: *const u8, path_len: u64, out_entry: *SpkEntryInfo): i32
 		if (arch as u64) == 0 or (path as u64) == 0 or (out_entry as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1214,28 +1214,28 @@ region text
 		return it.OK as i32
 	end
 
-	export function milotic_spk_read(arch: *const spk.SpkArchive, req: *const spk.SpkReadRange): i32
+	export "c" function milotic_spk_read(arch: *const spk.SpkArchive, req: *const spk.SpkReadRange): i32
 		if (arch as u64) == 0 or (req as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_spk_err(spk.spk_read_range(arch, req))
 	end
 
-	export function milotic_spk_build_init(b: *spk.SpkBuilder, cfg: *const spk.SpkBuildConfig): i32
+	export "c" function milotic_spk_build_init(b: *spk.SpkBuilder, cfg: *const spk.SpkBuildConfig): i32
 		if (b as u64) == 0 or (cfg as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_spk_err(spk.spk_build_init(b, cfg))
 	end
 
-	export function milotic_spk_build_add(b: *spk.SpkBuilder, req: *const spk.SpkBuildAddReq): i32
+	export "c" function milotic_spk_build_add(b: *spk.SpkBuilder, req: *const spk.SpkBuildAddReq): i32
 		if (b as u64) == 0 or (req as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_spk_err(spk.spk_build_add(b, req))
 	end
 
-	export function milotic_spk_build_finish(b: *spk.SpkBuilder, out_bytes: *u64): i32
+	export "c" function milotic_spk_build_finish(b: *spk.SpkBuilder, out_bytes: *u64): i32
 		if (b as u64) == 0 or (out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1261,21 +1261,21 @@ region text
 		return it.ERR_INVALID as i32
 	end
 
-	export function milotic_tex_open(data: *const u8, len: u64, out_hdr: *tex.TexHeader): i32
+	export "c" function milotic_tex_open(data: *const u8, len: u64, out_hdr: *tex.TexHeader): i32
 		if (data as u64) == 0 or len == 0 or (out_hdr as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_tex_err(tex.open_header(data, len as usize, out_hdr))
 	end
 
-	export function milotic_tex_validate(data: *const u8, len: u64, scratch_b3: *u8): i32
+	export "c" function milotic_tex_validate(data: *const u8, len: u64, scratch_b3: *u8): i32
 		if (data as u64) == 0 or len == 0 or (scratch_b3 as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
 		return map_tex_err(tex.validate(data, len as usize, scratch_b3))
 	end
 
-	export function milotic_tex_decode_mip(desc: *TexDecodeMipDesc): i32
+	export "c" function milotic_tex_decode_mip(desc: *TexDecodeMipDesc): i32
 		if (desc as u64) == 0 or (desc.data as u64) == 0 or desc.len == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1308,12 +1308,12 @@ region text
 		return it.OK as i32
 	end
 
-	export function milotic_tex_encode(req: *const tex.TexEncodeReq): i32
+	export "c" function milotic_tex_encode(req: *const tex.TexEncodeReq): i32
 		if (req as u64) == 0 then return it.ERR_INVALID as i32 end
 		return map_tex_err(tex.encode(req))
 	end
 
-	export function milotic_tex_encode_blocks(desc: *const TexBlockDesc): i32
+	export "c" function milotic_tex_encode_blocks(desc: *const TexBlockDesc): i32
 		if (desc as u64) == 0 or (desc.src as u64) == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1328,7 +1328,7 @@ region text
 		return it.OK as i32
 	end
 
-	export function milotic_tex_decode_blocks(desc: *const TexBlockDesc): i32
+	export "c" function milotic_tex_decode_blocks(desc: *const TexBlockDesc): i32
 		if (desc as u64) == 0 or (desc.src as u64) == 0 or (desc.dst as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end
@@ -1365,17 +1365,17 @@ region text
 		return it.ERR_INVALID as i32
 	end
 
-	export function milotic_mex_validate(data: *const u8, len: u64, scratch: *u8, scratch_len: u64): i32
+	export "c" function milotic_mex_validate(data: *const u8, len: u64, scratch: *u8, scratch_len: u64): i32
 		if (data as u64) == 0 or len == 0 then return it.ERR_INVALID as i32 end
 		return map_mex_err(mex.mex_validate_mexb(data, len as usize, scratch, scratch_len as usize))
 	end
 
-	export function milotic_mex_find_section(data: *const u8, len: u64, kind: u32, out_sec: *mex.MexSectionDesc): i32
+	export "c" function milotic_mex_find_section(data: *const u8, len: u64, kind: u32, out_sec: *mex.MexSectionDesc): i32
 		if (data as u64) == 0 or len == 0 or (out_sec as u64) == 0 then return it.ERR_INVALID as i32 end
 		return map_mex_err(mex.mex_find_section(data, len as usize, kind, out_sec))
 	end
 
-	export function milotic_mex_build(desc: *const MexBuildDesc): i32
+	export "c" function milotic_mex_build(desc: *const MexBuildDesc): i32
 		if (desc as u64) == 0 or (desc.opts as u64) == 0 or (desc.out_buf as u64) == 0 or (desc.out_bytes as u64) == 0 then
 			return it.ERR_INVALID as i32
 		end

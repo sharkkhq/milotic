@@ -1,0 +1,25 @@
+// embedded_assets.hydro — Zero-Byte-When-Unused Embedded Assets via Sapphire `embed`
+// Unused `embed` accessors emit zero bytes under `--prune`.
+//
+// Licensing:
+//   - styles/system.css: Milotic default system stylesheet (MIT)
+//   - assets/core_icons.vpk: GPL-3.0 (derived from elementary/icons, see assets/ICONS_COPYING)
+
+module_version 1, 0, 0
+
+import "./c_api.hydro" as capi
+
+export embed system_css "styles/system.css", align=16
+export embed core_icons "assets/core_icons.vpk", align=64
+
+region text, exec, align=16
+	export function default_icons_slice(): (*const u8, u64)
+		local p, n = core_icons()
+		return p, n as u64
+	end
+
+	export function load_default_icons(ctx: *capi.MiloticCtx): u32
+		local p, n = core_icons()
+		return capi.milotic_load_icons_vpk(ctx, p, n as u64)
+	end
+end

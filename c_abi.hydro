@@ -1,0 +1,193 @@
+// c_abi.hydro — Freestanding C ABI Object Root for Milotic (`libmilotic`)
+// Pure Hydro root using Sapphire 2.1 automatic reachability link planning,
+// zero-thunk C export aliases, direct 7-arg C export, and aligned embedded spans.
+
+import "./c_api.hydro" as capi
+import "./types.hydro" as types
+import "./embedded_assets.hydro" as assets
+import "std/bifrost/pixel.hydro" as bfpixel
+
+export "c" milotic_footprint                = capi.milotic_footprint
+export "c" milotic_init                     = capi.milotic_init
+export "c" milotic_set_host_policy          = capi.milotic_set_host_policy
+export "c" milotic_get_host_policy          = capi.milotic_get_host_policy
+export "c" milotic_set_window_controls      = capi.milotic_set_window_controls
+export "c" milotic_set_header_scheme        = capi.milotic_set_header_scheme
+export "c" milotic_set_node_stripes         = capi.milotic_set_node_stripes
+export "c" milotic_set_node_rotation        = capi.milotic_set_node_rotation
+export "c" milotic_set_node_uv              = capi.milotic_set_node_uv
+export "c" milotic_set_node_anchor          = capi.milotic_set_node_anchor
+export "c" milotic_set_node_pos             = capi.milotic_set_node_pos
+export "c" milotic_set_node_size            = capi.milotic_set_node_size
+export "c" milotic_raise_node               = capi.milotic_raise_node
+export "c" milotic_try_set_node_sweep       = capi.milotic_try_set_node_sweep
+export "c" milotic_try_set_node_badge       = capi.milotic_try_set_node_badge
+export "c" milotic_set_node_sweep           = capi.milotic_set_node_sweep
+export "c" milotic_set_node_badge           = capi.milotic_set_node_badge
+export "c" milotic_load_fallback_fonts_glyf = capi.milotic_set_font_fallback
+export "c" milotic_set_font_fallback        = capi.milotic_set_font_fallback
+export "c" milotic_inspect_fonts            = capi.milotic_inspect_fonts
+export "c" milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
+export "c" milotic_load_icons_vpk           = capi.milotic_load_icons_vpk
+export "c" milotic_set_media_slots          = capi.milotic_set_media_slots
+export "c" milotic_set_atlases              = capi.milotic_set_atlases
+export "c" milotic_set_named_skins          = capi.milotic_set_named_skins
+export "c" milotic_set_skin_borders         = capi.milotic_set_skin_borders
+export "c" milotic_set_skins                = capi.milotic_set_skins
+export "c" milotic_compose_folder_peek_rgba = capi.milotic_compose_folder_peek_rgba
+export "c" milotic_set_appearance           = capi.milotic_set_appearance
+export "c" milotic_set_scale                = capi.milotic_set_scale
+export "c" milotic_set_reduce_motion        = capi.milotic_set_reduce_motion
+export "c" milotic_load_uiml                = capi.milotic_load_uiml
+export "c" milotic_load_css                 = capi.milotic_load_css
+export "c" milotic_reload_css_bytes         = capi.milotic_reload_css_bytes
+export "c" milotic_reload_css               = capi.milotic_reload_css
+export "c" milotic_append_css               = capi.milotic_append_css
+export "c" milotic_tick                     = capi.milotic_tick
+export "c" milotic_next_anim_delay_ns       = capi.milotic_next_anim_delay_ns
+export "c" milotic_dirty_rects              = capi.milotic_dirty_rects
+export "c" milotic_paint                    = capi.milotic_paint
+export "c" milotic_paint_rgba               = capi.milotic_paint_rgba
+export "c" milotic_paint_layer              = capi.milotic_paint_layer
+export "c" milotic_invalidate_layer         = capi.milotic_invalidate_layer
+export "c" milotic_composite_layer          = capi.milotic_composite_layer
+export "c" milotic_paint_over               = capi.milotic_paint_over
+export "c" milotic_paint_over_rgba          = capi.milotic_paint_over_rgba
+export "c" milotic_pointer_disposition      = capi.milotic_pointer_disposition
+export "c" milotic_pointer_move             = capi.milotic_pointer_move
+export "c" milotic_pointer_leave            = capi.milotic_pointer_leave
+export "c" milotic_pointer_button           = capi.milotic_pointer_button
+export "c" milotic_scroll                   = capi.milotic_scroll
+export "c" milotic_key                      = capi.milotic_key
+export "c" milotic_paste_utf8               = capi.milotic_paste_utf8
+export "c" milotic_set_backdrop             = capi.milotic_set_backdrop
+export "c" milotic_set_maximized            = capi.milotic_set_maximized
+export "c" milotic_cursor                   = capi.milotic_cursor
+export "c" milotic_register_cursor          = capi.milotic_register_cursor
+export "c" milotic_set_cursor_override      = capi.milotic_set_cursor_override
+export "c" milotic_cursor_image             = capi.milotic_cursor_image
+export "c" milotic_has_pointer_capture      = capi.milotic_has_pointer_capture
+export "c" milotic_take_event_error         = capi.milotic_take_event_error
+export "c" milotic_peek_event               = capi.milotic_peek_event
+export "c" milotic_poll_event               = capi.milotic_poll_event
+export "c" milotic_paint_toast_pill         = capi.milotic_paint_toast_pill
+export "c" milotic_a11y_get_role            = capi.milotic_a11y_get_role
+export "c" milotic_inspect                  = capi.milotic_inspect
+export "c" milotic_inspect_node             = capi.milotic_inspect_node
+export "c" milotic_inspect_pick             = capi.milotic_inspect_pick
+export "c" milotic_inspect_rules            = capi.milotic_inspect_rules
+export "c" milotic_inspect_binding          = capi.milotic_inspect_binding
+export "c" milotic_node_handle              = capi.milotic_node_handle
+export "c" milotic_resolve_handle           = capi.milotic_resolve_handle
+export "c" milotic_virtual_window           = capi.milotic_virtual_window
+export "c" milotic_wrapped_height           = capi.milotic_wrapped_height
+export "c" milotic_reconcile                = capi.milotic_reconcile
+export "c" milotic_find_row                 = capi.milotic_find_row
+export "c" milotic_find                     = capi.milotic_find
+export "c" milotic_get_id                   = capi.milotic_get_id
+export "c" milotic_get_node_rect            = capi.milotic_get_node_rect
+export "c" milotic_get_viewport_rect        = capi.milotic_get_viewport_rect
+export "c" milotic_add_node                 = capi.milotic_add_node
+export "c" milotic_add_named_node           = capi.milotic_add_named_node
+export "c" milotic_add_styled_node          = capi.milotic_add_styled_node
+export "c" milotic_clear_children           = capi.milotic_clear_children
+export "c" milotic_set_id                   = capi.milotic_set_id
+export "c" milotic_observe_script           = capi.milotic_observe_script
+export "c" milotic_observe                  = capi.milotic_observe
+export "c" milotic_begin_reaction           = capi.milotic_begin_reaction
+export "c" milotic_end_reaction             = capi.milotic_end_reaction
+export "c" milotic_register_handler         = capi.milotic_register_handler
+export "c" milotic_validate_handlers        = capi.milotic_validate_handlers
+export "c" milotic_preflight_script         = capi.preflight_handlers
+export "c" milotic_dispatch                 = capi.milotic_dispatch
+export "c" milotic_event_get                = capi.milotic_event_get
+export "c" milotic_event_control            = capi.milotic_event_control
+export "c" milotic_state_get                = capi.milotic_state_get
+export "c" milotic_state_set                = capi.milotic_state_set
+export "c" milotic_set_text                 = capi.milotic_set_text
+export "c" milotic_set_text_value           = capi.milotic_set_text_value
+export "c" milotic_get_text                 = capi.milotic_get_text
+export "c" milotic_get_text_value           = capi.milotic_get_text_value
+export "c" milotic_set_value                = capi.milotic_set_value
+export "c" milotic_set_pair                 = capi.milotic_set_pair
+export "c" milotic_get_axis                 = capi.milotic_get_axis
+export "c" milotic_adjust_axis              = capi.milotic_adjust_axis
+export "c" milotic_get_value                = capi.milotic_get_value
+export "c" milotic_set_checked              = capi.milotic_set_checked
+export "c" milotic_get_checked              = capi.milotic_get_checked
+export "c" milotic_add_class                = capi.milotic_add_class
+export "c" milotic_remove_class             = capi.milotic_remove_class
+export "c" milotic_set_disabled             = capi.milotic_set_disabled
+export "c" milotic_set_icon                 = capi.milotic_set_icon
+export "c" milotic_set_tooltip              = capi.milotic_set_tooltip
+export "c" milotic_lookup_tag               = capi.milotic_lookup_tag
+export "c" milotic_input_tag                = capi.milotic_input_tag
+export "c" milotic_handler_slot             = capi.milotic_handler_slot
+export "c" milotic_set_handler              = capi.milotic_set_handler
+export "c" milotic_set_active_child         = capi.milotic_set_active_child
+export "c" milotic_focus                    = capi.milotic_focus
+export "c" milotic_scroll_to                = capi.milotic_scroll_to
+export "c" milotic_get_scroll_y             = capi.milotic_get_scroll_y
+export "c" milotic_menu_begin               = capi.milotic_menu_begin
+export "c" milotic_menu_add_item            = capi.milotic_menu_add_item
+export "c" milotic_menu_finish              = capi.milotic_menu_finish
+export "c" milotic_menu_dismiss             = capi.milotic_menu_dismiss
+export "c" milotic_popover_show             = capi.milotic_popover_show
+export "c" milotic_popover_dismiss          = capi.milotic_popover_dismiss
+export "c" milotic_dialog_open              = capi.milotic_dialog_open
+export "c" milotic_dialog_dismiss           = capi.milotic_dialog_dismiss
+export "c" milotic_chooser_open             = capi.milotic_chooser_open
+export "c" milotic_chooser_add_entry        = capi.milotic_chooser_add_entry
+export "c" milotic_chooser_dismiss          = capi.milotic_chooser_dismiss
+export "c" milotic_ime_preedit              = capi.milotic_ime_preedit
+export "c" milotic_ime_commit               = capi.milotic_ime_commit
+export "c" milotic_ime_cancel               = capi.milotic_ime_cancel
+export "c" milotic_get_ime_rect             = capi.milotic_get_ime_rect
+export "c" milotic_drop_files               = capi.milotic_drop_files
+export "c" milotic_request_file_dialog      = capi.milotic_request_file_dialog
+export "c" milotic_deliver_file_dialog      = capi.milotic_deliver_file_dialog
+export "c" milotic_get_active_popup_rect    = capi.milotic_get_active_popup_rect
+export "c" milotic_a11y_get_root            = capi.milotic_a11y_get_root
+export "c" milotic_a11y_get_node            = capi.milotic_a11y_get_node
+export "c" milotic_a11y_get_children        = capi.milotic_a11y_get_children
+export "c" milotic_a11y_hit_test            = capi.milotic_a11y_hit_test
+export "c" milotic_a11y_perform_action      = capi.milotic_a11y_perform_action
+
+region text, exec, align=16
+	emit bfpixel.blur
+
+	export "c" function milotic_default_css(out_len: *u64): *const u8
+		local ptr, len = assets.system_css()
+		if out_len ~= nil then
+			out_len[0] = len as u64
+		end
+		return ptr
+	end
+
+	export "c" function milotic_load_default_css(ctx: *capi.MiloticCtx, out_diag: *capi.MiloticDiagnostic): u32
+		local ptr, len = assets.system_css()
+		return capi.milotic_load_css(ctx, ptr, len as u64, out_diag)
+	end
+
+	export "c" function milotic_paint_quads(
+		ctx: *capi.MiloticCtx,
+		vp_w: i32,
+		vp_h: i32,
+		out_quads: *types.UiQuadInstance,
+		cap: u32,
+		out_count: *u32,
+		out_overflow: *u32
+	): u32
+		local args: capi.PaintQuadsArgs = {
+			ctx = ctx,
+			vp_w = vp_w,
+			vp_h = vp_h,
+			out_quads = out_quads,
+			cap = cap,
+			out_count = out_count,
+			out_overflow = out_overflow,
+			..0
+		}
+		return capi.milotic_paint_quads_impl(&args)
+	end
+end

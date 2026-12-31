@@ -58,9 +58,19 @@ KAHLUA_ASM_OBJS     := $(KAHLUA_HYDRO_SRCS)
 CHAI_HYDRO_SRCS     := chai/bridge.hydro chai/c_chai_api.hydro script/bridge_core.hydro
 CHAI_ASM_OBJS       := $(CHAI_HYDRO_SRCS)
 ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
-ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS) script/milotic_ext.asm
+ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS) script/milotic_ext.hydro
+ifeq ($(HOST_TARGET),aapcs64)
+ESPRESSO_HOST_ROOT  := espresso/c_espresso_abi.hydro
+else
+ESPRESSO_HOST_ROOT  := espresso/c_espresso_abi_x64.hydro
+endif
 BIFROST_HYDRO_SRCS := bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := types.hydro $(BIFROST_HYDRO_SRCS)
+ifeq ($(HOST_TARGET),aapcs64)
+BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_a64.hydro
+else
+BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_x64.hydro
+endif
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(ASM_OBJS) $(MEDIA_HYDRO_SRCS)
 HOST_HYDRO_SRCS   := host/inspector.hydro host/desktop.hydro
@@ -122,9 +132,9 @@ _check_chai:
 _check_espresso:
 	@test -n "$(ESPRESSO_DIR)" && test -d "$(ESPRESSO_DIR)/espresso" || (echo "[FAIL] sharkkhq/espresso not found; set ESPRESSO_DIR=/path/to/espresso" >&2; exit 1)
 
-$(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css
+$(LIB_OBJ): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ c_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(LIB_A): $(LIB_OBJ)
@@ -135,31 +145,31 @@ $(LIB_SO): $(LIB_OBJ)
 
 lib: $(LIB_A) $(LIB_SO)
 
-$(OBJ_X64): c_abi.asm $(ASM_OBJS) styles/system.css
+$(OBJ_X64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ c_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(OBJ_ARM64): c_abi.asm $(ASM_OBJS) styles/system.css
+$(OBJ_ARM64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(OBJ_DARWIN_X64): c_abi.asm $(ASM_OBJS) styles/system.css
+$(OBJ_DARWIN_X64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.hydro
 
-$(OBJ_WIN64_A64): c_abi.asm $(ASM_OBJS) styles/system.css
+$(OBJ_WIN64_A64): c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.hydro
 
 lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_WIN64_A64) $(LIB_A) $(LIB_SO)
 
 # ---- Optional Batteries-Included Milotic + Kahlua Lua 5.5 Package ----
 
-$(KLIB_OBJ): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+$(KLIB_OBJ): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(KLIB_A): $(KLIB_OBJ)
@@ -170,23 +180,23 @@ $(KLIB_SO): $(KLIB_OBJ)
 
 kahlua: $(KLIB_A) $(KLIB_SO)
 
-$(KOBJ_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+$(KOBJ_X64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(KOBJ_ARM64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+$(KOBJ_ARM64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(KOBJ_DARWIN_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+$(KOBJ_DARWIN_X64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 
-$(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
+$(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | _check_kahlua
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(KINC_FLAGS) -o $@ kahlua/c_kahlua_abi.hydro
 
 kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
@@ -222,7 +232,7 @@ bench-backends: $(LIB_A) $(BLIB_A) $(MLIB_A)
 		$(abspath $(BUILD_DIR))/bench_$$backend; \
 	done
 
-$(BUILD_DIR)/bench_handlers.o: tests/bench_handlers.asm tests/bench_hydro.hydro script/milotic_ext.asm
+$(BUILD_DIR)/bench_handlers.o: tests/bench_handlers.asm tests/bench_hydro.hydro script/milotic_ext.hydro
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ tests/bench_handlers.asm
 
@@ -318,9 +328,9 @@ test-desktop: desktop-app-all
 
 # ---- Optional Freestanding Media, Image, Compression & SPK Archive Package ----
 
-$(MLIB_OBJ): media/c_media_abi.asm $(MEDIA_ASM_OBJS)
+$(MLIB_OBJ): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(MLIB_A): $(MLIB_OBJ)
@@ -331,23 +341,23 @@ $(MLIB_SO): $(MLIB_OBJ)
 
 media: $(MLIB_A) $(MLIB_SO)
 
-$(MOBJ_X64): media/c_media_abi.asm $(MEDIA_ASM_OBJS)
+$(MOBJ_X64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(MOBJ_ARM64): media/c_media_abi.asm $(MEDIA_ASM_OBJS)
+$(MOBJ_ARM64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(MOBJ_DARWIN_X64): media/c_media_abi.asm $(MEDIA_ASM_OBJS)
+$(MOBJ_DARWIN_X64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 
-$(MOBJ_WIN64_A64): media/c_media_abi.asm $(MEDIA_ASM_OBJS)
+$(MOBJ_WIN64_A64): media/c_media_abi.hydro $(MEDIA_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ media/c_media_abi.hydro
 
 media-all: $(MOBJ_X64) $(MOBJ_ARM64) $(MOBJ_DARWIN_X64) $(MOBJ_WIN64_A64) $(MLIB_A) $(MLIB_SO)
 
@@ -360,9 +370,9 @@ test-media: $(LIB_A) $(MLIB_A) $(MLIB_SO)
 
 # ---- Optional Bifrost Ergo GPU/SIMD Renderer Package (composes with C/Kahlua/Chai/Espresso) ----
 
-$(BLIB_OBJ): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS)
+$(BLIB_OBJ): $(BIFROST_HOST_ROOT) $(BIFROST_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ $(BIFROST_HOST_ROOT)
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(BLIB_A): $(BLIB_OBJ)
@@ -373,14 +383,14 @@ $(BLIB_SO): $(BLIB_OBJ)
 
 bifrost: $(BLIB_A) $(BLIB_SO)
 
-$(BOBJ_X64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS)
+$(BOBJ_X64): bifrost/c_bifrost_abi_x64.hydro $(BIFROST_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_x64.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(BOBJ_ARM64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS)
+$(BOBJ_ARM64): bifrost/c_bifrost_abi_a64.hydro $(BIFROST_ASM_OBJS)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi_a64.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
@@ -434,17 +444,17 @@ test-vapor: $(KLIB_A)
 
 # ---- Optional Batteries-Included Milotic + Espresso ES2025 JS Package ----
 
-$(EBRIDGE_OBJ): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+$(EBRIDGE_OBJ): $(ESPRESSO_HOST_ROOT) $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(EINC_FLAGS) -o $@ $(ESPRESSO_HOST_ROOT)
 
-$(EBRIDGE_X64): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+$(EBRIDGE_X64): espresso/c_espresso_abi_x64.hydro $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi_x64.hydro
 
-$(EBRIDGE_ARM64): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
+$(EBRIDGE_ARM64): espresso/c_espresso_abi.hydro $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | _check_espresso
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(EINC_FLAGS) -o $@ espresso/c_espresso_abi.hydro
 
 $(ELIB_A): $(LIB_OBJ) $(EBRIDGE_OBJ)
 	rm -f $@ && $(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
@@ -468,19 +478,19 @@ example-espresso: $(ELIB_A)
 
 # ---- Optional Batteries-Included Milotic + Chai Python 3.12 Package ----
 
-$(CLIB_OBJ): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+$(CLIB_OBJ): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(CINC_FLAGS) -o $@ chai/c_chai_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(COBJ_X64): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+$(COBJ_X64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target sysv_x64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-$(COBJ_ARM64): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
+$(COBJ_ARM64): chai/c_chai_abi.hydro embedded_assets.hydro $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | _check_chai
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.asm
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target aapcs64 $(CINC_FLAGS) -o $@ chai/c_chai_abi.hydro
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(CLIB_A): $(CLIB_OBJ)
@@ -505,9 +515,10 @@ example-chai: $(CLIB_A)
 
 check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS)
 	sh tests/simd_link.sh "$(SAPPHIRE)"
-	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) c_abi.asm
-	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi.asm
-	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.asm
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) c_abi.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64 $(INC_FLAGS) bifrost/c_bifrost_abi_x64.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi_a64.hydro
+	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.hydro
 
 clean:
 	rm -rf $(BUILD_DIR)

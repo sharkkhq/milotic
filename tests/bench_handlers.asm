@@ -1,4 +1,4 @@
-import "../script/milotic_ext.asm" as ui
+import "../script/milotic_ext.hydro" as ui
 import "./bench_hydro.hydro" as hydro
 
 export sapphire_echo, function
@@ -19,7 +19,7 @@ sapphire_echo:
         mem64[value + ui.MiloticValue.len] = tmp
         addr @ev, echo_name
         size = 4
-        tail_invoke ui.th_state_set
+        tail_invoke ui.milotic_state_set
     end
 
 sapphire_increment:
@@ -31,11 +31,10 @@ sapphire_increment:
         mem32[value + ui.MiloticValue.number] = tmp:32
         addr @name, count_name
         size = 5
-        tail_invoke ui.th_state_set
+        tail_invoke ui.milotic_state_set
     end
 
     emit hydro.text
-    emit ui.text
     emit hydro.rodata
 count_name:
     byte "count"

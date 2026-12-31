@@ -1,0 +1,42 @@
+// media/c_media_abi.hydro — Freestanding C ABI Object Root for Milotic Media (`libmilotic_media`)
+// Pure Hydro root using Sapphire 2.1 automatic reachability link planning & zero-thunk C export aliases.
+
+import "./media.hydro" as mmed
+
+export "c" milotic_image_probe             = mmed.milotic_image_probe
+export "c" milotic_image_decode_header     = mmed.milotic_image_decode_header
+export "c" milotic_image_decode            = mmed.milotic_image_decode
+export "c" milotic_image_encode_bound      = mmed.milotic_image_encode_bound
+export "c" milotic_image_encode_scratch    = mmed.milotic_image_encode_scratch
+export "c" milotic_image_encode            = mmed.milotic_image_encode
+export "c" milotic_image_composite_frame   = mmed.milotic_image_composite_frame
+export "c" milotic_image_dispose_frame     = mmed.milotic_image_dispose_frame
+export "c" milotic_image_scale             = mmed.milotic_image_scale
+export "c" milotic_image_to_cursor         = mmed.milotic_image_to_cursor
+export "c" milotic_image_to_media_slot     = mmed.milotic_image_to_media_slot
+
+export "c" milotic_compress_probe          = mmed.milotic_compress_probe
+export "c" milotic_compress_scratch        = mmed.milotic_compress_scratch
+export "c" milotic_compress_bound          = mmed.milotic_compress_bound
+export "c" milotic_decompress_content_size = mmed.milotic_decompress_content_size
+export "c" milotic_compress                = mmed.milotic_compress
+export "c" milotic_decompress              = mmed.milotic_decompress
+
+export "c" milotic_spk_scratch             = mmed.milotic_spk_scratch
+export "c" milotic_spk_open                = mmed.milotic_spk_open
+export "c" milotic_spk_find                = mmed.milotic_spk_find
+export "c" milotic_spk_read                = mmed.milotic_spk_read
+export "c" milotic_spk_build_init          = mmed.milotic_spk_build_init
+export "c" milotic_spk_build_add           = mmed.milotic_spk_build_add
+export "c" milotic_spk_build_finish        = mmed.milotic_spk_build_finish
+
+export "c" milotic_tex_open                = mmed.milotic_tex_open
+export "c" milotic_tex_validate            = mmed.milotic_tex_validate
+export "c" milotic_tex_decode_mip          = mmed.milotic_tex_decode_mip
+export "c" milotic_tex_encode              = mmed.milotic_tex_encode
+export "c" milotic_tex_encode_blocks       = mmed.milotic_tex_encode_blocks
+export "c" milotic_tex_decode_blocks       = mmed.milotic_tex_decode_blocks
+
+export "c" milotic_mex_validate            = mmed.milotic_mex_validate
+export "c" milotic_mex_find_section        = mmed.milotic_mex_find_section
+export "c" milotic_mex_build               = mmed.milotic_mex_build

@@ -1,0 +1,69 @@
+// bifrost/c_bifrost_abi_x64.hydro — Freestanding x86-64 C ABI Object Root for Milotic Bifrost Ergo
+// Pure Hydro root using Sapphire 2.1 automatic reachability link planning & typed shader bundles.
+
+import "std/arch/cpu.asm" as cpu
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/auto.asm" as bfa
+import "std/gpu/cpu/abi.hydro" as cabi
+import "std/bifrost/ui2d_shaders.hydro" as uish
+import "./session.hydro" as bfsess
+
+export "c" milotic_bifrost_footprint       = bfsess.session_footprint
+export "c" milotic_bifrost_close           = bfsess.session_close
+export "c" milotic_bifrost_backend         = bfsess.session_backend
+export "c" milotic_bifrost_last_stats      = bfsess.session_last_stats
+export "c" milotic_bifrost_render          = bfsess.session_render
+export "c" milotic_bifrost_render_profile  = bfsess.session_render_profile
+export "c" milotic_bifrost_upload_texture  = bfsess.session_upload_texture
+export "c" milotic_bifrost_free_texture    = bfsess.session_free_texture
+export "c" milotic_bifrost_load_fonts_glyf = bfsess.session_load_fonts
+export "c" milotic_bifrost_load_icons      = bfsess.session_load_icons
+
+region rodata, alloc, align=256
+	emit uish.amd_rdna2
+end
+
+region text, exec, align=256
+	emit bfa.core
+	emit uish.cpu_sse2
+	emit uish.meta_cpu_sse2
+	emit uish.cpu_avx2
+	emit uish.meta_cpu_avx2
+	emit uish.meta_amd_rdna2
+
+	export "c" function milotic_bifrost_init(arena: *u8, bytes: u64, prefer_gpu: u32): *bfsess.BifrostSession
+		if arena == nil or bytes < bfsess.session_footprint() then return nil end
+		local spec: bfsess.SessionSpec = { ..0 }
+		spec.prefer_gpu = prefer_gpu
+		local vb: uish.UiShaderBlob = { ..0 }
+		local fb: uish.UiShaderBlob = { ..0 }
+		spec.vs_cpu.kind = bt.PROG_NATIVE as u32
+		spec.fs_cpu.kind = bt.PROG_NATIVE as u32
+		if cpu.has_avx2() then
+			uish.vs_blob_cpu_avx2(&vb)
+			uish.fs_blob_cpu_avx2(&fb)
+			spec.vs_cpu.isa_id = cabi.CPU_ISA_AVX2 as u32
+			spec.fs_cpu.isa_id = cabi.CPU_ISA_AVX2 as u32
+		else
+			uish.vs_blob_cpu_sse2(&vb)
+			uish.fs_blob_cpu_sse2(&fb)
+			spec.vs_cpu.isa_id = cabi.CPU_ISA_SSE2 as u32
+			spec.fs_cpu.isa_id = cabi.CPU_ISA_SSE2 as u32
+		end
+		spec.vs_cpu.code_ptr = vb.code_ptr
+		spec.fs_cpu.code_ptr = fb.code_ptr
+		uish.vs_blob_amd_rdna2(&vb)
+		uish.fs_blob_amd_rdna2(&fb)
+		spec.vs_amd.code_ptr = vb.code_ptr
+		spec.vs_amd.code_bytes = vb.code_bytes
+		spec.vs_amd.full_regs = vb.full_regs
+		spec.vs_amd.const_vec4s = vb.const_vec4s
+		spec.fs_amd.code_ptr = fb.code_ptr
+		spec.fs_amd.code_bytes = fb.code_bytes
+		spec.fs_amd.full_regs = fb.full_regs
+		spec.fs_amd.const_vec4s = fb.const_vec4s
+		local s = arena as *bfsess.BifrostSession
+		if bfsess.session_open(s, &spec) ~= bt.OK then return nil end
+		return s
+	end
+end
