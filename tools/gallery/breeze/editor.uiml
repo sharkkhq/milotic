@@ -1,0 +1,26 @@
+<window title="notes.txt - Kate" class="kate">
+  <nav class="menu-bar" aria-label="Menu bar">
+    <button class="flat">File</button><button class="flat">Edit</button><button class="flat">Selection</button><button class="flat">View</button><button class="flat">Projects</button><button class="flat">Tools</button><button class="flat">Settings</button><button class="flat">Help</button>
+  </nav>
+  <nav class="tool-bar" aria-label="Main toolbar">
+    <button class="flat icon-btn" icon="document-new-symbolic" aria-label="New"/><button class="flat icon-btn" icon="document-open-symbolic" aria-label="Open"/><button class="flat icon-btn" icon="document-save-symbolic" aria-label="Save"/>
+    <box class="tool-divider"/><button class="flat icon-btn" icon="edit-copy-symbolic" aria-label="Copy"/><button class="flat icon-btn" icon="edit-paste-symbolic" aria-label="Paste"/>
+    <box class="tool-divider"/><button class="flat icon-btn" icon="edit-find-symbolic" aria-label="Find"/><box class="grow-col"/>
+    <button class="flat icon-btn" icon="pane-show-symbolic" aria-label="Show tool views"/>
+  </nav>
+  <nav class="tab-bar" aria-label="Documents"><button class="tab active" icon="text-x-generic-symbolic">notes.txt</button><button class="tab">README.md</button><box class="grow-col"/><button class="flat icon-btn" icon="tab-new-symbolic" aria-label="New tab"/></nav>
+  <scroll class="view">
+    <main class="code">
+      <label class="line-number">1</label><label class="current-line">Field notes</label>
+      <label class="line-number">2</label><label/>
+      <label class="line-number">3</label><label>Thursday, December 31</label>
+      <label class="line-number">4</label><label/>
+      <label class="line-number">5</label><label>08:10   Train to the coast</label>
+      <label class="line-number">6</label><label>09:35   Meet at the ferry terminal</label>
+      <label class="line-number">7</label><label>10:00   Walk to the lighthouse</label>
+      <label class="line-number">8</label><label/>
+      <label class="line-number">9</label><label>Bring a camera and the tide chart.</label>
+    </main>
+  </scroll>
+  <footer class="status-bar"><button class="flat" icon="utilities-terminal">Terminal</button><box class="grow-col"/><label>Line 1, Column 1</label><label>INS</label><label>UTF-8</label><label>Normal</label></footer>
+</window>

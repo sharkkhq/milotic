@@ -1,0 +1,17 @@
+<window title="notes.txt - Notepad" class="notepad">
+  <nav class="menu-bar" aria-label="Menu bar">
+    <button class="flat">File</button><button class="flat">Edit</button><button class="flat">Format</button><button class="flat">View</button><button class="flat">Help</button>
+  </nav>
+  <scroll class="view paper">
+    <label class="monospace wrap-text">Field notes
+
+Thursday, December 31
+
+08:10   Train to the coast
+09:35   Meet at the ferry terminal
+10:00   Walk to the lighthouse
+
+Bring a camera and the tide chart.</label>
+  </scroll>
+  <footer class="status-bar"><box class="grow-col"/><label>Ln 1, Col 1</label></footer>
+</window>

@@ -23,8 +23,20 @@ import "std/fmt.hydro" as fmt
 import "std/mem.hydro" as smem
 
 const MAX_SPECIMENS: usize = 64
-const SIDEBAR_W: i32 = 248
-const HEADER_H: i32 = 46
+const STYLE_DEFAULT: u32 = 0
+const STYLE_BREEZE: u32 = 1
+const STYLE_LUNA: u32 = 2
+
+embed gallery_css "gallery/gallery.css", align=1
+embed preview_css "gallery/preview.css", align=1
+embed dolphin "gallery/breeze/files.uiml", align=1
+embed system_settings "gallery/breeze/settings.uiml", align=1
+embed kate "gallery/breeze/editor.uiml", align=1
+embed explorer "gallery/luna/files.uiml", align=1
+embed display_properties "gallery/luna/settings.uiml", align=1
+embed notepad "gallery/luna/editor.uiml", align=1
+embed breeze_folder "gallery/breeze/folder.vex", align=1
+embed luna_folder "gallery/luna/folder.vex", align=1
 
 struct FileBuf
 	ptr: *u8
@@ -35,7 +47,6 @@ end
 struct SpecimenEntry
 	id:       [64]u8
 	title:    [96]u8
-	category: [64]u8
 	uiml:     [160]u8
 	width:    i32
 	height:   i32
@@ -92,7 +103,11 @@ struct GalleryState
 	need_present:  u32
 	envp:          u64
 	win_title:     *const u8
-	has_policy:    u32
+	style:         u32
+	show_list:     bool
+	unfocused:     u32
+	preview_slot:  i32
+	viewport:      mtypes.Rect
 	policy:        capi.MiloticHostPolicy
 end
 
@@ -633,9 +648,6 @@ function parse_specimen_obj(buf: *const u8, len: usize, pos: usize, ent: *Specim
 		elseif sstr.eq(&key[0], "title") then
 			if not parse_json_str(buf, len, pos, &ent.title[0], 96, &np) then return false end
 			pos = np
-		elseif sstr.eq(&key[0], "category") then
-			if not parse_json_str(buf, len, pos, &ent.category[0], 64, &np) then return false end
-			pos = np
 		elseif sstr.eq(&key[0], "uiml") then
 			if not parse_json_str(buf, len, pos, &ent.uiml[0], 160, &np) then return false end
 			pos = np
@@ -760,117 +772,96 @@ function accent_name(idx: u32): *const u8
 	end
 end
 
-function build_chrome_uiml(st: *GalleryState): bool
-	local sb: StrBuilder
-	sb.buf = st.chrome_uiml
-	sb.len = 0
-	sb.cap = st.chrome_cap
-	sb.overflow = false
-	sb.buf[0] = 0
-
+function app_title(st: *const GalleryState): *const u8
 	local cur: *const SpecimenEntry = &st.catalog.items[st.active_idx]
-
-	sb_append(&sb, "<window class=\"canvas\"><box class=\"gallery-root\">")
-	// Top bar (HEADER_H = 46)
-	sb_append(&sb, "<box class=\"gallery-bar\">")
-	sb_append(&sb, "<label class=\"gallery-title\">")
-	if (st.win_title as usize) ~= 0 then
-		sb_append_escaped(&sb, st.win_title)
-	else
-		sb_append(&sb, "Jirachi Gallery")
+	if st.style == STYLE_BREEZE then
+		if sstr.eq(&cur.id[0], "files") then return "Home — Dolphin" end
+		if sstr.eq(&cur.id[0], "settings") then return "Quick Settings — System Settings" end
+		if sstr.eq(&cur.id[0], "editor") then return "notes.txt — Kate" end
+	elseif st.style == STYLE_LUNA then
+		if sstr.eq(&cur.id[0], "files") then return "My Documents" end
+		if sstr.eq(&cur.id[0], "settings") then return "Display Properties" end
+		if sstr.eq(&cur.id[0], "editor") then return "notes.txt - Notepad" end
 	end
-	sb_append(&sb, "</label>")
-	sb_append(&sb, "<box class=\"gallery-linked linked\">")
-	if st.theme == 0 then
-		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"theme:light\">Light</button>")
-		sb_append(&sb, "<button on-click=\"theme:dark\">Dark</button>")
-	else
-		sb_append(&sb, "<button on-click=\"theme:light\">Light</button>")
-		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"theme:dark\">Dark</button>")
-	end
-	sb_append(&sb, "</box>")
-
-	// Accent buttons
-	local a: u32 = 0
-	while a < 8 do
-		sb_append(&sb, "<button ")
-		if st.accent == a then
-			sb_append(&sb, "class=\"suggested-action\" ")
-		else
-			sb_append(&sb, "class=\"flat\" ")
-		end
-		sb_append(&sb, "on-click=\"accent:")
-		sb_append_u64(&sb, a as u64)
-		sb_append(&sb, "\">")
-		sb_append(&sb, accent_name(a))
-		sb_append(&sb, "</button>")
-		a = a + 1
-	end
-
-	sb_append(&sb, "<box class=\"gallery-spacer\"/>")
-
-	// Backdrop & Reduced Motion toggles
-	if st.backdrop ~= 0 then
-		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"toggle:backdrop\">Backdrop</button>")
-	else
-		sb_append(&sb, "<button class=\"flat\" on-click=\"toggle:backdrop\">Active</button>")
-	end
-	if st.reduce_motion ~= 0 then
-		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"toggle:motion\">Reduced</button>")
-	else
-		sb_append(&sb, "<button class=\"flat\" on-click=\"toggle:motion\">Motion</button>")
-	end
-	sb_append(&sb, "</box>")
-
-	// Body: Left sidebar (SIDEBAR_W = 248) + right preview slot
-	sb_append(&sb, "<box class=\"gallery-body\">")
-	sb_append(&sb, "<box class=\"sidebar gallery-sidebar\">")
-	sb_append(&sb, "<label class=\"sidebar-heading\">SPECIMENS (")
-	sb_append_u64(&sb, st.catalog.count as u64)
-	sb_append(&sb, ")</label>")
-	sb_append(&sb, "<scroll><box class=\"gallery-list\">")
-
-	local idx: usize = 0
-	while idx < st.catalog.count do
-		local it: *const SpecimenEntry = &st.catalog.items[idx]
-		sb_append(&sb, "<button ")
-		if idx == st.active_idx then
-			sb_append(&sb, "class=\"gallery-spec-btn suggested-action\" ")
-		else
-			sb_append(&sb, "class=\"gallery-spec-btn flat\" ")
-		end
-		sb_append(&sb, "on-click=\"spec:")
-		sb_append_u64(&sb, idx as u64)
-		sb_append(&sb, "\">")
-		if it.title[0] ~= 0 then
-			sb_append_escaped(&sb, &it.title[0])
-		else
-			sb_append_escaped(&sb, &it.id[0])
-		end
-		sb_append(&sb, "</button>")
-		idx = idx + 1
-	end
-
-	sb_append(&sb, "</box></scroll>")
-	sb_append(&sb, "<label class=\"dim-label gallery-meta\">")
-	sb_append_escaped(&sb, &cur.id[0])
-	sb_append(&sb, " · ")
-	sb_append_escaped(&sb, &cur.category[0])
-	sb_append(&sb, "</label>")
-	sb_append(&sb, "</box>")
-
-	// Preview slot background
-	sb_append(&sb, "<box class=\"gallery-preview-slot\"/>")
-	sb_append(&sb, "</box></box></window>")
-
-	st.chrome_len = sb.len
-	return not sb.overflow
+	if cur.title[0] ~= 0 then return &cur.title[0] end
+	return &cur.id[0]
 end
 
-// ---- Milotic Context Helpers ----
+function gallery_button(sb: *StrBuilder, action: *const u8, label: *const u8, selected: bool)
+	sb_append(sb, "<button class=\"flat\" on-click=\"")
+	sb_append(sb, action)
+	if selected then sb_append(sb, "\" checked=\"true") end
+	sb_append(sb, "\">")
+	sb_append_escaped(sb, label)
+	sb_append(sb, "</button>")
+end
 
-function gallery_chrome_css(): *const u8
-	return ".gallery-root { direction: column; width: 100%; height: 100%; gap: 0; }\n.gallery-bar { direction: row; align: center; height: 46pt; padding: 6pt 8pt; gap: 4pt; background: @window-bg; border-bottom: 1pt @border-subtle; > button { padding: 4pt 6pt; min-height: 26pt; shrink: 0; } }\n.gallery-title { min-width: 88pt; font-weight: 700; shrink: 1; }\n.gallery-linked { direction: row; gap: 0; shrink: 0; > button { padding: 4pt 8pt; min-height: 26pt; shrink: 0; } }\n.gallery-spacer { grow: 1; min-width: 4pt; }\n.gallery-body { direction: row; grow: 1; gap: 0; }\n.gallery-sidebar { direction: column; width: 248pt; shrink: 0; padding: 10pt 8pt; gap: 4pt; border-right: 1pt @border-subtle; > scroll { grow: 1; } }\n.gallery-list { direction: column; gap: 2pt; }\n.gallery-spec-btn { justify: start; text-align: start; padding: 5pt 8pt; }\n.gallery-meta { padding: 4pt 6pt; }\n.gallery-preview-slot { grow: 1; background: @window-bg; }\n"
+function build_chrome_uiml(st: *GalleryState): bool
+	local sb: StrBuilder = { buf = st.chrome_uiml, cap = st.chrome_cap, ..0 }
+	local cur: *const SpecimenEntry = &st.catalog.items[st.active_idx]
+	sb_append(&sb, "<window class=\"")
+	if st.style == STYLE_LUNA then sb_append(&sb, "luna")
+	elseif st.style == STYLE_BREEZE then sb_append(&sb, "breeze")
+	else sb_append(&sb, "canvas") end
+	sb_append(&sb, "\" title=\"")
+	sb_append_escaped(&sb, app_title(st))
+	if st.win_title ~= nil then
+		sb_append(&sb, " - ")
+		sb_append_escaped(&sb, st.win_title)
+	elseif st.style == STYLE_DEFAULT then
+		sb_append(&sb, " - Jirachi Gallery")
+	end
+	sb_append(&sb, "\">")
+	if st.style == STYLE_LUNA then sb_append(&sb, "<box class=\"caption-cap\"/>") end
+	sb_append(&sb, "<header class=\"gallery-caption\">")
+	if st.chrome.paint_ctx.vector_src ~= nil then
+		sb_append(&sb, "<vector slot=\"start\" width=\"16\" height=\"16\" src=\"folder\"/>")
+	elseif st.style ~= STYLE_DEFAULT then
+		sb_append(&sb, "<icon slot=\"start\" size=\"16\" name=\"")
+		if sstr.eq(&cur.id[0], "editor") then sb_append(&sb, "accessories-text-editor")
+		else sb_append(&sb, "preferences-desktop") end
+		sb_append(&sb, "\"/>")
+	end
+	sb_append(&sb, "</header><box class=\"gallery-client\"><nav class=\"gallery-bar\" aria-label=\"Gallery appearance\">")
+	gallery_button(&sb, "toggle:examples", "Examples", st.show_list)
+	sb_append(&sb, "<box class=\"gallery-group\">")
+	gallery_button(&sb, "theme:light", "Light", st.theme == 0)
+	gallery_button(&sb, "theme:dark", "Dark", st.theme ~= 0)
+	sb_append(&sb, "</box><box class=\"gallery-group swatches\" aria-label=\"Accent color\">")
+	for a in 0 ..< 8 do
+		local name: *const u8 = accent_name(a as u32)
+		sb_append(&sb, "<button class=\"swatch\" aria-label=\"")
+		sb_append(&sb, name)
+		sb_append(&sb, "\" tooltip=\"")
+		sb_append(&sb, name)
+		if st.accent == (a as u32) then sb_append(&sb, "\" checked=\"true") end
+		sb_append(&sb, "\" on-click=\"accent:")
+		sb_append_u64(&sb, a as u64)
+		sb_append(&sb, "\"><box class=\"swatch-")
+		sb_append_u64(&sb, a as u64)
+		sb_append(&sb, "\"/></button>")
+	end
+	sb_append(&sb, "</box><box class=\"gallery-spacer\"/><box class=\"gallery-group\">")
+	gallery_button(&sb, "toggle:backdrop", "Backdrop", st.backdrop ~= 0)
+	gallery_button(&sb, "toggle:motion", "Reduce motion", st.reduce_motion ~= 0)
+	sb_append(&sb, "</box></nav><box class=\"gallery-body\">")
+	if st.show_list then
+		sb_append(&sb, "<nav class=\"sidebar gallery-sidebar\"><scroll><box class=\"gallery-list\">")
+		for idx in 0 ..< st.catalog.count do
+			local it: *const SpecimenEntry = &st.catalog.items[idx]
+			sb_append(&sb, "<button class=\"flat\" on-click=\"spec:")
+			sb_append_u64(&sb, idx as u64)
+			if idx == st.active_idx then sb_append(&sb, "\" checked=\"true") end
+			sb_append(&sb, "\">")
+			if it.title[0] ~= 0 then sb_append_escaped(&sb, &it.title[0])
+			else sb_append_escaped(&sb, &it.id[0]) end
+			sb_append(&sb, "</button>")
+		end
+		sb_append(&sb, "</box></scroll></nav>")
+	end
+	sb_append(&sb, "<box id=\"preview\" class=\"gallery-preview-slot\"/></box></box></window>")
+	st.chrome_len = sb.len
+	return not sb.overflow
 end
 
 function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bool): bool
@@ -885,8 +876,9 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bo
 			err_str("[ERROR] failed to load icons\n")
 			return false
 		end
-	else
-		assets.load_default_icons(ctx)
+	elseif assets.load_default_icons(ctx) ~= mtypes.OK then
+		err_str("[ERROR] failed to load embedded icons\n")
+		return false
 	end
 	local diag: capi.MiloticDiagnostic
 	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
@@ -904,17 +896,19 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bo
 		return false
 	end
 	if is_chrome then
-		local gcss: *const u8 = gallery_chrome_css()
-		smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
-		rc = capi.milotic_append_css(ctx, gcss, sstr.len(gcss) as u64, &diag)
-		if rc ~= 0 then
-			err_str("[ERROR] gallery chrome CSS failed (code=")
-			err_u64(rc as u64)
-			err_str(" line=")
-			err_u64(diag.line as u64)
-			err_str(")\n")
-			return false
-		end
+		local ptr, len = gallery_css()
+		rc = capi.milotic_append_css(ctx, ptr, len as u64, &diag)
+	else
+		local ptr, len = preview_css()
+		rc = capi.milotic_append_css(ctx, ptr, len as u64, &diag)
+	end
+	if rc ~= 0 then
+		err_str("[ERROR] gallery CSS failed (code=")
+		err_u64(rc as u64)
+		err_str(" line=")
+		err_u64(diag.line as u64)
+		err_str(")\n")
+		return false
 	end
 	return true
 end
@@ -1026,14 +1020,17 @@ function apply_scale(st: *GalleryState)
 end
 
 function apply_appearance(st: *GalleryState, now_ns: u64)
-	if st.has_policy ~= 0 then
-		capi.milotic_set_host_policy(st.chrome, &st.policy)
-		capi.milotic_set_host_policy(st.preview, &st.policy)
-	end
+	capi.milotic_set_host_policy(st.chrome, &st.policy)
+	local inner: capi.MiloticHostPolicy = st.policy
+	inner.flags |= mtypes.HOST_NO_HEADER_DRAG
+	inner.chrome_layout = mtypes.CHROME_LAYOUT_NONE
+	inner.resize_border_pt = 0
+	inner.window_radius_pt = 0
+	capi.milotic_set_host_policy(st.preview, &inner)
 	local eff: u32 = effective_scale_q8(st)
 	capi.milotic_set_scale(st.chrome, eff << 8, 0)
 	capi.milotic_set_appearance(st.chrome, st.theme, st.accent, now_ns)
-	capi.milotic_set_backdrop(st.chrome, 0)
+	capi.milotic_set_backdrop(st.chrome, st.backdrop | st.unfocused)
 	capi.milotic_set_reduce_motion(st.chrome, st.reduce_motion)
 
 	capi.milotic_set_scale(st.preview, eff << 8, 0)
@@ -1045,6 +1042,14 @@ function apply_appearance(st: *GalleryState, now_ns: u64)
 end
 
 function reload_chrome(st: *GalleryState): bool
+	if st.style == STYLE_BREEZE and sstr.eq(&st.catalog.items[st.active_idx].uiml[0], "specimens/settings.uiml") then
+		local light: i32 = capi.milotic_find(st.preview, "scheme-light", 0)
+		local dark: i32 = capi.milotic_find(st.preview, "scheme-dark", 0)
+		if capi.milotic_set_checked(st.preview, light, 1 - st.theme) ~= 0 or capi.milotic_set_checked(st.preview, dark, st.theme) ~= 0 then
+			err_str("[ERROR] could not update the settings color scheme\n")
+			return false
+		end
+	end
 	if not build_chrome_uiml(st) then
 		err_str("[ERROR] gallery chrome UIML buffer overflow\n")
 		return false
@@ -1060,8 +1065,27 @@ function reload_chrome(st: *GalleryState): bool
 		err_str(")\n")
 		return false
 	end
+	st.preview_slot = capi.milotic_find(st.chrome, "preview", 0)
+	if st.preview_slot < 0 then
+		err_str("[ERROR] missing gallery preview slot\n")
+		return false
+	end
+	st.force_full = 1
 	st.need_present = 1
 	return true
+end
+
+function native_example(style: u32, path: *const u8): (*const u8, usize)
+	if style == STYLE_BREEZE then
+		if sstr.eq(path, "specimens/files.uiml") then local p, n = dolphin(); return p, n end
+		if sstr.eq(path, "specimens/settings.uiml") then local p, n = system_settings(); return p, n end
+		if sstr.eq(path, "specimens/editor.uiml") then local p, n = kate(); return p, n end
+	elseif style == STYLE_LUNA then
+		if sstr.eq(path, "specimens/files.uiml") then local p, n = explorer(); return p, n end
+		if sstr.eq(path, "specimens/settings.uiml") then local p, n = display_properties(); return p, n end
+		if sstr.eq(path, "specimens/editor.uiml") then local p, n = notepad(); return p, n end
+	end
+	return nil, 0
 end
 
 function load_active_specimen(st: *GalleryState): bool
@@ -1072,21 +1096,42 @@ function load_active_specimen(st: *GalleryState): bool
 		err_str("\n")
 		return false
 	end
-	local path_buf: [768]u8
-	if not join_path(&path_buf[0], 768, &st.root_dir[0], &ent.uiml[0]) then
-		err_str("[ERROR] specimen path too long\n")
-		return false
+	local src, size = native_example(st.style, &ent.uiml[0])
+	// Each file manager uses one scalable folder illustration for both its caption and file view.
+	local folder: *const u8 = nil
+	local folder_len: u64 = 0
+	if src ~= nil and sstr.eq(&ent.uiml[0], "specimens/files.uiml") then
+		if st.style == STYLE_BREEZE then
+			local p, n = breeze_folder()
+			folder = p; folder_len = n as u64
+		else
+			local p, n = luna_folder()
+			folder = p; folder_len = n as u64
+		end
 	end
+	st.chrome.paint_ctx.vector_src = folder
+	st.chrome.paint_ctx.vector_len = folder_len
+	st.preview.paint_ctx.vector_src = folder
+	st.preview.paint_ctx.vector_len = folder_len
 	free_file_buf(&st.uiml_buf)
-	if not read_file_all(&path_buf[0], &st.uiml_buf) then
-		err_str("[ERROR] cannot read specimen: ")
-		err_str(&path_buf[0])
-		err_str("\n")
-		return false
+	if src == nil then
+		local path_buf: [768]u8
+		if not join_path(&path_buf[0], 768, &st.root_dir[0], &ent.uiml[0]) then
+			err_str("[ERROR] specimen path too long\n")
+			return false
+		end
+		if not read_file_all(&path_buf[0], &st.uiml_buf) then
+			err_str("[ERROR] cannot read specimen: ")
+			err_str(&path_buf[0])
+			err_str("\n")
+			return false
+		end
+		src = st.uiml_buf.ptr
+		size = st.uiml_buf.len
 	end
 	local diag: capi.MiloticDiagnostic
 	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
-	local rc: u32 = capi.milotic_load_uiml(st.preview, st.uiml_buf.ptr as *const u8, st.uiml_buf.len as u64, &diag)
+	local rc: u32 = capi.milotic_load_uiml(st.preview, src, size as u64, &diag)
 	if rc ~= 0 then
 		err_str("[ERROR] specimen UIML failed (code=")
 		err_u64(rc as u64)
@@ -1096,6 +1141,21 @@ function load_active_specimen(st: *GalleryState): bool
 		err_str(&ent.id[0])
 		err_str("\n")
 		return false
+	end
+	local tree: *mtypes.Tree = &st.preview.tree
+	if tree.header_id >= 0 then
+		local bar: *const mtypes.Node = mtypes.node_const(tree, tree.header_id)
+		if bar.parent == tree.root then
+			if bar.first_child < 0 then
+				rc = capi.milotic_add_class(st.preview, tree.header_id, "hidden", 0)
+			else
+				rc = capi.milotic_set_text(st.preview, tree.root, "", 0)
+			end
+			if rc ~= 0 then
+				err_str("[ERROR] could not embed specimen toolbar\n")
+				return false
+			end
+		end
 	end
 	st.force_full = 1
 	st.need_present = 1
@@ -1176,12 +1236,19 @@ function render_gallery_frame(st: *GalleryState, now_ns: u64): (bool, bool)
 	if vp_w_pt < 32 then vp_w_pt = 32 end
 	if vp_h_pt < 32 then vp_h_pt = 32 end
 
-	local sidebar_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
-	local header_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
-	local pw_px: i32 = fb_w - sidebar_px
-	local ph_px: i32 = fb_h - header_px
-	local pw_pt: i32 = vp_w_pt - SIDEBAR_W
-	local ph_pt: i32 = vp_h_pt - HEADER_H
+	// The toolbar can wrap and the sidebar can close. Use the actual layout for both blitting and input.
+	local ct: u32 = capi.milotic_tick(st.chrome, vp_w_pt, vp_h_pt, now_ns)
+	local slot: *const mtypes.Node = mtypes.node_const(&st.chrome.tree, st.preview_slot)
+	st.viewport = slot.box_pt
+	local left: i32 = slot.box_px.x
+	local top: i32 = slot.box_px.y
+	local pw_px: i32 = slot.box_px.w
+	local ph_px: i32 = slot.box_px.h
+	if left < 0 or top < 0 then return false, false end
+	if pw_px > fb_w - left then pw_px = fb_w - left end
+	if ph_px > fb_h - top then ph_px = fb_h - top end
+	local pw_pt: i32 = st.viewport.w
+	local ph_pt: i32 = st.viewport.h
 	local has_preview: bool = (pw_px >= 16 and ph_px >= 16 and pw_pt >= 16 and ph_pt >= 16)
 	local alloc_pw: i32 = pw_px
 	local alloc_ph: i32 = ph_px
@@ -1200,7 +1267,6 @@ function render_gallery_frame(st: *GalleryState, now_ns: u64): (bool, bool)
 		st.preview.tree.dirty_full = 1
 	end
 
-	local ct: u32 = capi.milotic_tick(st.chrome, vp_w_pt, vp_h_pt, now_ns)
 	local pt: u32 = 0
 	if has_preview then
 		pt = capi.milotic_tick(st.preview, pw_pt, ph_pt, now_ns)
@@ -1223,7 +1289,7 @@ function render_gallery_frame(st: *GalleryState, now_ns: u64): (bool, bool)
 		capi.milotic_paint_over(st.preview, st.prev_ptr, pw_px, ph_px, pw_px)
 	end
 
-	// Blit live specimen preview back into (sidebar_px, header_px) whenever either layer updated
+	// Chrome damage can cover the preview even when the specimen itself is unchanged.
 	if has_preview and (chrome_dirty or prev_dirty) then
 		local y: usize = 0
 		local hu: usize = ph_px as usize
@@ -1231,7 +1297,7 @@ function render_gallery_frame(st: *GalleryState, now_ns: u64): (bool, bool)
 		local dst_stride: usize = fb_w as usize
 		local src_stride: usize = pw_px as usize
 		while y < hu do
-			local dst_off: usize = ((y + (header_px as usize)) * dst_stride + (sidebar_px as usize)) * 4
+			local dst_off: usize = ((y + (top as usize)) * dst_stride + (left as usize)) * 4
 			local src_off: usize = (y * src_stride) * 4
 			smem.copy(((st.fb_ptr as usize) + dst_off) as *u8, ((st.prev_ptr as usize) + src_off) as *const u8, row_bytes)
 			y = y + 1
@@ -1280,54 +1346,110 @@ function parse_suffix_usize(ptr: *const u8, len: u32, off: usize, out: *usize): 
 	return true
 end
 
-function drain_chrome_events(st: *GalleryState, now_ns: u64)
+function toggle_task_pane(ctx: *capi.MiloticCtx, ev: *const capi.MiloticEvent): bool
+	local pane: i32 = capi.milotic_find(ctx, &ev.handler_ptr[5], (ev.handler_len - 5) as u64)
+	if pane < 0 or ev.node_id < 0 then return false end
+	local collapse: u32 = 1 - capi.milotic_get_checked(ctx, ev.node_id)
+	if collapse ~= 0 then
+		if capi.milotic_add_class(ctx, pane, "hidden", 0) ~= 0 then return false end
+	else
+		if capi.milotic_remove_class(ctx, pane, "hidden", 0) ~= 0 then return false end
+	end
+	return capi.milotic_set_checked(ctx, ev.node_id, collapse) == 0
+end
+
+function drain_chrome_events(st: *GalleryState, win: *wabi.Window, now_ns: u64)
 	local ev: capi.MiloticEvent
 	while capi.milotic_poll_event(st.chrome, &ev) ~= 0 do
 		if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
 			st.running = 0
+		elseif ev.kind == mtypes.EVENT_MINIMIZE_REQ then
+			oswin.op(win, wabi.WIN_OP_MINIMIZE, 0)
+		elseif ev.kind == mtypes.EVENT_TOGGLE_MAXIMIZE then
+			oswin.op(win, wabi.WIN_OP_TOGGLE_MAX, 0)
+		elseif ev.kind == mtypes.EVENT_BEGIN_MOVE or ev.kind == mtypes.EVENT_BEGIN_RESIZE then
+			if ev.kind == mtypes.EVENT_BEGIN_MOVE then
+				oswin.op(win, wabi.WIN_OP_START_MOVE, 0)
+			else
+				oswin.op(win, wabi.WIN_OP_START_RESIZE, ev.aux as u64)
+			end
+			st.drag_target = 0
+			st.buttons_held = 0
 		elseif ev.kind == mtypes.EVENT_CLICK and (ev.handler_ptr as usize) ~= 0 and ev.handler_len > 0 then
-			if bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:light") then
+			if bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "toggle:examples") then
+				st.show_list = not st.show_list
+			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:light") then
 				st.theme = 0
 				apply_appearance(st, now_ns)
-				reload_chrome(st)
 			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:dark") then
 				st.theme = 1
 				apply_appearance(st, now_ns)
-				reload_chrome(st)
 			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "toggle:backdrop") then
 				st.backdrop = 1 - st.backdrop
 				apply_appearance(st, now_ns)
-				reload_chrome(st)
 			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "toggle:motion") then
 				st.reduce_motion = 1 - st.reduce_motion
 				apply_appearance(st, now_ns)
-				reload_chrome(st)
 			elseif bytes_starts_with(ev.handler_ptr, ev.handler_len, "accent:") then
 				local aidx: usize = 0
 				if parse_suffix_usize(ev.handler_ptr, ev.handler_len, 7, &aidx) and aidx < 8 then
 					st.accent = aidx as u32
 					apply_appearance(st, now_ns)
-					reload_chrome(st)
 				end
 			elseif bytes_starts_with(ev.handler_ptr, ev.handler_len, "spec:") then
 				local sidx: usize = 0
 				if parse_suffix_usize(ev.handler_ptr, ev.handler_len, 5, &sidx) and sidx < st.catalog.count then
 					st.active_idx = sidx
-					load_active_specimen(st)
-					reload_chrome(st)
+					if st.style ~= STYLE_DEFAULT then st.show_list = false end
+					if not load_active_specimen(st) then st.running = 0; return end
+					if st.win_title == nil then oswin.set_title(win, app_title(st)) end
 				end
 			end
+			if not reload_chrome(st) then st.running = 0; return end
 		end
 	end
 	// Drain preview events cleanly so queue does not fill
 	while capi.milotic_poll_event(st.preview, &ev) ~= 0 do
 		if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
 			st.running = 0
+		elseif ev.kind == mtypes.EVENT_CLICK and ev.handler_ptr ~= nil and st.style == STYLE_LUNA and ev.handler_len > 5 and bytes_starts_with(ev.handler_ptr, ev.handler_len, "pane:") then
+			if not toggle_task_pane(st.preview, &ev) then
+				err_str("[ERROR] Explorer task pane update failed\n")
+				st.running = 0
+				return
+			end
+		elseif ev.kind == mtypes.EVENT_CLICK and ev.handler_ptr ~= nil and st.style == STYLE_BREEZE then
+			if bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:light") then st.theme = 0
+			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:dark") then st.theme = 1
+			else continue end
+			apply_appearance(st, now_ns)
+			if not reload_chrome(st) then st.running = 0; return end
 		end
 	end
 end
 
 // ---- Interactive OS Window Loop ----
+
+function pointer_target(st: *GalleryState, x: *i32, y: *i32): *capi.MiloticCtx
+	local sc: u32 = effective_scale_q8(st)
+	local r: mtypes.Rect = st.viewport
+	if st.is_macos ~= 0 then sc = st.user_zoom_q8 end
+	x[0] = px_to_pt(st.last_x, sc)
+	y[0] = px_to_pt(st.last_y, sc)
+	local edge: i32 = st.policy.resize_border_pt as i32
+	if st.chrome.tree.maximized ~= 0 then edge = 0 end
+	local inside: bool = x[0] >= edge and y[0] >= edge and x[0] < px_to_pt(st.win_w, sc) - edge and y[0] < px_to_pt(st.win_h, sc) - edge
+	local ox: i32 = (r.x * (sc as i32) + 128) >> 8
+	local oy: i32 = (r.y * (sc as i32) + 128) >> 8
+	local right: i32 = ((r.x + r.w) * (sc as i32) + 128) >> 8
+	local bottom: i32 = ((r.y + r.h) * (sc as i32) + 128) >> 8
+	if st.drag_target == 2 or (st.drag_target == 0 and inside and st.last_x >= ox and st.last_y >= oy and st.last_x < right and st.last_y < bottom) then
+		x[0] = px_to_pt(st.last_x - ox, sc)
+		y[0] = px_to_pt(st.last_y - oy, sc)
+		return st.preview
+	end
+	return st.chrome
+end
 
 function run_interactive(st: *GalleryState): i64
 	local backend_bytes: usize = 65536
@@ -1344,12 +1466,12 @@ function run_interactive(st: *GalleryState): i64
 	win.backend_storage = backend_mem as u64
 	win.backend_bytes = backend_bytes as u64
 
-	local title_z: *const u8 = "Jirachi Design Gallery"
+	local title_z: *const u8 = app_title(st)
 	if (st.win_title as usize) ~= 0 then
 		title_z = st.win_title
 	end
 	local app_id_z: *const u8 = "com.sharkkhq.jirachi.gallery"
-	local cfg_flags: u32 = wabi.WIN_CFG_NO_ESC_QUIT | wabi.WIN_CFG_SSD
+	local cfg_flags: u32 = wabi.WIN_CFG_NO_ESC_QUIT
 	if st.theme == 1 then
 		cfg_flags = cfg_flags | wabi.WIN_CFG_DARK_MODE
 	end
@@ -1363,7 +1485,7 @@ function run_interactive(st: *GalleryState): i64
 		app_id_utf8_z = app_id_z as u64,
 		platform_ctx = st.envp,
 		backdrop = wabi.WIN_BLUR_NONE,
-		titlebar_h = 38,
+		titlebar_h = 0,
 	}
 
 	if oswin.open(&win, &wcfg, &evq) < 0 then
@@ -1408,7 +1530,13 @@ function run_interactive(st: *GalleryState): i64
 		end
 		local now_ns: u64 = ostime.clock_monotonic_ns()
 		local ok_r, did_paint = render_gallery_frame(st, now_ns)
-		if ok_r and (did_paint or st.need_present ~= 0) then
+		if not ok_r then
+			err_str("[ERROR] gallery frame failed\n")
+			oswin.close(&win)
+			vm.free(backend_mem, backend_bytes)
+			return 1
+		end
+		if did_paint or st.need_present ~= 0 then
 			local surf: wabi.Surface = {
 				pixels = st.fb_ptr as u64,
 				width = st.fb_w as u32,
@@ -1417,7 +1545,9 @@ function run_interactive(st: *GalleryState): i64
 				_reserved = 0,
 				byte_len = (st.fb_w as u64) * (st.fb_h as u64) * 4,
 			}
-			oswin.present(&win, &surf, 0 as *const wabi.DamageRect, wabi.WIN_PRESENT_OPAQUE)
+			local flags: u32 = wabi.WIN_PRESENT_OPAQUE
+			if st.policy.window_radius_pt ~= 0 or st.style == STYLE_LUNA then flags = wabi.WIN_PRESENT_DEFAULT end
+			oswin.present(&win, &surf, 0 as *const wabi.DamageRect, flags)
 			st.need_present = 0
 		end
 
@@ -1440,11 +1570,17 @@ function run_interactive(st: *GalleryState): i64
 		local iev: wabi.InputEvent
 		while oswin.next_event(&win, &iev) > 0 do
 			local ev_ns: u64 = ostime.clock_monotonic_ns()
-			local eff: u32 = effective_scale_q8(st)
 			if iev.kind == wabi.EV_CLOSE then
 				st.running = 0
 			elseif iev.kind == wabi.EV_EXPOSE then
 				st.need_present = 1
+			elseif iev.kind == wabi.EV_FOCUS then
+				st.unfocused = 1 - (iev.flags & 1)
+				capi.milotic_set_backdrop(st.chrome, st.backdrop | st.unfocused)
+			elseif iev.kind == wabi.EV_STATE then
+				local maximized: u32 = 0
+				if (iev.flags & wabi.WIN_STATE_MAXIMIZED) ~= 0 then maximized = 1 end
+				capi.milotic_set_maximized(st.chrome, maximized)
 			elseif iev.kind == wabi.EV_RESIZE then
 				local nw: i32 = iev.a
 				local nh: i32 = iev.b
@@ -1470,103 +1606,51 @@ function run_interactive(st: *GalleryState): i64
 					st.force_full = 1
 					st.need_present = 1
 				end
-			elseif iev.kind == wabi.EV_POINTER_MOTION then
-				local x_pt: i32 = iev.a
-				local y_pt: i32 = iev.b
-				local in_preview: bool = false
-				if st.is_macos ~= 0 then
-					local uz: u32 = st.user_zoom_q8
-					if uz < 128 then uz = 256 end
-					x_pt = px_to_pt(iev.a, uz)
-					y_pt = px_to_pt(iev.b, uz)
-					in_preview = (x_pt >= SIDEBAR_W and y_pt >= HEADER_H)
+			elseif iev.kind == wabi.EV_POINTER_MOTION or iev.kind == wabi.EV_POINTER_BUTTON then
+				st.last_x = iev.a
+				st.last_y = iev.b
+				local x: i32 = 0
+				local y: i32 = 0
+				local target = pointer_target(st, &x, &y)
+				if iev.kind == wabi.EV_POINTER_MOTION then
+					if st.drag_target == 0 then
+						if target == st.preview then capi.milotic_pointer_leave(st.chrome)
+						else capi.milotic_pointer_leave(st.preview) end
+					end
+					capi.milotic_pointer_move(target, x, y)
 				else
-					local sb_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
-					local hd_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
-					in_preview = (iev.a >= sb_px and iev.b >= hd_px)
-					x_pt = px_to_pt(iev.a, eff)
-					y_pt = px_to_pt(iev.b, eff)
-				end
-				st.last_x = x_pt
-				st.last_y = y_pt
-				if st.drag_target == 2 then
-					capi.milotic_pointer_move(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H)
-				elseif st.drag_target == 1 then
-					capi.milotic_pointer_move(st.chrome, x_pt, y_pt)
-				elseif in_preview then
-					capi.milotic_pointer_leave(st.chrome)
-					capi.milotic_pointer_move(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H)
-				else
-					capi.milotic_pointer_leave(st.preview)
-					capi.milotic_pointer_move(st.chrome, x_pt, y_pt)
+					local mbtn: u32 = 0
+					if iev.c == wabi.BTN_LEFT then mbtn = 1
+					elseif iev.c == wabi.BTN_RIGHT then mbtn = 2
+					elseif iev.c == wabi.BTN_MIDDLE then mbtn = 3 end
+					if mbtn == 0 then continue end
+					local bit: u32 = 1 << mbtn
+					local is_down: u32 = 0
+					if (iev.flags & wabi.EVF_PRESS) ~= 0 then
+						is_down = 1
+						if st.buttons_held == 0 then
+							st.preview_focus = 0
+							if target == st.preview then st.preview_focus = 1 end
+							st.drag_target = 1 + st.preview_focus
+						end
+						st.buttons_held |= bit
+					else
+						st.buttons_held &= (~bit)
+					end
+					capi.milotic_pointer_button(target, x, y, mbtn, is_down)
+					if st.buttons_held == 0 then st.drag_target = 0 end
+					drain_chrome_events(st, &win, ev_ns)
 				end
 			elseif iev.kind == wabi.EV_POINTER_LEAVE then
 				if st.drag_target == 0 then
 					capi.milotic_pointer_leave(st.chrome)
 					capi.milotic_pointer_leave(st.preview)
 				end
-			elseif iev.kind == wabi.EV_POINTER_BUTTON then
-				local x_pt: i32 = iev.a
-				local y_pt: i32 = iev.b
-				local in_preview: bool = false
-				if st.is_macos ~= 0 then
-					local uz: u32 = st.user_zoom_q8
-					if uz < 128 then uz = 256 end
-					x_pt = px_to_pt(iev.a, uz)
-					y_pt = px_to_pt(iev.b, uz)
-					in_preview = (x_pt >= SIDEBAR_W and y_pt >= HEADER_H)
-				else
-					local sb_px: i32 = pt_to_px(SIDEBAR_W as u32, eff) as i32
-					local hd_px: i32 = pt_to_px(HEADER_H as u32, eff) as i32
-					in_preview = (iev.a >= sb_px and iev.b >= hd_px)
-					x_pt = px_to_pt(iev.a, eff)
-					y_pt = px_to_pt(iev.b, eff)
-				end
-				st.last_x = x_pt
-				st.last_y = y_pt
-				local mbtn: u32 = 0
-				if iev.c == wabi.BTN_LEFT then mbtn = 1
-				elseif iev.c == wabi.BTN_RIGHT then mbtn = 2
-				elseif iev.c == wabi.BTN_MIDDLE then mbtn = 3
-				end
-				if mbtn ~= 0 then
-					local bit: u32 = 1 << mbtn
-					local is_down: u32 = 0
-					if (iev.flags & wabi.EVF_PRESS) ~= 0 then
-						is_down = 1
-						if st.buttons_held == 0 then
-							if in_preview then
-								st.drag_target = 2
-								st.preview_focus = 1
-							else
-								st.drag_target = 1
-								st.preview_focus = 0
-							end
-						end
-						st.buttons_held = st.buttons_held | bit
-					else
-						st.buttons_held = st.buttons_held & (~bit)
-					end
-					if st.drag_target == 2 then
-						capi.milotic_pointer_button(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H, mbtn, is_down)
-					elseif st.drag_target == 1 then
-						capi.milotic_pointer_button(st.chrome, x_pt, y_pt, mbtn, is_down)
-					elseif in_preview then
-						capi.milotic_pointer_button(st.preview, x_pt - SIDEBAR_W, y_pt - HEADER_H, mbtn, is_down)
-					else
-						capi.milotic_pointer_button(st.chrome, x_pt, y_pt, mbtn, is_down)
-					end
-					if st.buttons_held == 0 then
-						st.drag_target = 0
-					end
-					drain_chrome_events(st, ev_ns)
-				end
 			elseif iev.kind == wabi.EV_POINTER_AXIS then
-				if st.last_x >= SIDEBAR_W and st.last_y >= HEADER_H then
-					capi.milotic_scroll(st.preview, st.last_x - SIDEBAR_W, st.last_y - HEADER_H, iev.b, iev.a)
-				else
-					capi.milotic_scroll(st.chrome, st.last_x, st.last_y, iev.b, iev.a)
-				end
+				local x: i32 = 0
+				local y: i32 = 0
+				local target = pointer_target(st, &x, &y)
+				capi.milotic_scroll(target, x, y, iev.b, iev.a)
 			elseif iev.kind == wabi.EV_KEY then
 				local hid: u32 = oswin.evdev_to_hid(iev.a)
 				local raw_mods: u32 = iev.b as u32
@@ -1594,8 +1678,8 @@ function run_interactive(st: *GalleryState): i64
 						capi.milotic_key(st.preview, hid, 0, mods, pressed)
 					else
 						capi.milotic_key(st.chrome, hid, 0, mods, pressed)
-						drain_chrome_events(st, ev_ns)
 					end
+					drain_chrome_events(st, &win, ev_ns)
 				end
 			elseif iev.kind == wabi.EV_TEXT then
 				if st.preview_focus ~= 0 and iev.a ~= 0 then
@@ -1732,8 +1816,22 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	st.reduce_motion = opt_reduce_motion
 	st.envp = envp as u64
 	st.win_title = opt_title
-	st.has_policy = opt_has_policy
+	if css_path ~= nil then
+		local name: *const u8 = css_path
+		for j in 0 ..< sstr.len(css_path) do
+			if css_path[j] == '/' or css_path[j] == '\\' then name = &css_path[j + 1] end
+		end
+		if sstr.eq(name, "breeze.css") then st.style = STYLE_BREEZE
+		elseif sstr.eq(name, "luna.css") then st.style = STYLE_LUNA end
+	end
+	if opt_has_policy == 0 then
+		if st.style == STYLE_LUNA then parse_policy("win32", &opt_policy)
+		elseif st.style == STYLE_BREEZE then parse_policy("kde", &opt_policy)
+		else parse_policy("pantheon", &opt_policy) end
+	end
 	st.policy = opt_policy
+	st.policy.resize_border_pt = 4
+	st.show_list = st.style == STYLE_DEFAULT
 	st.chrome_cap = 65536
 	st.chrome_uiml = vm.alloc_rw(st.chrome_cap)
 	if (st.chrome_uiml as usize) == 0 then
@@ -1763,6 +1861,11 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	free_file_buf(&cat_fb)
 	derive_jirachi_root(catalog_path, &st.root_dir[0], 512)
 
+	if specimen_id == nil and st.style ~= STYLE_DEFAULT then
+		for j in 0 ..< st.catalog.count do
+			if sstr.eq(&st.catalog.items[j].id[0], "files") then st.active_idx = j; break end
+		end
+	end
 	// Select requested specimen (if provided)
 	if (specimen_id as usize) ~= 0 then
 		local found: bool = false
@@ -1829,7 +1932,9 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 
 	// 3. Initialize dual MiloticCtx instances (chrome + isolated specimen viewport)
 	local exit_code: i64 = 0
-	local fp: usize = capi.milotic_footprint(0 as *const capi.MiloticLimits) as usize
+	// VEX needs its path tables plus a full scaled RGBA staging image for Explorer's large icons.
+	local limits: capi.MiloticLimits = { icon_scratch_cap = 512 * 1024, ..0 }
+	local fp: usize = capi.milotic_footprint(&limits) as usize
 	st.chrome_fp = fp
 	st.preview_fp = fp
 	st.chrome_arena = vm.alloc_rw(fp)
@@ -1838,8 +1943,8 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		err_str("[ERROR] cannot allocate Milotic arenas\n")
 		exit_code = 1
 	else
-		st.chrome = capi.milotic_init(st.chrome_arena, fp as u64, 0 as *const capi.MiloticLimits)
-		st.preview = capi.milotic_init(st.preview_arena, fp as u64, 0 as *const capi.MiloticLimits)
+		st.chrome = capi.milotic_init(st.chrome_arena, fp as u64, &limits)
+		st.preview = capi.milotic_init(st.preview_arena, fp as u64, &limits)
 		if (st.chrome as usize) == 0 or (st.preview as usize) == 0 then
 			err_str("[ERROR] milotic_init failed\n")
 			exit_code = 1
@@ -1848,7 +1953,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 
 	if exit_code == 0 and (not load_ctx_assets(st.chrome, st, true) or not load_ctx_assets(st.preview, st, false)) then
 		exit_code = 1
-	elseif exit_code == 0 and (not reload_chrome(st) or not load_active_specimen(st)) then
+	elseif exit_code == 0 and (not load_active_specimen(st) or not reload_chrome(st)) then
 		exit_code = 1
 	elseif exit_code == 0 then
 		apply_appearance(st, 0)

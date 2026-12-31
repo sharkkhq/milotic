@@ -1,0 +1,45 @@
+<window title="My Documents" class="explorer">
+  <nav class="menu-bar" aria-label="Menu bar">
+    <button class="flat">File</button><button class="flat">Edit</button><button class="flat">View</button><button class="flat">Favorites</button><button class="flat">Tools</button><button class="flat">Help</button>
+  </nav>
+  <nav class="tool-bar" aria-label="Standard buttons">
+    <button class="flat"><box class="nav-disc"><icon name="go-previous-symbolic"/></box><label>Back</label><icon name="pan-down-symbolic" size="10"/></button>
+    <button class="flat" aria-label="Forward" disabled="true"><box class="nav-disc"><icon name="go-next-symbolic"/></box></button>
+    <button class="flat" aria-label="Up"><icon name="folder" size="22"/><icon name="go-up-symbolic" size="12"/></button>
+    <box class="tool-divider"/><button class="flat" icon="edit-find-symbolic">Search</button><button class="flat" icon="folder">Folders</button>
+    <box class="tool-divider"/><button class="flat" icon="view-grid-symbolic" aria-label="Views"/>
+  </nav>
+  <nav class="address-bar"><label>Address</label><box class="location"><icon name="folder-documents"/><label class="grow-col">My Documents</label><icon name="pan-down-symbolic"/></box><button class="flat"><box class="go-disc"><icon name="go-next-symbolic" size="14"/></box><label>Go</label></button></nav>
+  <main class="explorer-body">
+    <scroll class="sidebar tasks">
+      <button class="flat task-heading" on-click="pane:tasks"><label>File and Folder Tasks</label><icon class="collapse" name="pan-up-symbolic"/><icon class="expand" name="pan-down-symbolic"/></button>
+      <section class="task-body" id="tasks">
+        <button class="flat" icon="folder-new-symbolic">Make a new folder</button>
+        <button class="flat" icon="web-browser">Publish this folder</button>
+        <button class="flat" icon="folder">Share this folder</button>
+      </section>
+      <button class="flat task-heading" on-click="pane:places"><label>Other Places</label><icon class="collapse" name="pan-up-symbolic"/><icon class="expand" name="pan-down-symbolic"/></button>
+      <section class="task-body" id="places">
+        <button class="flat" icon="computer">Desktop</button>
+        <button class="flat" icon="folder-documents">Shared Documents</button>
+        <button class="flat" icon="drive-harddisk">My Computer</button>
+        <button class="flat" icon="preferences-system-network">My Network Places</button>
+      </section>
+      <button class="flat task-heading" on-click="pane:details"><label>Details</label><icon class="collapse" name="pan-up-symbolic"/><icon class="expand" name="pan-down-symbolic"/></button>
+      <section class="task-body" id="details"><label class="task-name">My Documents</label><label>File Folder</label></section>
+    </scroll>
+    <scroll class="view">
+      <box class="tiles">
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>My Music</label></button>
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>My Pictures</label></button>
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>My Videos</label></button>
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>Correspondence</label></button>
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>Projects</label></button>
+        <button class="flat tile"><vector src="folder" width="42" height="42"/><label>Travel</label></button>
+        <button class="flat tile"><icon name="text-x-generic" size="42"/><label>notes.txt</label></button>
+        <button class="flat tile"><icon name="text-x-generic" size="42"/><label>Packing list.txt</label></button>
+      </box>
+    </scroll>
+  </main>
+  <footer class="status-bar"><label class="grow-col">8 objects</label><label>My Computer</label></footer>
+</window>

@@ -1,0 +1,22 @@
+vex 1
+canvas 24 24
+fill #1975A5
+path
+    move 1 4
+    line 9 4
+    line 12 7
+    line 23 7
+    line 23 21
+    line 1 21
+    close
+end
+fill #D3ECFA
+rect 3 8 18 4
+linear front 0 9 0 20
+    stop 0 #66C1F3
+    stop 1 #3DAEE9
+end
+fill @front
+roundrect 1 9 22 11 1
+fill #FFFFFF55
+rect 2 9 20 1

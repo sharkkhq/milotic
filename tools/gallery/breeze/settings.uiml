@@ -1,0 +1,47 @@
+<window title="Quick Settings - System Settings" class="system-settings">
+  <split position="214">
+    <nav class="sidebar" aria-label="Settings categories">
+      <search-field placeholder="Search..." aria-label="Search settings"/>
+      <scroll>
+        <list><box checked="true"><icon name="preferences-system-symbolic"/><label>Quick Settings</label></box></list>
+        <label class="places-title">Input &amp; Output</label>
+        <list>
+          <box><icon name="input-mouse-symbolic"/><label>Mouse &amp; Touchpad</label></box>
+          <box><icon name="computer-symbolic"/><label>Display &amp; Monitor</label></box>
+          <box><icon name="audio-volume-high-symbolic"/><label>Sound</label></box>
+        </list>
+        <label class="places-title">Personalization</label>
+        <list>
+          <box><icon name="preferences-desktop"/><label>Colors &amp; Themes</label></box>
+          <box><icon name="preferences-desktop-wallpaper"/><label>Wallpaper</label></box>
+          <box><icon name="notification-symbolic"/><label>Notifications</label></box>
+        </list>
+        <label class="places-title">System</label>
+        <list><box><icon name="dialog-information-symbolic"/><label>About this System</label></box></list>
+      </scroll>
+    </nav>
+    <main>
+      <box class="tool-bar"><label class="title-2 grow-col">Quick Settings</label><button class="flat icon-btn" icon="open-menu-symbolic" aria-label="Options"/></box>
+      <scroll>
+        <section class="quick-settings">
+          <label class="title-3">Appearance</label>
+          <box class="row spaced wrap-row">
+            <button id="scheme-light" class="scheme day" on-click="theme:light"><box class="sample"><box/><box class="sample-panel"/></box><label>Breeze</label></button>
+            <button id="scheme-dark" class="scheme night" on-click="theme:dark"><box class="sample"><box/><box class="sample-panel"/></box><label>Breeze Dark</label></button>
+          </box>
+          <label>Animation speed:</label>
+          <box class="row tight"><label>Slow</label><slider class="grow-col" aria-label="Animation speed" value="55"/><label>Instant</label></box>
+          <box class="separator"/>
+          <label class="title-3">Clicking files or folders</label>
+          <radio-button group="open" checked="true">Selects them</radio-button>
+          <label class="dim-label">Double-click to open files and folders.</label>
+          <radio-button group="open">Opens them</radio-button>
+          <box class="separator"/>
+          <label class="title-3">Most Used Pages</label>
+          <box class="row tight wrap-row"><button icon="preferences-desktop-display">Display Configuration</button><button icon="preferences-desktop">Colors</button><button icon="audio-speakers-symbolic">Sound</button></box>
+        </section>
+      </scroll>
+      <footer class="status-bar"><button>Defaults</button><box class="grow-col"/><button disabled="true">Reset</button><button icon="object-select-symbolic" disabled="true">Apply</button></footer>
+    </main>
+  </split>
+</window>

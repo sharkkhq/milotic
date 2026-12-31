@@ -67,6 +67,22 @@ The following control parts are currently painted procedurally in `render.hydro`
 - **Input semantics:** `destructive="true"` protects consequential actions even with `HOST_CLICK_THROUGH` (and `destructive="false"` explicitly opts out of class fallback). C hosts forward activating clicks via `milotic_pointer_button_ex(..., MILOTIC_POINTER_FLAG_ACTIVATING)`. `HOST_SELECT_ON_FOCUS` and `HOST_NATURAL_SCROLL` independently control Tab selection and wheel direction. These behaviors require input tests, not frame comparisons.
 - **Independent embedding & bare diagnostic:** `embedded_assets.hydro` exposes `breeze_css_slice()`, `luna_css_slice()` and `bare_css_slice()` for the corresponding files in `fidelity/styles/`. Pass one pointer/length pair to `milotic_load_css`. Under `--prune`, unused embeds contribute no stylesheet bytes. `bare.css` strips authored chrome without overriding built-in tokens, intentionally exposing residual procedural paint as a diagnostic.
 
+### Desktop gallery
+
+With Jirachi's catalog at `../jirachi/specimens/catalog.json` (or pass `--catalog`), run:
+
+```sh
+make jirachi-gallery
+build/jirachi_gallery --css fidelity/styles/breeze.css
+build/jirachi_gallery --css fidelity/styles/luna.css
+```
+
+The gallery recognizes these stylesheet filenames and chooses the corresponding KDE or Win32 host preset unless `--policy` overrides it. The gallery owns the single draggable caption and the toolbar below it. **Examples** opens the catalog; the native layouts start with that sidebar closed. `--specimen files`, `settings` and `editor` use the embedded compositions in `tools/gallery/breeze/` (Dolphin, System Settings, Kate) and `tools/gallery/luna/` (Explorer, Display Properties, Notepad). These are interactive design specimens, not working file managers or editors. Other pages reuse the shared catalog documents without a second set of window controls.
+
+The visual targets are [Plasma 6.3 Breeze metrics](https://github.com/KDE/breeze/blob/Plasma/6.3/kstyle/breezemetrics.h), [Breeze Light colors](https://github.com/KDE/breeze/blob/Plasma/6.3/colors/BreezeLight.colors) and the [Windows XP Visual Guidelines](https://ia801607.us.archive.org/20/items/XPGuidelines/GUIXP.pdf). Folder illustrations are original VEX. The gallery uses the configured GLYF fonts and VPK icons, not proprietary system assets. Luna's dark palette is an adaptation, not a shipping XP scheme. `make verify-gallery` uses Chai (`CHAI_BIN=...` to override) to check the rendered compositions, not native OS reference images.
+
+### Shared-tree comparisons
+
 From the repository root, `make compare-styles` compares Bare, Breeze and Luna under Pantheon against `fidelity/baselines/pantheon-default.json`, and varies host policy across KDE, macOS and Win32. For another reference manifest, use `--css STYLE --compare MANIFEST`. `make verify-baseline` verifies the 13/13 Jirachi v0.1.0 baseline, and `make test-phase3` runs the generality, production-style, destructive, and host-policy tests.
 
 **Intentional differences:** `.linked` still collapses shared borders in horizontal groups, and header tinting remains opt-in through `header_tint_active`. Neither behavior is selected by stylesheet filename.

@@ -1,0 +1,46 @@
+<window title="Home - Dolphin" class="dolphin">
+  <nav class="tool-bar" aria-label="Navigation">
+    <button class="flat icon-btn" icon="go-previous-symbolic" aria-label="Back"/>
+    <button class="flat icon-btn" icon="go-next-symbolic" aria-label="Forward" disabled="true"/>
+    <box class="location"><button class="flat" icon="go-home-symbolic">Home</button><icon name="pan-end-symbolic" size="12"/></box>
+    <button class="flat icon-btn" icon="view-grid-symbolic" aria-label="Icons"/>
+    <button class="flat icon-btn" icon="view-list-symbolic" checked="true" aria-label="Details"/>
+    <box class="tool-divider"/>
+    <button class="flat icon-btn" icon="edit-find-symbolic" aria-label="Search"/>
+    <button class="flat icon-btn" icon="open-menu-symbolic" aria-label="Menu"/>
+  </nav>
+  <split position="186">
+    <scroll class="sidebar">
+      <label class="places-title">Places</label>
+      <list aria-label="Places">
+        <box checked="true"><icon name="go-home-symbolic"/><label>Home</label></box>
+        <box><icon name="computer-symbolic"/><label>Desktop</label></box>
+        <box><icon name="folder-documents-symbolic"/><label>Documents</label></box>
+        <box><icon name="folder-download-symbolic"/><label>Downloads</label></box>
+        <box><icon name="folder-pictures-symbolic"/><label>Pictures</label></box>
+        <box><icon name="user-trash-symbolic"/><label>Trash</label></box>
+      </list>
+      <label class="places-title">Remote</label>
+      <list><box><icon name="network-wired-symbolic"/><label>Network</label></box></list>
+      <label class="places-title">Devices</label>
+      <list><box><icon name="drive-harddisk-symbolic"/><label>System</label></box></list>
+    </scroll>
+    <main class="view">
+      <box class="details-head"><label class="grow-col">Name</label><label class="size">Size</label><label class="date">Modified</label></box>
+      <scroll>
+        <list class="details" aria-label="Home directory">
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Desktop</label><label class="size">2 items</label><label class="date">Today, 09:42</label></box>
+          <box checked="true"><vector src="folder" width="16" height="16"/><label class="grow-col">Documents</label><label class="size">18 items</label><label class="date">Today, 10:21</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Downloads</label><label class="size">5 items</label><label class="date">Yesterday, 17:02</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Music</label><label class="size">26 items</label><label class="date">Dec 29, 2026</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Pictures</label><label class="size">82 items</label><label class="date">Dec 28, 2026</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Public</label><label class="size">Empty</label><label class="date">Dec 20, 2026</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Templates</label><label class="size">3 items</label><label class="date">Dec 14, 2026</label></box>
+          <box><vector src="folder" width="16" height="16"/><label class="grow-col">Videos</label><label class="size">7 items</label><label class="date">Nov 16, 2026</label></box>
+          <box><icon name="text-x-generic-symbolic"/><label class="grow-col">notes.txt</label><label class="size">2.4 KiB</label><label class="date">Today, 10:18</label></box>
+        </list>
+      </scroll>
+      <footer class="status-bar"><label class="grow-col">Documents (folder)</label><slider aria-label="Icon size" value="24"/><label>48.6 GiB free</label></footer>
+    </main>
+  </split>
+</window>

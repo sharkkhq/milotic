@@ -1,0 +1,53 @@
+vex 1
+canvas 48 48
+linear spine 5 6 31 32
+    stop 0 #FFEC9C
+    stop 0.35 #FFCB52
+    stop 1 #CD7916
+end
+linear face 11 14 28 40
+    stop 0 #FFFCCC
+    stop 0.35 #FFE895
+    stop 0.8 #FFD458
+    stop 1 #F6AF33
+end
+fill #77430733
+roundrect 3 36 41 7 3
+fill @spine
+stroke #A86215
+width 1
+join round
+path
+    move 3 40
+    line 3 8
+    line 14 5
+    line 20 8
+    line 38 4
+    line 39 32
+    close
+end
+fill #FFFDF2
+stroke #AE9E70
+path
+    move 5 36
+    line 6 14
+    line 39 8
+    line 40 27
+    close
+end
+fill @face
+stroke #BC7F19
+path
+    move 3 40
+    line 10 17
+    line 45 12
+    line 39 36
+    close
+end
+fill none
+stroke #FFFFDD
+path
+    move 5 38
+    line 11 18
+    line 44 13
+end

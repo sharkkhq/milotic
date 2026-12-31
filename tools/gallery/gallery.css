@@ -1,0 +1,67 @@
+/* Only the gallery owns these controls. Specimens have a separate cascade. */
+.gallery-caption { shrink: 0; }
+.gallery-caption > icon, .gallery-caption > vector { pointer-events: none; }
+.gallery-client { direction: column; grow: 1; width: 100%; min-width: 0; }
+.gallery-bar {
+    direction: row; align: center; wrap: wrap; shrink: 0; width: 100%; min-width: 0;
+    padding: 5pt 8pt; gap: 6pt;
+    background: @window-bg; border-bottom: 1pt @border-subtle;
+}
+.gallery-group { direction: row; align: center; gap: 2pt; shrink: 0; }
+.gallery-group > button, .gallery-bar > button {
+    min-width: 0; min-height: 26pt; padding: 3pt 7pt;
+}
+.gallery-group > button:checked, .gallery-bar > button:checked {
+    background: @accent-bg; border: 1pt @accent-border; color: @text-primary;
+}
+.gallery-spacer { grow: 1; }
+.gallery-bar > .swatches { gap: 1pt; }
+.swatches > button.swatch {
+    width: 23pt; height: 23pt; min-height: 0; padding: 3pt; border-radius: 4pt;
+    background: transparent; border: 1pt transparent; inner-highlight: none; shadow: none;
+}
+.swatches > button.swatch:hover { border: 1pt @border-strong; }
+.swatches > button.swatch:checked, .swatches > button.swatch:focus { border: 1pt @text-primary; }
+.swatch > box { width: 15pt; height: 15pt; border-radius: 8pt; pointer-events: none; }
+.swatch-0 { background: #3689E6; }
+.swatch-1 { background: #A56DE2; }
+.swatch-2 { background: #DE3E80; }
+.swatch-3 { background: #C6262E; }
+.swatch-4 { background: #F37329; }
+.swatch-5 { background: #F9C440; }
+.swatch-6 { background: #68B723; }
+.swatch-7 { background: #485A6C; }
+.gallery-body { direction: row; grow: 1; }
+.gallery-sidebar { width: 212pt; shrink: 0; padding: 8pt; gap: 4pt; }
+.gallery-list { direction: column; gap: 2pt; }
+.gallery-list > button { justify: start; text-align: start; padding: 4pt 8pt; }
+.gallery-list > button:checked { background: @accent-bg; color: @text-primary; border: 1pt @accent-border; }
+.gallery-preview-slot { grow: 1; background: @window-bg; }
+
+/* Plasma uses a continuous header area down to the first view separator. */
+.breeze .gallery-bar { background: @header-bg; padding: 4pt 8pt 6pt 8pt; }
+.breeze .gallery-bar:backdrop { background: @header-backdrop-bg; }
+.breeze .gallery-sidebar { background: @window-bg; padding: 6pt; }
+.breeze .gallery-group > button { min-height: 28pt; }
+.breeze .swatches > button.swatch { min-height: 0; }
+
+/* The short cap and lower lip bound the long plastic face of an XP caption. */
+@color gallery-trim light-dark(#0041CC, #15181D);
+@color gallery-glint light-dark(#4894FF, #788294);
+window.luna { background: transparent; }
+.luna .caption-cap { height: 4pt; border-radius: 4pt 4pt 0pt 0pt; background: linear-gradient(vertical, @gallery-trim, @gallery-glint); }
+.luna .caption-cap:backdrop { background: @header-backdrop-bg; }
+.luna .gallery-caption { height: 26pt; min-height: 26pt; padding: 0pt 5pt; inner-highlight: none; }
+.luna .gallery-client { border: 4pt @header-bg; border-top: none; background: @window-bg; }
+.luna .gallery-client:backdrop { border: 4pt @header-backdrop-bg; border-top: none; }
+.luna .gallery-bar { padding: 3pt 5pt; gap: 4pt; border-bottom: 1pt @entry-inset-shadow; }
+.luna .gallery-bar > button, .luna .gallery-group > button { min-height: 23pt; padding: 2pt 6pt; }
+.luna .gallery-bar > button.flat, .luna .gallery-group > button.flat { border-radius: 2pt; }
+.luna .gallery-group > button.flat:checked { inner-highlight: 1pt @entry-inset-shadow; }
+.luna .swatches > button.swatch { padding: 3pt; border-radius: 2pt; }
+.luna .swatch > box { border-radius: 1pt; }
+.luna .gallery-sidebar { padding: 10pt; }
+.luna .gallery-list { background: @sidebar-bg; border: 1pt @view-bg; gap: 0; padding: 4pt; }
+.luna .gallery-list > button.flat { color: @accent-text; background: transparent; }
+.luna .gallery-list > button.flat:hover { color: @accent-focus; }
+.luna .gallery-list > button.flat:checked { color: @accent-on-fill; background: @accent; border: 1pt @accent; }

@@ -1,0 +1,22 @@
+<window title="Display Properties" class="properties">
+  <scroll>
+    <main class="property-sheet">
+      <nav class="tab-bar" aria-label="Display Properties">
+        <button class="tab">Themes</button><button class="tab">Desktop</button><button class="tab">Screen Saver</button><button class="tab active">Appearance</button><button class="tab">Settings</button>
+      </nav>
+      <section class="property-page">
+        <box class="desktop-sample" aria-label="Sample desktop">
+          <box class="sample-window">
+            <label class="sample-caption">Active Window</label>
+            <box class="menu-bar"><label>File</label><label>Edit</label><label>View</label></box>
+            <box class="view"><label>Window Text</label><label class="sample-selection">Selected Items</label></box>
+          </box>
+        </box>
+        <box class="property-row"><box class="property-field"><label>Windows and buttons:</label><button class="choice"><label class="grow-col">Windows XP style</label><icon name="pan-down-symbolic"/></button></box></box>
+        <box class="property-row"><box class="property-field"><label>Color scheme:</label><button class="choice"><label class="grow-col">Default (blue)</label><icon name="pan-down-symbolic"/></button></box><button>Effects...</button></box>
+        <box class="property-row"><box class="property-field"><label>Font size:</label><button class="choice"><label class="grow-col">Normal</label><icon name="pan-down-symbolic"/></button></box><button>Advanced</button></box>
+      </section>
+      <footer class="property-actions"><button class="suggested-action">OK</button><button>Cancel</button><button disabled="true">Apply</button></footer>
+    </main>
+  </scroll>
+</window>

@@ -1,0 +1,83 @@
+/* An embedded window can keep its commands but never repeats the outer caption. */
+window > header-bar {
+    background: @window-bg; color: @text-primary; border-bottom: 1pt @border-subtle;
+    inner-highlight: none; shadow: none; font-weight: regular;
+}
+window > header-bar > button.flat, window > header-bar > label { color: @text-primary; }
+
+/* Dolphin */
+.location { direction: row; align: center; grow: 1; }
+.dolphin .location { padding: 0pt 4pt; gap: 2pt; }
+.places-title { font-weight: bold; padding: 10pt 8pt 3pt 8pt; }
+.dolphin .sidebar list-box { padding: 0; }
+.dolphin .sidebar list-box > box { min-height: 27pt; padding: 3pt 8pt; }
+.details-head, .details > box { direction: row; align: center; padding: 2pt 8pt; gap: 8pt; min-height: 24pt; }
+.details-head { background: @window-bg; border-bottom: 1pt @border-subtle; }
+.details { gap: 0; padding: 2pt; }
+.details > box { border-radius: 3pt; }
+.details > box > icon { color: @text-secondary; }
+.details-head .size, .details .size { width: 21%; max-width: 90pt; text-align: end; text-overflow: ellipsis; }
+.details-head .date, .details .date { width: 32%; max-width: 150pt; padding: 0pt 6pt; text-overflow: ellipsis; }
+.details .grow-col { text-overflow: ellipsis; }
+.details-head .date, .details-head .size { border-left: 1pt @border-subtle; }
+
+/* System Settings */
+.quick-settings { gap: 9pt; padding: 14pt 24pt; width: 100%; max-width: 600pt; }
+.system-settings .sidebar { gap: 6pt; }
+.system-settings .sidebar list-box { padding: 0; }
+.scheme { direction: column; gap: 5pt; padding: 6pt; }
+.scheme:checked { background: @accent-bg; border: 1pt @accent; }
+.sample { width: 140pt; height: 76pt; border-radius: 3pt; padding: 9pt 14pt 0pt 14pt; background: linear-gradient(horizontal, #19568D, #47BEB4); gap: 9pt; }
+.sample > box { height: 52pt; border-top: 11pt #DEE0E2; border-radius: 3pt; background: #FFFFFF; }
+.night .sample { background: linear-gradient(horizontal, #162D50, #69568C); }
+.night .sample > box { background: #1B1E20; border-top: 11pt #31363B; }
+.sample > box.sample-panel { height: 6pt; border: none; }
+
+/* Kate */
+.code { display: grid; grid-columns: 44pt 1fr; font-family: mono; font-size: 14pt; }
+.code > label { padding: 1pt 6pt; }
+.code .line-number { text-align: end; background: @window-bg; color: @text-secondary; border-right: 1pt @border-subtle; }
+.code .current-line { background: @accent-bg; }
+
+/* Explorer task pane, address bar and large icons */
+.explorer .location { height: 22pt; gap: 4pt; background: @view-bg; border: 1pt @border-strong; padding: 1pt 3pt; }
+.nav-disc, .go-disc { align: center; justify: center; background: linear-gradient(vertical, #A3E27E, #43A21A); color: #FFFFFF; border: 1pt #388218; inner-highlight: 1pt #D9FFBB; }
+.nav-disc { width: 24pt; height: 24pt; border-radius: 12pt; }
+.go-disc { width: 18pt; height: 18pt; border-radius: 3pt; }
+.explorer-body { direction: row; grow: 1; }
+.tasks { width: 196pt; grow: 0; shrink: 0; padding: 12pt; gap: 0; }
+.tasks button.task-heading {
+    justify: between; gap: 2pt; padding: 3pt 6pt 3pt 9pt; border: none; border-radius: 4pt 4pt 0pt 0pt;
+    background: linear-gradient(horizontal, @view-bg, @sidebar-bg);
+}
+.tasks button.task-heading:checked, .tasks .task-body { margin: 0pt 0pt 12pt 0pt; }
+.tasks button.task-heading > label { font-weight: bold; }
+.task-heading > .expand, .task-heading:checked > .collapse { display: none; }
+.task-heading:checked > .expand { display: flex; }
+.tasks button.task-heading > icon { width: 18pt; height: 18pt; padding: 2pt; background: @view-bg; border-radius: 9pt; }
+.tasks .task-body > button.flat { justify: start; text-align: start; padding: 1pt 3pt; }
+.task-body > label { color: @text-primary; padding: 2pt; }
+.task-body > .task-name { font-weight: bold; }
+.tiles { width: 100%; min-width: 0; direction: row; wrap: wrap; align: start; padding: 8pt; gap: 6pt; }
+.tiles > button.tile { direction: column; justify: start; width: 100pt; height: 78pt; padding: 4pt 2pt; gap: 4pt; }
+.tiles > button.tile > label { text-align: center; }
+.tiles > button.tile:focus { background: @accent-bg; }
+
+/* Display Properties */
+.properties > scroll { align: center; }
+.property-sheet { width: 410pt; max-width: 100%; padding: 10pt; }
+.property-page { background: @card-bg-top; border: 1pt @border-strong; padding: 12pt; gap: 9pt; }
+.desktop-sample { background: #004E98; padding: 20pt 36pt; border: 1pt @entry-inset-shadow; }
+.sample-window { background: @window-bg; border: 3pt @header-bg; border-radius: 6pt 6pt 0pt 0pt; }
+.sample-window > .menu-bar { gap: 12pt; padding: 2pt 4pt; }
+.sample-caption { background: linear-gradient(vertical, @header-bg-top, @header-bg-bottom); padding: 4pt; color: #FFFFFF; font-size: 13pt; font-weight: bold; }
+.sample-window > .view { padding: 4pt; height: 64pt; }
+.sample-selection { background: @accent; color: @accent-on-fill; width: 90pt; }
+.property-row { direction: row; align: end; justify: between; gap: 8pt; }
+.property-field { width: 64%; gap: 3pt; }
+button.choice { background: @view-bg; min-width: 0; min-height: 21pt; padding: 1pt 3pt; border: 1pt @border-strong; border-radius: 0; inner-highlight: none; }
+.property-actions { direction: row; justify: end; gap: 6pt; padding: 10pt 0pt; }
+
+/* Notepad */
+.notepad .paper { padding: 2pt 4pt; border: 1pt @border-strong; }
+.notepad .paper > label { font-size: 13pt; }

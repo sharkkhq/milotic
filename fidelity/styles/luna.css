@@ -68,7 +68,7 @@
 @color success-bg               light-dark(#E3F2DB, #283F2B);
 @color success-text             light-dark(#1C6B1C, #8EDB87);
 @color success-border           light-dark(#3C9A3C, #46B946);
-@color glass-bg                 light-dark(#ECE9D8D1, #2B2E33D1);
+@color glass-bg                 light-dark(#F7F6F0, #33373D);
 @color glass-border             light-dark(#D0D0BF, #505762);
 @color glass-highlight          light-dark(#FFFFFF, #626A76);
 @color glass-control-bg         light-dark(#003C741A, #FFFFFF17);
@@ -89,7 +89,7 @@
 @color xp-task-heading          light-dark(#003399, #8CB8FF);
 @color xp-balloon-border        light-dark(#000000, #000000);
 @color xp-progress              #28C828;
-@color xp-title-highlight       light-dark(#7BB8FF, #788294);
+@color xp-title-highlight       light-dark(#4894FF, #788294);
 @color xp-sidebar-border        light-dark(#4E66B8, #596270);
 @color xp-indicator-border      light-dark(#1C5180, #6A84A8);
 @color xp-slider-border         light-dark(#8F8B7E, #596270);
@@ -114,7 +114,7 @@ scroll-view { display: flex; direction: column; overflow: scroll; grow: 1; }
 stack, overlay { grow: 1; }
 .view { background: @view-bg; }
 .card { background: @window-bg; border: 1pt @border-subtle; border-radius: 4pt; padding: 10pt; gap: 6pt; shadow: none; }
-.glass { backdrop-filter: blur(16pt) saturate(110%); background: @glass-bg; border: 1pt @glass-border; border-radius: 4pt; inner-highlight: 1pt @glass-highlight; shadow: 0pt 4pt 12pt @shadow-elevated; }
+.glass { background: @glass-bg; border: 1pt @border-strong; border-radius: 2pt; inner-highlight: 1pt @glass-highlight; shadow: 2pt 2pt 3pt @shadow-elevated; }
 .sidebar { background: linear-gradient(vertical, @sidebar-bg-top, @sidebar-bg-bottom); color: #FFFFFF; padding: 6pt; gap: 3pt; border-right: 1pt @xp-sidebar-border; }
 .sidebar.glass { background: @glass-bg; color: @text-primary; border: none; inner-highlight: none; shadow: none; border-radius: 0pt; }
 .separator { height: 1pt; background: @border-subtle; shadow: 0pt 1pt 0pt @catch-light; margin: 6pt 0pt; }
@@ -253,7 +253,7 @@ icon { align: center; justify: center; shrink: 0; }
 .prefs-sidebar { display: flex; direction: column; width: 196pt; min-width: 180pt; shrink: 0; padding: 10pt 8pt; gap: 6pt; border-right: 1pt @xp-sidebar-border; }
 .sidebar-heading { font-size: 10pt; font-weight: bold; color: @xp-task-heading; padding: 4pt 8pt 2pt 8pt; }
 
-.sidebar > label, .task-heading {
+.sidebar > label {
     background: linear-gradient(horizontal, @view-bg, @sidebar-bg);
     border-radius: 4pt 4pt 0pt 0pt; padding: 5pt 10pt;
     color: @accent-text; font-weight: bold;

@@ -260,7 +260,8 @@ $(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INP
 
 style-fidelity: $(BUILD_DIR)/style_fidelity
 
-$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
+GALLERY_ASSETS := $(wildcard tools/gallery/*.css tools/gallery/*/*.uiml tools/gallery/*/*.vex)
+$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(GALLERY_ASSETS) $(HYDRO_SRCS) $(CORE_INPUTS) $(EMBEDDED_ASSETS)
 	@mkdir -p $(BUILD_DIR)
 	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/jirachi_gallery.hydro
 	@chmod +x $@
@@ -268,11 +269,13 @@ $(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(HYDRO_SRCS) $(CORE_I
 jirachi-gallery: $(BUILD_DIR)/jirachi_gallery
 
 JIRACHI_CATALOG ?= ../jirachi/specimens/catalog.json
+CHAI_BIN ?= chai
 
 verify-gallery: $(BUILD_DIR)/jirachi_gallery
 	@test -f "$(JIRACHI_CATALOG)" || (echo "[FAIL] Jirachi catalog not found at $(JIRACHI_CATALOG)" >&2; exit 1)
 	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen controls --theme light --accent blue --headless-ppm "$(BUILD_DIR)/gallery_controls_light.ppm"
 	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen emerald-shell --theme dark --accent purple --backdrop 1 --reduce-motion 1 --headless-ppm "$(BUILD_DIR)/gallery_emerald_dark.ppm"
+	"$(CHAI_BIN)" tests/gallery.py "$(abspath $(BUILD_DIR))" "$(JIRACHI_CATALOG)" "$(SAPPHIRE_ROOT)/std/font/fonts.glyf"
 
 capture-baseline: $(BUILD_DIR)/style_fidelity
 	@mkdir -p fidelity/baselines
