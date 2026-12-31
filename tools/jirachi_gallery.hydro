@@ -1183,7 +1183,19 @@ function run_interactive(st: *GalleryState): i64
 		if cw > 0 and (wait_ns == 0 or cw < wait_ns) then
 			wait_ns = cw
 		end
-		oswin.wait_events(&win, wait_ns)
+		local wrc: i64 = oswin.wait_events(&win, wait_ns)
+		if wrc == wabi.WIN_ECLOSED then
+			st.running = 0
+			break
+		end
+		if oswin.pump(&win) == wabi.WIN_ECLOSED then
+			st.running = 0
+			break
+		end
+		oswin.check_resize(&win, 4096, 4096)
+		if wait_ns > 0 then
+			st.need_present = 1
+		end
 
 		local iev: wabi.InputEvent
 		while oswin.next_event(&win, &iev) > 0 do
