@@ -7,7 +7,7 @@ import "../milotic.hydro" as milotic
 import "../signals.hydro" as signals
 import "../script/bridge_core.hydro" as score
 import "chai/lib.asm" as chai
-import "chai/core.asm" as ccore
+import "src/core.hydro" as ccore
 import "chai/rt.asm" as crt
 
 region text

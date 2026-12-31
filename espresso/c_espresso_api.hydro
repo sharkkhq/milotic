@@ -4,8 +4,8 @@
 module_version 1, 0, 0
 
 import "espresso/lib.asm" as espr
-import "espresso/core.asm" as ecore
-import "espresso/obj.asm" as eobj
+import "src/core.hydro" as ecore
+import "src/obj.hydro" as eobj
 import "../script/milotic_ext.asm" as mext
 import "./bridge.hydro" as ebridge
 

@@ -5,10 +5,10 @@
 module_version 1, 0, 0
 
 import "espresso/lib.asm" as espr
-import "espresso/core.asm" as ecore
+import "src/core.hydro" as ecore
 import "espresso/rt.asm" as ert
-import "espresso/str.asm" as estr
-import "espresso/obj.asm" as eobj
+import "src/str.hydro" as estr
+import "src/obj.hydro" as eobj
 import "../script/milotic_ext.asm" as mext
 
 // Host action bitmask flags & drained action kinds (wire-compatible with MiloticKahluaAction)

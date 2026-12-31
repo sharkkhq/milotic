@@ -11,7 +11,7 @@ import "../c_api.hydro" as capi
 import "../script/bridge_core.hydro" as score
 import "./bridge.hydro" as cbridge
 import "chai/lib.asm" as chai
-import "chai/core.asm" as ccore
+import "src/core.hydro" as ccore
 
 export const DEF_CHAI_HEAP_BYTES: u64 = 2097152  // 2 MiB isolated Chai Python heap
 export const DEF_INIT_FUEL: u64      = 2000000

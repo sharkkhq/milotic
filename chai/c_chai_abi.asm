@@ -8,13 +8,15 @@ import "std/arch/cpu.asm" as scpu
 import "std/image/png.hydro" as png
 import "std/compress/deflate.hydro" as deflate
 import "std/mem_simd.hydro" as spmem
-import "std/draw2d/blit.hydro" as blit
-import "../simd_ops.asm" as simd_ops
+import "std/bifrost/surface.hydro" as blit
+import "std/bifrost/drivers/cpu_pixel.hydro" as px
+import "std/bifrost/drivers/cpu_pixel_dispatch.hydro" as pxdisp
+import "../simd_ops.hydro" as simd_ops
 import "std/math/fixed.hydro" as math
-import "../ui_color.asm" as color
-import "../ui_motion.asm" as motion
-import "../ui_surface.asm" as surf
-import "../ui_effects.asm" as effects
+import "../ui_color.hydro" as color
+import "../ui_motion.hydro" as motion
+import "../ui_surface.hydro" as surf
+import "../ui_effects.hydro" as effects
 import "std/font/glyf.hydro" as font
 import "std/hash/crc32c.hydro" as crc32c
 import "std/vex/vex.hydro" as vec
@@ -462,12 +464,13 @@ end
     align 4
     emit spmem.text
     align 4
-    emit simd_ops.text
+    emit px.text
     if_arch x86_64
-        emit simd_ops.text_dispatch
-        emit simd_ops.text_avx2
+        emit px.text_avx2
     end
-    emit simd_ops.rodata
+    emit pxdisp.text
+    emit simd_ops.text
+    emit px.rodata
     align 4
     emit blit.text
     align 4

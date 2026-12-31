@@ -23,7 +23,7 @@ sdk_e:
 scr_s:      incbin "desktop_app.kbc"
 scr_e:
 align 16
-fonts_s:    emit font.default_pack
+fonts_s:    incbin "std/font/fonts.glyf"
 fonts_e:
 
 emit spine.rodata
