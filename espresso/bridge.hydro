@@ -1,5 +1,5 @@
 // espresso/bridge.hydro — Decoupled Milotic UI Bridge for Espresso (ECMAScript ES2025)
-// Calls Milotic purely through `script/milotic_ext.asm` C ABI so `milotic_espresso_bridge.o`
+// Calls Milotic purely through `script/milotic_ext.hydro` C ABI so `milotic_espresso_bridge.o`
 // links cleanly with `milotic.o` (zero code duplication, zero single-TU symbol cap).
 
 module_version 1, 0, 0
@@ -9,7 +9,7 @@ import "src/core.hydro" as ecore
 import "espresso/rt.asm" as ert
 import "src/str.hydro" as estr
 import "src/obj.hydro" as eobj
-import "../script/milotic_ext.asm" as mext
+import "../script/milotic_ext.hydro" as mext
 
 // Host action bitmask flags & drained action kinds (wire-compatible with MiloticKahluaAction)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -281,7 +281,7 @@ region text
 		if ecore.val_is_str(v) then
 			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
 			if (p as u64) == 0 then return -1 end
-			local nid: i32 = mext.th_find(ui as *const u8, p as *const u8, l)
+			local nid: i32 = mext.milotic_find(ui as *const u8, p as *const u8, l)
 			ecore.raw_free(vm, p)
 			return nid
 		end
@@ -313,7 +313,7 @@ region text
 			spec.id_len = il
 			spec.classes = cp as *const u8
 			spec.classes_len = cl
-			nid = mext.th_add_styled_node(ui, pid, tag, &spec)
+			nid = mext.milotic_add_styled_node(ui, pid, tag, &spec)
 		end
 		if (ip as u64) ~= 0 then ecore.raw_free(vm, ip) end
 		if (cp as u64) ~= 0 then ecore.raw_free(vm, cp) end
@@ -330,7 +330,7 @@ region text
 		if vm.has_exception ~= 0 or not ecore.val_is_str(v) then return end
 		local p, l = str_val_to_utf8(vm, v)
 		if (p as u64) ~= 0 then
-			mext.th_set_handler(ui, nid, mext.th_handler_slot(key, len), p as *const u8, l)
+			mext.milotic_set_handler(ui, nid, mext.milotic_handler_slot(key, len), p as *const u8, l)
 			ecore.raw_free(vm, p)
 		end
 	end
@@ -343,32 +343,32 @@ region text
 		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
 			local p, l = val_to_utf8(vm, v)
 			if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "icon")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if ecore.val_is_str(v) then
 			local p, l = str_val_to_utf8(vm, v)
-			if (p as u64) ~= 0 then mext.th_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "value")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
 			if ecore.val_is_number(v) then
 				local iv, ok = eobj.val_to_int32(vm, v)
-				if ok then mext.th_set_value(ui, nid, iv) end
+				if ok then mext.milotic_set_value(ui, nid, iv) end
 			else
 				local p, l = val_to_utf8(vm, v)
 				if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-				if (p as u64) ~= 0 then mext.th_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+				if (p as u64) ~= 0 then mext.milotic_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			end
 		end
 		v = get_obj_prop(vm, o, "checked")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		if v ~= ecore.VAL_UNDEFINED then mext.th_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
+		if v ~= ecore.VAL_UNDEFINED then mext.milotic_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
 		v = get_obj_prop(vm, o, "disabled")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		if v ~= ecore.VAL_UNDEFINED then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
+		if v ~= ecore.VAL_UNDEFINED then mext.milotic_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
 		apply_handler_prop(vm, ui, o, nid, "on_click", 8)
 		apply_handler_prop(vm, ui, o, nid, "on_change", 9)
 		apply_handler_prop(vm, ui, o, nid, "on_toggle", 9)
@@ -412,8 +412,8 @@ region text
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
 			if vm.has_exception ~= 0 then return ecore.VAL_UNDEFINED end
-			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p)
-			else mext.th_set_text(ui, nid, "", 0) end
+			if (p as u64) ~= 0 then mext.milotic_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p)
+			else mext.milotic_set_text(ui, nid, "", 0) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_VALUE then
@@ -422,23 +422,23 @@ region text
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			if ecore.val_is_number(argv[1]) then
 				local iv, ok = eobj.val_to_int32(vm, argv[1])
-				if ok then mext.th_set_value(ui, nid, iv) end
+				if ok then mext.milotic_set_value(ui, nid, iv) end
 			else
 				local p, l = val_to_utf8(vm, argv[1])
-				if (p as u64) ~= 0 then mext.th_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+				if (p as u64) ~= 0 then mext.milotic_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_CHECKED then
 			if argc < 2 then return ecore.VAL_UNDEFINED end
 			local nid: i32 = resolve_node(vm, ui, argv[0])
-			if nid >= 0 then mext.th_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
+			if nid >= 0 then mext.milotic_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_DISABLED then
 			if argc < 2 then return ecore.VAL_UNDEFINED end
 			local nid: i32 = resolve_node(vm, ui, argv[0])
-			if nid >= 0 then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
+			if nid >= 0 then mext.milotic_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_ICON then
@@ -446,7 +446,7 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
-			if (p as u64) ~= 0 then mext.th_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_ADD_CLASS then
@@ -454,7 +454,7 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
-			if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_REMOVE_CLASS then
@@ -462,7 +462,7 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
-			if (p as u64) ~= 0 then mext.th_remove_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_remove_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_CLASS then
@@ -471,8 +471,8 @@ region text
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
 			if (p as u64) ~= 0 then
-				if eobj.val_to_boolean(argv[2]) then mext.th_add_class(ui, nid, p as *const u8, l)
-				else mext.th_remove_class(ui, nid, p as *const u8, l) end
+				if eobj.val_to_boolean(argv[2]) then mext.milotic_add_class(ui, nid, p as *const u8, l)
+				else mext.milotic_remove_class(ui, nid, p as *const u8, l) end
 				ecore.raw_free(vm, p)
 			end
 			return ecore.VAL_UNDEFINED
@@ -482,13 +482,13 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
-			if (p as u64) ~= 0 then mext.th_set_active_child(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			if (p as u64) ~= 0 then mext.milotic_set_active_child(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_CLEAR then
 			if argc < 1 then return ecore.VAL_UNDEFINED end
 			local nid: i32 = resolve_node(vm, ui, argv[0])
-			if nid >= 0 then mext.th_clear_children(ui, nid) end
+			if nid >= 0 then mext.milotic_clear_children(ui, nid) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_ADD then
@@ -501,7 +501,7 @@ region text
 				if vm.has_exception ~= 0 or not ecore.val_is_str(tv) then return ecore.VAL_NULL end
 				local tp, tl = str_val_to_utf8(vm, tv)
 				if (tp as u64) == 0 then return ecore.VAL_NULL end
-				local tag: u32 = mext.th_lookup_tag(tp as *const u8, tl)
+				local tag: u32 = mext.milotic_lookup_tag(tp as *const u8, tl)
 				local is_input: bool = tag ~= 0 and bytes_eq(tp as *const u8, tl, "input", 5)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
@@ -515,7 +515,7 @@ region text
 							if (itp as u64) ~= 0 then ecore.raw_free(vm, itp) end
 							return ecore.VAL_NULL
 						end
-						local itag: u32 = mext.th_input_tag(itp as *const u8, itl)
+						local itag: u32 = mext.milotic_input_tag(itp as *const u8, itl)
 						ecore.raw_free(vm, itp)
 						if itag == 0 then return ecore.VAL_NULL end
 						tag = itag
@@ -535,7 +535,7 @@ region text
 			elseif ecore.val_is_str(argv[1]) then
 				local tp, tl = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[1]))
 				if (tp as u64) == 0 then return ecore.VAL_NULL end
-				local tag: u32 = mext.th_lookup_tag(tp as *const u8, tl)
+				local tag: u32 = mext.milotic_lookup_tag(tp as *const u8, tl)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
 				local idv: u64 = ecore.VAL_UNDEFINED
@@ -546,7 +546,7 @@ region text
 				if nid < 0 then return ecore.VAL_NULL end
 				if argc >= 5 then
 					local p, l = val_to_utf8(vm, argv[4])
-					if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+					if (p as u64) ~= 0 then mext.milotic_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 				end
 				return ecore.val_from_i32(nid)
 			end
@@ -555,7 +555,7 @@ region text
 		elseif fn_id == NAT_UI_FOCUS then
 			if argc < 1 then return ecore.VAL_UNDEFINED end
 			local nid: i32 = resolve_node(vm, ui, argv[0])
-			if nid >= 0 then mext.th_focus(ui, nid) end
+			if nid >= 0 then mext.milotic_focus(ui, nid) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SCROLL_TO then
@@ -563,7 +563,7 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local sy, ok_y = eobj.val_to_int32(vm, argv[1])
-			if ok_y then mext.th_scroll_to(ui, nid, sy) end
+			if ok_y then mext.milotic_scroll_to(ui, nid, sy) end
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SET_HANDLER then
@@ -576,14 +576,14 @@ region text
 				if si >= 0 then slot = si as u32 end
 			else
 				local ep, el = val_to_utf8(vm, argv[1])
-				if (ep as u64) ~= 0 then slot = mext.th_handler_slot(ep as *const u8, el); ecore.raw_free(vm, ep) end
+				if (ep as u64) ~= 0 then slot = mext.milotic_handler_slot(ep as *const u8, el); ecore.raw_free(vm, ep) end
 			end
 			if slot == 0xFFFFFFFF then return ecore.VAL_UNDEFINED end
 			if argc < 3 or argv[2] == ecore.VAL_NULL or argv[2] == ecore.VAL_UNDEFINED then
-				mext.th_set_handler(ui, nid, slot, 0 as *const u8, 0)
+				mext.milotic_set_handler(ui, nid, slot, 0 as *const u8, 0)
 			else
 				local hp, hl = val_to_utf8(vm, argv[2])
-				if (hp as u64) ~= 0 then mext.th_set_handler(ui, nid, slot, hp as *const u8, hl); ecore.raw_free(vm, hp) end
+				if (hp as u64) ~= 0 then mext.milotic_set_handler(ui, nid, slot, hp as *const u8, hl); ecore.raw_free(vm, hp) end
 			end
 			return ecore.VAL_UNDEFINED
 
@@ -601,7 +601,7 @@ region text
 			id_z[c] = 0
 			ecore.raw_free(vm, ip)
 			local vr: mext.MiloticViewportRect
-			if mext.th_get_viewport_rect(ui as *const u8, &id_z[0], &vr) == 0 then return ecore.VAL_NULL end
+			if mext.milotic_get_viewport_rect(ui as *const u8, &id_z[0], &vr) == 0 then return ecore.VAL_NULL end
 
 			local o: *ecore.JsObject = eobj.obj_new(vm, vm.cur_realm.obj_proto)
 			if (o as u64) == 0 then return ecore.VAL_NULL end
@@ -634,7 +634,7 @@ region text
 					end
 				end
 			end
-			mext.th_set_header_scheme(ui, col)
+			mext.milotic_set_header_scheme(ui, col)
 			return ecore.VAL_UNDEFINED
 
 		elseif fn_id == NAT_UI_SHOW_TOAST then
@@ -673,7 +673,7 @@ region text
 				if ok and v >= 32768 and v <= 262144 then st.req_scale_q16 = v as u32 end
 			end
 			st.theme = th; st.accent = ac
-			mext.th_set_appearance(ui, th, ac, 0)
+			mext.milotic_set_appearance(ui, th, ac, 0)
 			st.pending_actions |= ACT_APPEARANCE
 			return ecore.VAL_UNDEFINED
 
@@ -750,8 +750,8 @@ region text
 			end
 			local sv: mext.MiloticValue = { ..0 }
 			local rc: u32 = 0
-			if fn_id == NAT_UI_EVENT_GET then rc = mext.th_event_get(ui as *const u8, np as *const u8, nl, &sv as *u8)
-			else rc = mext.th_state_get(ui, np as *const u8, nl, &sv as *u8) end
+			if fn_id == NAT_UI_EVENT_GET then rc = mext.milotic_event_get(ui as *const u8, np as *const u8, nl, &sv as *u8)
+			else rc = mext.milotic_state_get(ui, np as *const u8, nl, &sv as *u8) end
 			ecore.raw_free(vm, np)
 			if rc ~= 0 or sv.kind == 0 then return ecore.VAL_NULL end
 			if sv.kind == 1 then
@@ -819,7 +819,7 @@ region text
 			else
 				ok_val = false
 			end
-			if ok_val then ok_val = mext.th_state_set(ui, np as *const u8, nl, &sv as *const u8) == 0 end
+			if ok_val then ok_val = mext.milotic_state_set(ui, np as *const u8, nl, &sv as *const u8) == 0 end
 			if (vp as u64) ~= 0 then ecore.raw_free(vm, vp) end
 			ecore.raw_free(vm, np)
 			return ecore.val_from_bool(ok_val)
@@ -828,7 +828,7 @@ region text
 			if argc < 1 or not ecore.val_is_number(argv[0]) then return ecore.val_from_bool(false) end
 			local av, ok_a = eobj.val_to_int32(vm, argv[0])
 			if not ok_a or av < 1 or av > 2 then return ecore.val_from_bool(false) end
-			local rc: u32 = mext.th_event_control(ui, av as u32)
+			local rc: u32 = mext.milotic_event_control(ui, av as u32)
 			return ecore.val_from_bool(rc ~= 0)
 
 		elseif fn_id == NAT_UI_OBSERVE then
@@ -853,7 +853,7 @@ region text
 			spec.deps_len = dl
 			spec.token = 0
 			spec._pad0 = 0
-			local tok: i32 = mext.th_observe(ui, &spec)
+			local tok: i32 = mext.milotic_observe_script(ui, &spec)
 			if (raw_op as u64) ~= 0 then ecore.raw_free(vm, raw_op) end
 			if (raw_dp as u64) ~= 0 then ecore.raw_free(vm, raw_dp) end
 			if tok < 0 then tok = 0 end

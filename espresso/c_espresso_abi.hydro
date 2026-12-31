@@ -1,0 +1,52 @@
+// Espresso bridge only; Milotic UI symbols resolve against milotic.o.
+import "std/scan.hydro" as scan
+import "std/regex/exec.hydro" as regex_exec
+import "./c_espresso_api.hydro" as eapi
+
+export embed sdk_ui_js "sdk_ui.js", align=16
+
+region text, exec, align=16
+	// Keep AArch64 ADR references within range of their lookup tables.
+	emit scan.text
+	emit scan.rodata
+	emit regex_exec.text
+	emit regex_exec.rodata
+
+	export "c" function milotic_espresso_sdk_js(out_len: *u64): *const u8
+		local p, n = sdk_ui_js()
+		if (out_len as u64) ~= 0 then out_len[0] = n as u64 end
+		return p
+	end
+
+	export "c" function milotic_espresso_init(
+		arena: *u8, bytes: u64, limits: *const u8, heap_bytes: u64
+	): *eapi.MiloticEspressoCtx
+		local ctx = eapi.milotic_espresso_init_core(arena, bytes, limits, heap_bytes, eapi.espresso_dispatch_entry as u64)
+		if (ctx as u64) == 0 then return ctx end
+		local p, n = sdk_ui_js()
+		if eapi.milotic_espresso_eval(ctx, p, n as u64, 0) ~= 0 then
+			eapi.milotic_espresso_destroy(ctx)
+			return 0 as *eapi.MiloticEspressoCtx
+		end
+		return ctx
+	end
+end
+
+export "c" milotic_espresso_footprint         = eapi.milotic_espresso_footprint
+export "c" milotic_espresso_destroy           = eapi.milotic_espresso_destroy
+export "c" milotic_espresso_ui                = eapi.milotic_espresso_ui
+export "c" milotic_espresso_set_fuel          = eapi.milotic_espresso_set_fuel
+export "c" milotic_espresso_gc_collect        = eapi.milotic_espresso_gc_collect
+export "c" milotic_espresso_enable_jit        = eapi.milotic_espresso_enable_jit
+export "c" milotic_espresso_eval              = eapi.milotic_espresso_eval
+export "c" milotic_espresso_last_output       = eapi.milotic_espresso_last_output
+export "c" milotic_espresso_pump              = eapi.milotic_espresso_pump
+export "c" milotic_espresso_fire_interval     = eapi.milotic_espresso_fire_interval
+export "c" milotic_espresso_notify_resize     = eapi.milotic_espresso_notify_resize
+export "c" milotic_espresso_notify_appearance = eapi.milotic_espresso_notify_appearance
+export "c" milotic_espresso_supply_clipboard  = eapi.milotic_espresso_supply_clipboard
+export "c" milotic_espresso_dismiss_toast     = eapi.milotic_espresso_dismiss_toast
+export "c" milotic_espresso_poll_action       = eapi.milotic_espresso_poll_action
+export "c" milotic_espresso_tick              = eapi.milotic_espresso_tick
+export "c" milotic_espresso_paint             = eapi.milotic_espresso_paint
+export "c" milotic_espresso_paint_rgba        = eapi.milotic_espresso_paint_rgba
