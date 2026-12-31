@@ -1,0 +1,1509 @@
+// tools/jirachi_gallery.hydro — Pure Hydro Native Milotic Gallery for Jirachi
+//
+// Driven directly by Jirachi's shared specimens/catalog.json and .uiml files.
+// Runs interactively in a native OS window (Wayland/X11/AppKit/Win32 via
+// std/os/window.asm) or deterministically in CI via --headless-ppm.
+// Zero C, zero libc, zero external tools.
+
+module_version 1, 0, 0
+
+import "../c_api.hydro" as capi
+import "../embedded_assets.hydro" as assets
+import "../types.hydro" as mtypes
+import "std/bifrost/pixel.hydro" as bfpixel
+import "std/os/io.hydro" as io
+import "std/os/fs.hydro" as fs
+import "std/os/vm.asm" as vm
+import "std/os/time.asm" as ostime
+import "std/abi/window.asm" as wabi
+import "std/os/window.asm" as oswin
+import "std/str.hydro" as sstr
+import "std/fmt.hydro" as fmt
+import "std/mem.hydro" as smem
+
+const MAX_SPECIMENS: usize = 64
+const SIDEBAR_W: i32 = 248
+const HEADER_H: i32 = 46
+
+struct FileBuf
+	ptr: *u8
+	len: usize
+	cap: usize
+end
+
+struct SpecimenEntry
+	id:       [64]u8
+	title:    [96]u8
+	category: [64]u8
+	uiml:     [160]u8
+	width:    i32
+	height:   i32
+end
+
+struct Catalog
+	items: [MAX_SPECIMENS]SpecimenEntry
+	count: usize
+end
+
+struct GalleryState
+	chrome_arena:  *u8
+	chrome_fp:     usize
+	chrome:        *capi.MiloticCtx
+	preview_arena: *u8
+	preview_fp:    usize
+	preview:       *capi.MiloticCtx
+	fonts:         FileBuf
+	icons:         FileBuf
+	css:           FileBuf
+	uiml_buf:      FileBuf
+	chrome_uiml:   *u8
+	chrome_cap:    usize
+	chrome_len:    usize
+	root_dir:      [512]u8
+	catalog:       Catalog
+	active_idx:    usize
+	theme:         u32
+	accent:        u32
+	backdrop:      u32
+	reduce_motion: u32
+	win_w:         i32
+	win_h:         i32
+	fb_ptr:        *u32
+	fb_cap:        usize
+	prev_ptr:      *u32
+	prev_cap:      usize
+	last_x:        i32
+	last_y:        i32
+	preview_focus: u32
+	drag_target:   u32
+	buttons_held:  u32
+	running:       u32
+	need_present:  u32
+end
+
+region text, exec, align=16
+	emit bfpixel.blur
+
+// ---- Low-level I/O helpers ----
+
+function write_fd_all(fd: *const io.Fd, data: *const u8, len: usize): bool
+	local off: usize = 0
+	while off < len do
+		local st, wrote = io.write(fd, ((data as usize) + off) as *const u8, len - off)
+		if wrote <= 0 then
+			return false
+		end
+		off = off + (wrote as usize)
+	end
+	return true
+end
+
+function out_str(s: *const u8)
+	local fd: io.Fd
+	io.stdout(&fd)
+	write_fd_all(&fd, s, sstr.len(s))
+end
+
+function err_str(s: *const u8)
+	local fd: io.Fd
+	io.stderr(&fd)
+	write_fd_all(&fd, s, sstr.len(s))
+end
+
+function out_i64(v: i64)
+	local buf: [32]u8
+	local n, _ok = fmt.i64_dec(&buf[0], 32, v)
+	local fd: io.Fd
+	io.stdout(&fd)
+	write_fd_all(&fd, &buf[0], n)
+end
+
+function err_u64(v: u64)
+	local buf: [32]u8
+	local n, _ok = fmt.u64_dec(&buf[0], 32, v)
+	local fd: io.Fd
+	io.stderr(&fd)
+	write_fd_all(&fd, &buf[0], n)
+end
+
+function out_hex16(v: u64)
+	local digits: *const u8 = "0123456789abcdef"
+	local buf: [16]u8
+	local i: usize = 0
+	while i < 16 do
+		local shift: u64 = ((15 - i) * 4) as u64
+		buf[i] = digits[((v >> shift) & 15) as usize]
+		i = i + 1
+	end
+	local fd: io.Fd
+	io.stdout(&fd)
+	write_fd_all(&fd, &buf[0], 16)
+end
+
+function write_fs_all(fd: i64, data: *const u8, len: usize): bool
+	local off: usize = 0
+	while off < len do
+		local n: isize = fs.write(fd, ((data as usize) + off) as *const u8, len - off)
+		if n == -4 then
+			continue
+		end
+		if n <= 0 then
+			return false
+		end
+		off = off + (n as usize)
+	end
+	return true
+end
+
+function fs_str(fd: i64, s: *const u8): bool
+	return write_fs_all(fd, s, sstr.len(s))
+end
+
+function fs_i64(fd: i64, v: i64): bool
+	local buf: [32]u8
+	local n, _ok = fmt.i64_dec(&buf[0], 32, v)
+	return write_fs_all(fd, &buf[0], n)
+end
+
+function fnv1a64_bytes(data: *const u8, len: usize): u64
+	local h: u64 = 14695981039346656037
+	local i: usize = 0
+	while i < len do
+		h = h ^ (data[i] as u64)
+		h = h * 1099511628211
+		i = i + 1
+	end
+	return h
+end
+
+function free_file_buf(fb: *FileBuf)
+	if (fb.ptr as usize) ~= 0 and fb.cap > 0 then
+		vm.free(fb.ptr, fb.cap)
+	end
+	fb.ptr = 0 as *u8
+	fb.len = 0
+	fb.cap = 0
+end
+
+function read_file_all(path: *const u8, out: *FileBuf): bool
+	out.ptr = 0 as *u8
+	out.len = 0
+	out.cap = 0
+	local fd: i64 = fs.open_ro(path)
+	if fd < 0 then
+		return false
+	end
+	local cap: usize = 65536
+	local buf: *u8 = vm.alloc_rw(cap)
+	if (buf as usize) == 0 then
+		fs.close(fd)
+		return false
+	end
+	local len: usize = 0
+	while true do
+		if len + 16384 >= cap then
+			local ncap: usize = cap * 2
+			local nbuf: *u8 = vm.alloc_rw(ncap)
+			if (nbuf as usize) == 0 then
+				vm.free(buf, cap)
+				fs.close(fd)
+				return false
+			end
+			smem.copy(nbuf, buf, len)
+			vm.free(buf, cap)
+			buf = nbuf
+			cap = ncap
+		end
+		local n: isize = fs.read(fd, ((buf as usize) + len) as *u8, cap - len - 1)
+		if n == -4 then
+			continue
+		end
+		if n < 0 then
+			vm.free(buf, cap)
+			fs.close(fd)
+			return false
+		end
+		if n == 0 then
+			break
+		end
+		len = len + (n as usize)
+	end
+	fs.close(fd)
+	buf[len] = 0
+	out.ptr = buf
+	out.len = len
+	out.cap = cap
+	return true
+end
+
+function write_ppm_argb(path: *const u8, argb: *const u32, w: i32, h: i32): bool
+	if w <= 0 or h <= 0 then
+		return false
+	end
+	local fd: i64 = fs.open_write_trunc(path)
+	if fd < 0 then
+		return false
+	end
+	if not fs_str(fd, "P6\n") or not fs_i64(fd, w as i64) or not fs_str(fd, " ") or not fs_i64(fd, h as i64) or not fs_str(fd, "\n255\n") then
+		fs.close(fd)
+		return false
+	end
+	local row_bytes: usize = (w as usize) * 3
+	local row: *u8 = vm.alloc_rw(row_bytes)
+	if (row as usize) == 0 then
+		fs.close(fd)
+		return false
+	end
+	local ok: bool = true
+	local y: usize = 0
+	local hu: usize = h as usize
+	local wu: usize = w as usize
+	while y < hu do
+		local x: usize = 0
+		while x < wu do
+			local px: u32 = argb[y * wu + x]
+			row[x * 3 + 0] = ((px >> 16) & 255) as u8
+			row[x * 3 + 1] = ((px >> 8) & 255) as u8
+			row[x * 3 + 2] = (px & 255) as u8
+			x = x + 1
+		end
+		if not write_fs_all(fd, row, row_bytes) then
+			ok = false
+			break
+		end
+		y = y + 1
+	end
+	vm.free(row, row_bytes)
+	if fs.close(fd) < 0 then
+		ok = false
+	end
+	return ok
+end
+
+// ---- CLI argument parsers ----
+
+function parse_pos_i32(s: *const u8, min_v: i32, max_v: i32, out: *i32): bool
+	if (s as usize) == 0 or s[0] == 0 then
+		return false
+	end
+	local acc: i64 = 0
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c < 48 or c > 57 then
+			return false
+		end
+		acc = acc * 10 + ((c - 48) as i64)
+		if acc > (max_v as i64) then
+			return false
+		end
+		i = i + 1
+	end
+	if acc < (min_v as i64) then
+		return false
+	end
+	out[0] = acc as i32
+	return true
+end
+
+function parse_bool01(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "0") or sstr.eq(s, "false") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "1") or sstr.eq(s, "true") then
+		out[0] = 1
+		return true
+	end
+	return false
+end
+
+function parse_theme(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "light") or sstr.eq(s, "Light") or sstr.eq(s, "0") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "dark") or sstr.eq(s, "Dark") or sstr.eq(s, "1") then
+		out[0] = 1
+		return true
+	end
+	return false
+end
+
+function parse_accent(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "blue") or sstr.eq(s, "Blue") or sstr.eq(s, "0") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "purple") or sstr.eq(s, "Purple") or sstr.eq(s, "1") then
+		out[0] = 1
+		return true
+	elseif sstr.eq(s, "pink") or sstr.eq(s, "Pink") or sstr.eq(s, "2") then
+		out[0] = 2
+		return true
+	elseif sstr.eq(s, "red") or sstr.eq(s, "Red") or sstr.eq(s, "3") then
+		out[0] = 3
+		return true
+	elseif sstr.eq(s, "orange") or sstr.eq(s, "Orange") or sstr.eq(s, "4") then
+		out[0] = 4
+		return true
+	elseif sstr.eq(s, "yellow") or sstr.eq(s, "Yellow") or sstr.eq(s, "5") then
+		out[0] = 5
+		return true
+	elseif sstr.eq(s, "green") or sstr.eq(s, "Green") or sstr.eq(s, "6") then
+		out[0] = 6
+		return true
+	elseif sstr.eq(s, "graphite") or sstr.eq(s, "Graphite") or sstr.eq(s, "7") then
+		out[0] = 7
+		return true
+	end
+	return false
+end
+
+// ---- Path helpers ----
+
+function copy_cstr(dst: *u8, cap: usize, src: *const u8): usize
+	if cap == 0 then return 0 end
+	local n: usize = 0
+	while src[n] ~= 0 and n + 1 < cap do
+		dst[n] = src[n]
+		n = n + 1
+	end
+	dst[n] = 0
+	return n
+end
+
+function is_safe_rel_path(p: *const u8): bool
+	if (p as usize) == 0 or p[0] == 0 or p[0] == 47 then
+		return false
+	end
+	local i: usize = 0
+	while p[i] ~= 0 do
+		if p[i] == 46 and p[i + 1] == 46 then
+			local prev_ok: bool = (i == 0) or (p[i - 1] == 47)
+			local next_ok: bool = (p[i + 2] == 0) or (p[i + 2] == 47)
+			if prev_ok and next_ok then
+				return false
+			end
+		end
+		i = i + 1
+	end
+	return true
+end
+
+function join_path(dst: *u8, cap: usize, a: *const u8, b: *const u8): bool
+	local al: usize = sstr.len(a)
+	local bl: usize = sstr.len(b)
+	local need_slash: usize = 0
+	if al > 0 and a[al - 1] ~= 47 then
+		need_slash = 1
+	end
+	if al + need_slash + bl + 1 > cap then
+		return false
+	end
+	if al > 0 then
+		smem.copy(dst, a, al)
+	end
+	if need_slash == 1 then
+		dst[al] = 47
+	end
+	if bl > 0 then
+		smem.copy(((dst as usize) + al + need_slash) as *u8, b, bl)
+	end
+	dst[al + need_slash + bl] = 0
+	return true
+end
+
+function dirname_inplace(p: *u8)
+	local n: usize = sstr.len(p)
+	while n > 1 and p[n - 1] == 47 do
+		n = n - 1
+		p[n] = 0
+	end
+	while n > 0 do
+		n = n - 1
+		if p[n] == 47 then
+			if n == 0 then
+				p[1] = 0
+			else
+				p[n] = 0
+			end
+			return
+		end
+	end
+	p[0] = 46 // "."
+	p[1] = 0
+end
+
+// Derive Jirachi root dir from catalog path (e.g. "../jirachi/specimens/catalog.json" -> "../jirachi")
+function derive_jirachi_root(catalog_path: *const u8, out: *u8, cap: usize)
+	copy_cstr(out, cap, catalog_path)
+	dirname_inplace(out) // -> ".../specimens"
+	local n: usize = sstr.len(out)
+	// If parent directory ends with "/specimens" or equals "specimens", step up one more
+	if sstr.eq(out, "specimens") then
+		copy_cstr(out, cap, ".")
+	elseif n >= 10 then
+		local tail: *const u8 = ((out as usize) + n - 10) as *const u8
+		if sstr.eq(tail, "/specimens") then
+			dirname_inplace(out)
+		end
+	end
+end
+
+// ---- Minimal escape-aware JSON parser for specimens/catalog.json ----
+
+function is_ws(c: u8): bool
+	return c == 32 or c == 9 or c == 10 or c == 13
+end
+
+function skip_ws(buf: *const u8, len: usize, pos: usize): usize
+	while pos < len and is_ws(buf[pos]) do
+		pos = pos + 1
+	end
+	return pos
+end
+
+function parse_json_str(buf: *const u8, len: usize, pos: usize, out: *u8, cap: usize, out_pos: *usize): bool
+	if pos >= len or buf[pos] ~= 34 then
+		return false
+	end
+	pos = pos + 1
+	local wi: usize = 0
+	while pos < len do
+		local c: u8 = buf[pos]
+		if c == 34 then
+			if cap > 0 then
+				out[wi] = 0
+			end
+			out_pos[0] = pos + 1
+			return true
+		elseif c == 92 then
+			pos = pos + 1
+			if pos >= len then return false end
+			local e: u8 = buf[pos]
+			local ch: u8 = e
+			if e == 110 then ch = 10
+			elseif e == 114 then ch = 13
+			elseif e == 116 then ch = 9
+			end
+			if wi + 1 < cap then
+				out[wi] = ch
+				wi = wi + 1
+			end
+			pos = pos + 1
+		else
+			if wi + 1 < cap then
+				out[wi] = c
+				wi = wi + 1
+			end
+			pos = pos + 1
+		end
+	end
+	return false
+end
+
+function skip_json_value(buf: *const u8, len: usize, pos: usize): usize
+	pos = skip_ws(buf, len, pos)
+	if pos >= len then return len end
+	local c: u8 = buf[pos]
+	if c == 34 then
+		local dummy: [4]u8
+		local np: usize = pos
+		if not parse_json_str(buf, len, pos, &dummy[0], 4, &np) then
+			return len
+		end
+		return np
+	elseif c == 123 or c == 91 then
+		local depth: i32 = 0
+		local in_str: bool = false
+		while pos < len do
+			local ch: u8 = buf[pos]
+			if in_str then
+				if ch == 92 then
+					pos = pos + 2
+					continue
+				elseif ch == 34 then
+					in_str = false
+				end
+			else
+				if ch == 34 then
+					in_str = true
+				elseif ch == 123 or ch == 91 then
+					depth = depth + 1
+				elseif ch == 125 or ch == 93 then
+					depth = depth - 1
+					if depth == 0 then
+						return pos + 1
+					end
+				end
+			end
+			pos = pos + 1
+		end
+		return len
+	else
+		while pos < len do
+			local ch: u8 = buf[pos]
+			if ch == 44 or ch == 125 or ch == 93 or is_ws(ch) then
+				break
+			end
+			pos = pos + 1
+		end
+		return pos
+	end
+end
+
+function parse_json_i32(buf: *const u8, len: usize, pos: usize, out_v: *i32, out_pos: *usize): bool
+	pos = skip_ws(buf, len, pos)
+	if pos >= len then return false end
+	local acc: i64 = 0
+	local digits: usize = 0
+	while pos < len and buf[pos] >= 48 and buf[pos] <= 57 do
+		acc = acc * 10 + ((buf[pos] - 48) as i64)
+		if acc > 2147483647 then return false end
+		pos = pos + 1
+		digits = digits + 1
+	end
+	if digits == 0 then return false end
+	out_v[0] = acc as i32
+	out_pos[0] = pos
+	return true
+end
+
+function parse_specimen_obj(buf: *const u8, len: usize, pos: usize, ent: *SpecimenEntry, out_pos: *usize): bool
+	smem.zero(ent as *u8, sizeof(SpecimenEntry))
+	ent.width = 800
+	ent.height = 560
+	pos = skip_ws(buf, len, pos)
+	if pos >= len or buf[pos] ~= 123 then return false end
+	pos = pos + 1
+	while pos < len do
+		pos = skip_ws(buf, len, pos)
+		if pos >= len then return false end
+		if buf[pos] == 125 then
+			out_pos[0] = pos + 1
+			return ent.id[0] ~= 0 and ent.uiml[0] ~= 0
+		end
+		local key: [64]u8
+		local np: usize = pos
+		if not parse_json_str(buf, len, pos, &key[0], 64, &np) then return false end
+		pos = skip_ws(buf, len, np)
+		if pos >= len or buf[pos] ~= 58 then return false end
+		pos = skip_ws(buf, len, pos + 1)
+		if sstr.eq(&key[0], "id") then
+			if not parse_json_str(buf, len, pos, &ent.id[0], 64, &np) then return false end
+			pos = np
+		elseif sstr.eq(&key[0], "title") then
+			if not parse_json_str(buf, len, pos, &ent.title[0], 96, &np) then return false end
+			pos = np
+		elseif sstr.eq(&key[0], "category") then
+			if not parse_json_str(buf, len, pos, &ent.category[0], 64, &np) then return false end
+			pos = np
+		elseif sstr.eq(&key[0], "uiml") then
+			if not parse_json_str(buf, len, pos, &ent.uiml[0], 160, &np) then return false end
+			pos = np
+		elseif sstr.eq(&key[0], "width") then
+			if not parse_json_i32(buf, len, pos, &ent.width, &np) then return false end
+			pos = np
+		elseif sstr.eq(&key[0], "height") then
+			if not parse_json_i32(buf, len, pos, &ent.height, &np) then return false end
+			pos = np
+		else
+			pos = skip_json_value(buf, len, pos)
+		end
+		pos = skip_ws(buf, len, pos)
+		if pos < len and buf[pos] == 44 then
+			pos = pos + 1
+		end
+	end
+	return false
+end
+
+function parse_catalog_json(buf: *const u8, len: usize, cat: *Catalog): bool
+	cat.count = 0
+	local pos: usize = skip_ws(buf, len, 0)
+	if pos >= len or buf[pos] ~= 123 then return false end
+	pos = pos + 1
+	while pos < len do
+		pos = skip_ws(buf, len, pos)
+		if pos >= len or buf[pos] == 125 then break end
+		local key: [64]u8
+		local np: usize = pos
+		if not parse_json_str(buf, len, pos, &key[0], 64, &np) then return false end
+		pos = skip_ws(buf, len, np)
+		if pos >= len or buf[pos] ~= 58 then return false end
+		pos = skip_ws(buf, len, pos + 1)
+		if sstr.eq(&key[0], "specimens") then
+			if pos >= len or buf[pos] ~= 91 then return false end
+			pos = pos + 1
+			while pos < len do
+				pos = skip_ws(buf, len, pos)
+				if pos >= len then return false end
+				if buf[pos] == 93 then
+					pos = pos + 1
+					break
+				end
+				if cat.count < MAX_SPECIMENS then
+					if not parse_specimen_obj(buf, len, pos, &cat.items[cat.count], &np) then
+						return false
+					end
+					cat.count = cat.count + 1
+					pos = np
+				else
+					pos = skip_json_value(buf, len, pos)
+				end
+				pos = skip_ws(buf, len, pos)
+				if pos < len and buf[pos] == 44 then
+					pos = pos + 1
+				end
+			end
+		else
+			pos = skip_json_value(buf, len, pos)
+		end
+		pos = skip_ws(buf, len, pos)
+		if pos < len and buf[pos] == 44 then
+			pos = pos + 1
+		end
+	end
+	return cat.count > 0
+end
+
+// ---- Dynamic UIML builder for Gallery Chrome ----
+
+struct StrBuilder
+	buf:      *u8
+	len:      usize
+	cap:      usize
+	overflow: bool
+end
+
+function sb_append_bytes(sb: *StrBuilder, s: *const u8, n: usize)
+	if sb.overflow or sb.len + n + 1 >= sb.cap then
+		sb.overflow = true
+		return
+	end
+	smem.copy(((sb.buf as usize) + sb.len) as *u8, s, n)
+	sb.len = sb.len + n
+	sb.buf[sb.len] = 0
+end
+
+function sb_append(sb: *StrBuilder, s: *const u8)
+	sb_append_bytes(sb, s, sstr.len(s))
+end
+
+function sb_append_escaped(sb: *StrBuilder, s: *const u8)
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c == 38 then sb_append(sb, "&amp;")
+		elseif c == 60 then sb_append(sb, "&lt;")
+		elseif c == 62 then sb_append(sb, "&gt;")
+		elseif c == 34 then sb_append(sb, "&quot;")
+		else sb_append_bytes(sb, &c, 1)
+		end
+		i = i + 1
+	end
+end
+
+function sb_append_u64(sb: *StrBuilder, v: u64)
+	local tmp: [32]u8
+	local n, _ok = fmt.u64_dec(&tmp[0], 32, v)
+	sb_append_bytes(sb, &tmp[0], n)
+end
+
+function accent_name(idx: u32): *const u8
+	if idx == 0 then return "Blue"
+	elseif idx == 1 then return "Purple"
+	elseif idx == 2 then return "Pink"
+	elseif idx == 3 then return "Red"
+	elseif idx == 4 then return "Orange"
+	elseif idx == 5 then return "Yellow"
+	elseif idx == 6 then return "Green"
+	else return "Graphite"
+	end
+end
+
+function build_chrome_uiml(st: *GalleryState): bool
+	local sb: StrBuilder
+	sb.buf = st.chrome_uiml
+	sb.len = 0
+	sb.cap = st.chrome_cap
+	sb.overflow = false
+	sb.buf[0] = 0
+
+	local cur: *const SpecimenEntry = &st.catalog.items[st.active_idx]
+
+	sb_append(&sb, "<window class=\"canvas\"><box class=\"v-box\" style=\"width: 100%; height: 100%;\">")
+	// Top bar (HEADER_H = 46)
+	sb_append(&sb, "<box class=\"h-box\" style=\"height: 46px; padding: 6px 10px; gap: 6px; align-items: center; background-color: @header-bg; border-bottom: 1px solid @border-subtle;\">")
+	sb_append(&sb, "<label class=\"h4\" style=\"min-width: 165px;\">Jirachi Gallery</label>")
+	sb_append(&sb, "<box class=\"h-box linked\" style=\"gap: 0px;\">")
+	if st.theme == 0 then
+		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"theme:light\">Light</button>")
+		sb_append(&sb, "<button on-click=\"theme:dark\">Dark</button>")
+	else
+		sb_append(&sb, "<button on-click=\"theme:light\">Light</button>")
+		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"theme:dark\">Dark</button>")
+	end
+	sb_append(&sb, "</box>")
+
+	// Accent buttons
+	local a: u32 = 0
+	while a < 8 do
+		sb_append(&sb, "<button ")
+		if st.accent == a then
+			sb_append(&sb, "class=\"suggested-action\" ")
+		else
+			sb_append(&sb, "class=\"flat\" ")
+		end
+		sb_append(&sb, "on-click=\"accent:")
+		sb_append_u64(&sb, a as u64)
+		sb_append(&sb, "\">")
+		sb_append(&sb, accent_name(a))
+		sb_append(&sb, "</button>")
+		a = a + 1
+	end
+
+	// Backdrop & Reduced Motion toggles
+	if st.backdrop ~= 0 then
+		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"toggle:backdrop\">Backdrop</button>")
+	else
+		sb_append(&sb, "<button class=\"flat\" on-click=\"toggle:backdrop\">Active</button>")
+	end
+	if st.reduce_motion ~= 0 then
+		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"toggle:motion\">Reduced</button>")
+	else
+		sb_append(&sb, "<button class=\"flat\" on-click=\"toggle:motion\">Motion</button>")
+	end
+	sb_append(&sb, "</box>")
+
+	// Body: Left sidebar (SIDEBAR_W = 248) + right preview slot
+	sb_append(&sb, "<box class=\"h-box\" style=\"flex-grow: 1; height: 100%;\">")
+	sb_append(&sb, "<box class=\"sidebar v-box\" style=\"width: 248px; padding: 10px 8px; gap: 4px; border-right: 1px solid @border-subtle;\">")
+	sb_append(&sb, "<label class=\"dim-label\" style=\"padding: 2px 6px;\">SPECIMENS (")
+	sb_append_u64(&sb, st.catalog.count as u64)
+	sb_append(&sb, ")</label>")
+
+	local idx: usize = 0
+	while idx < st.catalog.count do
+		local it: *const SpecimenEntry = &st.catalog.items[idx]
+		sb_append(&sb, "<button style=\"text-align: left; justify-content: flex-start; padding: 5px 8px;\" ")
+		if idx == st.active_idx then
+			sb_append(&sb, "class=\"suggested-action\" ")
+		else
+			sb_append(&sb, "class=\"flat\" ")
+		end
+		sb_append(&sb, "on-click=\"spec:")
+		sb_append_u64(&sb, idx as u64)
+		sb_append(&sb, "\">")
+		if it.title[0] ~= 0 then
+			sb_append_escaped(&sb, &it.title[0])
+		else
+			sb_append_escaped(&sb, &it.id[0])
+		end
+		sb_append(&sb, "</button>")
+		idx = idx + 1
+	end
+
+	sb_append(&sb, "<box style=\"flex-grow: 1;\"/>")
+	sb_append(&sb, "<label class=\"dim-label\" style=\"padding: 4px 6px;\">")
+	sb_append_escaped(&sb, &cur.id[0])
+	sb_append(&sb, " · ")
+	sb_append_escaped(&sb, &cur.category[0])
+	sb_append(&sb, "</label>")
+	sb_append(&sb, "</box>")
+
+	// Preview slot background
+	sb_append(&sb, "<box style=\"flex-grow: 1; background-color: @window-bg;\"/>")
+	sb_append(&sb, "</box></box></window>")
+
+	st.chrome_len = sb.len
+	return not sb.overflow
+end
+
+// ---- Milotic Context Helpers ----
+
+function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState): bool
+	if (st.fonts.ptr as usize) ~= 0 and st.fonts.len > 0 then
+		if capi.milotic_load_fonts_glyf(ctx, st.fonts.ptr as *const u8, st.fonts.len as u64) ~= 0 then
+			err_str("[ERROR] failed to load fonts\n")
+			return false
+		end
+	end
+	if (st.icons.ptr as usize) ~= 0 and st.icons.len > 0 then
+		if capi.milotic_load_icons_vpk(ctx, st.icons.ptr as *const u8, st.icons.len as u64) ~= 0 then
+			err_str("[ERROR] failed to load icons\n")
+			return false
+		end
+	end
+	local diag: capi.MiloticDiagnostic
+	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+	local rc: u32 = 0
+	if (st.css.ptr as usize) ~= 0 and st.css.len > 0 then
+		rc = capi.milotic_load_css(ctx, st.css.ptr as *const u8, st.css.len as u64, &diag)
+	else
+		local def_ptr, def_len = assets.system_css()
+		rc = capi.milotic_load_css(ctx, def_ptr, def_len as u64, &diag)
+	end
+	if rc ~= 0 then
+		err_str("[ERROR] CSS load failed (code=")
+		err_u64(rc as u64)
+		err_str(")\n")
+		return false
+	end
+	return true
+end
+
+function apply_appearance(st: *GalleryState, now_ns: u64)
+	capi.milotic_set_scale(st.chrome, 65536, 0)
+	capi.milotic_set_appearance(st.chrome, st.theme, st.accent, now_ns)
+	capi.milotic_set_backdrop(st.chrome, 0)
+	capi.milotic_set_reduce_motion(st.chrome, st.reduce_motion)
+
+	capi.milotic_set_scale(st.preview, 65536, 0)
+	capi.milotic_set_appearance(st.preview, st.theme, st.accent, now_ns)
+	capi.milotic_set_backdrop(st.preview, st.backdrop)
+	capi.milotic_set_reduce_motion(st.preview, st.reduce_motion)
+	st.need_present = 1
+end
+
+function reload_chrome(st: *GalleryState): bool
+	if not build_chrome_uiml(st) then
+		err_str("[ERROR] gallery chrome UIML buffer overflow\n")
+		return false
+	end
+	local diag: capi.MiloticDiagnostic
+	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+	local rc: u32 = capi.milotic_load_uiml(st.chrome, st.chrome_uiml as *const u8, st.chrome_len as u64, &diag)
+	if rc ~= 0 then
+		err_str("[ERROR] gallery chrome UIML failed (code=")
+		err_u64(rc as u64)
+		err_str(" line=")
+		err_u64(diag.line as u64)
+		err_str(")\n")
+		return false
+	end
+	st.need_present = 1
+	return true
+end
+
+function load_active_specimen(st: *GalleryState): bool
+	local ent: *const SpecimenEntry = &st.catalog.items[st.active_idx]
+	if not is_safe_rel_path(&ent.uiml[0]) then
+		err_str("[ERROR] unsafe specimen path in catalog: ")
+		err_str(&ent.uiml[0])
+		err_str("\n")
+		return false
+	end
+	local path_buf: [768]u8
+	if not join_path(&path_buf[0], 768, &st.root_dir[0], &ent.uiml[0]) then
+		err_str("[ERROR] specimen path too long\n")
+		return false
+	end
+	free_file_buf(&st.uiml_buf)
+	if not read_file_all(&path_buf[0], &st.uiml_buf) then
+		err_str("[ERROR] cannot read specimen: ")
+		err_str(&path_buf[0])
+		err_str("\n")
+		return false
+	end
+	local diag: capi.MiloticDiagnostic
+	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+	local rc: u32 = capi.milotic_load_uiml(st.preview, st.uiml_buf.ptr as *const u8, st.uiml_buf.len as u64, &diag)
+	if rc ~= 0 then
+		err_str("[ERROR] specimen UIML failed (code=")
+		err_u64(rc as u64)
+		err_str(" line=")
+		err_u64(diag.line as u64)
+		err_str(") for ")
+		err_str(&ent.id[0])
+		err_str("\n")
+		return false
+	end
+	st.need_present = 1
+	return true
+end
+
+function ensure_buffers(st: *GalleryState): bool
+	if st.win_w <= SIDEBAR_W + 32 or st.win_h <= HEADER_H + 32 then
+		return false
+	end
+	local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
+	if fb_bytes > st.fb_cap then
+		if (st.fb_ptr as usize) ~= 0 and st.fb_cap > 0 then
+			vm.free(st.fb_ptr as *u8, st.fb_cap)
+		end
+		st.fb_ptr = vm.alloc_rw(fb_bytes) as *u32
+		if (st.fb_ptr as usize) == 0 then
+			st.fb_cap = 0
+			return false
+		end
+		st.fb_cap = fb_bytes
+	end
+	local pw: i32 = st.win_w - SIDEBAR_W
+	local ph: i32 = st.win_h - HEADER_H
+	local prev_bytes: usize = (pw as usize) * (ph as usize) * 4
+	if prev_bytes > st.prev_cap then
+		if (st.prev_ptr as usize) ~= 0 and st.prev_cap > 0 then
+			vm.free(st.prev_ptr as *u8, st.prev_cap)
+		end
+		st.prev_ptr = vm.alloc_rw(prev_bytes) as *u32
+		if (st.prev_ptr as usize) == 0 then
+			st.prev_cap = 0
+			return false
+		end
+		st.prev_cap = prev_bytes
+	end
+	return true
+end
+
+function render_gallery_frame(st: *GalleryState, now_ns: u64): bool
+	if not ensure_buffers(st) then
+		return false
+	end
+	local pw: i32 = st.win_w - SIDEBAR_W
+	local ph: i32 = st.win_h - HEADER_H
+
+	capi.milotic_tick(st.chrome, st.win_w, st.win_h, now_ns)
+	capi.milotic_tick(st.preview, pw, ph, now_ns)
+
+	local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
+	smem.zero(st.fb_ptr as *u8, fb_bytes)
+	capi.milotic_paint(st.chrome, st.fb_ptr, st.win_w, st.win_h, st.win_w)
+
+	// Seed preview buffer with the chrome's @window-bg slot so transparent/rounded
+	// specimen pixels composite in linear light over the gallery canvas instead of black.
+	local y: usize = 0
+	local hu: usize = ph as usize
+	local row_bytes: usize = (pw as usize) * 4
+	local dst_stride: usize = st.win_w as usize
+	local src_stride: usize = pw as usize
+	while y < hu do
+		local fb_off: usize = ((y + (HEADER_H as usize)) * dst_stride + (SIDEBAR_W as usize)) * 4
+		local pv_off: usize = (y * src_stride) * 4
+		smem.copy(((st.prev_ptr as usize) + pv_off) as *u8, ((st.fb_ptr as usize) + fb_off) as *const u8, row_bytes)
+		y = y + 1
+	end
+
+	capi.milotic_paint(st.preview, st.prev_ptr, pw, ph, pw)
+
+	// Blit live specimen preview back into (SIDEBAR_W, HEADER_H)
+	y = 0
+	while y < hu do
+		local dst_off: usize = ((y + (HEADER_H as usize)) * dst_stride + (SIDEBAR_W as usize)) * 4
+		local src_off: usize = (y * src_stride) * 4
+		smem.copy(((st.fb_ptr as usize) + dst_off) as *u8, ((st.prev_ptr as usize) + src_off) as *const u8, row_bytes)
+		y = y + 1
+	end
+	return true
+end
+
+// ---- Chrome Event Dispatch ----
+
+function bytes_eq_cstr(ptr: *const u8, len: u32, lit: *const u8): bool
+	local ll: usize = sstr.len(lit)
+	if (len as usize) ~= ll then return false end
+	local i: usize = 0
+	while i < ll do
+		if ptr[i] ~= lit[i] then return false end
+		i = i + 1
+	end
+	return true
+end
+
+function bytes_starts_with(ptr: *const u8, len: u32, pref: *const u8): bool
+	local pl: usize = sstr.len(pref)
+	if (len as usize) < pl then return false end
+	local i: usize = 0
+	while i < pl do
+		if ptr[i] ~= pref[i] then return false end
+		i = i + 1
+	end
+	return true
+end
+
+function parse_suffix_usize(ptr: *const u8, len: u32, off: usize, out: *usize): bool
+	if off >= (len as usize) then return false end
+	local acc: usize = 0
+	local i: usize = off
+	while i < (len as usize) do
+		local c: u8 = ptr[i]
+		if c < 48 or c > 57 then return false end
+		acc = acc * 10 + ((c - 48) as usize)
+		i = i + 1
+	end
+	out[0] = acc
+	return true
+end
+
+function drain_chrome_events(st: *GalleryState, now_ns: u64)
+	local ev: capi.MiloticEvent
+	while capi.milotic_poll_event(st.chrome, &ev) ~= 0 do
+		if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
+			st.running = 0
+		elseif ev.kind == mtypes.EVENT_CLICK and (ev.handler_ptr as usize) ~= 0 and ev.handler_len > 0 then
+			if bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:light") then
+				st.theme = 0
+				apply_appearance(st, now_ns)
+				reload_chrome(st)
+			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "theme:dark") then
+				st.theme = 1
+				apply_appearance(st, now_ns)
+				reload_chrome(st)
+			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "toggle:backdrop") then
+				st.backdrop = 1 - st.backdrop
+				apply_appearance(st, now_ns)
+				reload_chrome(st)
+			elseif bytes_eq_cstr(ev.handler_ptr, ev.handler_len, "toggle:motion") then
+				st.reduce_motion = 1 - st.reduce_motion
+				apply_appearance(st, now_ns)
+				reload_chrome(st)
+			elseif bytes_starts_with(ev.handler_ptr, ev.handler_len, "accent:") then
+				local aidx: usize = 0
+				if parse_suffix_usize(ev.handler_ptr, ev.handler_len, 7, &aidx) and aidx < 8 then
+					st.accent = aidx as u32
+					apply_appearance(st, now_ns)
+					reload_chrome(st)
+				end
+			elseif bytes_starts_with(ev.handler_ptr, ev.handler_len, "spec:") then
+				local sidx: usize = 0
+				if parse_suffix_usize(ev.handler_ptr, ev.handler_len, 5, &sidx) and sidx < st.catalog.count then
+					st.active_idx = sidx
+					load_active_specimen(st)
+					reload_chrome(st)
+				end
+			end
+		end
+	end
+	// Drain preview events cleanly so queue does not fill
+	while capi.milotic_poll_event(st.preview, &ev) ~= 0 do
+		if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
+			st.running = 0
+		end
+	end
+end
+
+// ---- Interactive OS Window Loop ----
+
+function run_interactive(st: *GalleryState): i64
+	local backend_bytes: usize = 65536
+	local backend_mem: *u8 = vm.alloc_rw(backend_bytes)
+	if (backend_mem as usize) == 0 then
+		err_str("[ERROR] cannot allocate window backend\n")
+		return 1
+	end
+
+	local win: wabi.Window
+	local evq: wabi.WinEventQueue
+	smem.zero(&win as *u8, sizeof(wabi.Window))
+	smem.zero(&evq as *u8, sizeof(wabi.WinEventQueue))
+	win.backend_storage = backend_mem as u64
+	win.backend_bytes = backend_bytes as u64
+
+	local title_z: *const u8 = "Jirachi Design Gallery"
+	local app_id_z: *const u8 = "com.sharkkhq.jirachi.gallery"
+	local cfg_flags: u32 = wabi.WIN_CFG_NO_ESC_QUIT | wabi.WIN_CFG_SSD
+	if st.theme == 1 then
+		cfg_flags = cfg_flags | wabi.WIN_CFG_DARK_MODE
+	end
+
+	local wcfg: wabi.WinConfig = {
+		size = sizeof(wabi.WinConfig) as u32,
+		flags = cfg_flags,
+		width = st.win_w as u32,
+		height = st.win_h as u32,
+		title_utf8_z = title_z as u64,
+		app_id_utf8_z = app_id_z as u64,
+		platform_ctx = 0,
+		backdrop = wabi.WIN_BLUR_NONE,
+		titlebar_h = 38,
+	}
+
+	if oswin.open(&win, &wcfg, &evq) < 0 then
+		err_str("[ERROR] failed to open native OS window (use --headless-ppm in headless environments)\n")
+		vm.free(backend_mem, backend_bytes)
+		return 1
+	end
+
+	st.running = 1
+	st.need_present = 1
+
+	while st.running ~= 0 do
+		local now_ns: u64 = ostime.clock_monotonic_ns()
+		if st.need_present ~= 0 then
+			if render_gallery_frame(st, now_ns) then
+				local surf: wabi.Surface = {
+					pixels = st.fb_ptr as u64,
+					width = st.win_w as u32,
+					height = st.win_h as u32,
+					stride_bytes = (st.win_w as u32) * 4,
+					_reserved = 0,
+					byte_len = (st.win_w as u64) * (st.win_h as u64) * 4,
+				}
+				oswin.present(&win, &surf, 0 as *const wabi.DamageRect, wabi.WIN_PRESENT_OPAQUE)
+				st.need_present = 0
+			end
+		end
+
+		local wait_ns: u64 = capi.milotic_next_anim_delay_ns(st.preview, now_ns)
+		local cw: u64 = capi.milotic_next_anim_delay_ns(st.chrome, now_ns)
+		if cw > 0 and (wait_ns == 0 or cw < wait_ns) then
+			wait_ns = cw
+		end
+		oswin.wait_events(&win, wait_ns)
+
+		local iev: wabi.InputEvent
+		while oswin.next_event(&win, &iev) > 0 do
+			local ev_ns: u64 = ostime.clock_monotonic_ns()
+			if iev.kind == wabi.EV_CLOSE then
+				st.running = 0
+			elseif iev.kind == wabi.EV_EXPOSE then
+				st.need_present = 1
+			elseif iev.kind == wabi.EV_RESIZE then
+				local nw: i32 = iev.a
+				local nh: i32 = iev.b
+				if nw < SIDEBAR_W + 64 then nw = SIDEBAR_W + 64 end
+				if nw > 4096 then nw = 4096 end
+				if nh < HEADER_H + 64 then nh = HEADER_H + 64 end
+				if nh > 4096 then nh = 4096 end
+				st.win_w = nw
+				st.win_h = nh
+				st.need_present = 1
+			elseif iev.kind == wabi.EV_POINTER_MOTION then
+				st.last_x = iev.a
+				st.last_y = iev.b
+				if st.drag_target == 2 then
+					capi.milotic_pointer_move(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H)
+				elseif st.drag_target == 1 then
+					capi.milotic_pointer_move(st.chrome, iev.a, iev.b)
+				elseif iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
+					capi.milotic_pointer_leave(st.chrome)
+					capi.milotic_pointer_move(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H)
+				else
+					capi.milotic_pointer_leave(st.preview)
+					capi.milotic_pointer_move(st.chrome, iev.a, iev.b)
+				end
+				st.need_present = 1
+			elseif iev.kind == wabi.EV_POINTER_LEAVE then
+				if st.drag_target == 0 then
+					capi.milotic_pointer_leave(st.chrome)
+					capi.milotic_pointer_leave(st.preview)
+					st.need_present = 1
+				end
+			elseif iev.kind == wabi.EV_POINTER_BUTTON then
+				st.last_x = iev.a
+				st.last_y = iev.b
+				local mbtn: u32 = 0
+				if iev.c == wabi.BTN_LEFT then mbtn = 1
+				elseif iev.c == wabi.BTN_RIGHT then mbtn = 2
+				elseif iev.c == wabi.BTN_MIDDLE then mbtn = 3
+				end
+				if mbtn ~= 0 then
+					local bit: u32 = 1 << mbtn
+					local is_down: u32 = 0
+					if (iev.flags & wabi.EVF_PRESS) ~= 0 then
+						is_down = 1
+						if st.buttons_held == 0 then
+							if iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
+								st.drag_target = 2
+								st.preview_focus = 1
+							else
+								st.drag_target = 1
+								st.preview_focus = 0
+							end
+						end
+						st.buttons_held = st.buttons_held | bit
+					else
+						st.buttons_held = st.buttons_held & (~bit)
+					end
+					if st.drag_target == 2 then
+						capi.milotic_pointer_button(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H, mbtn, is_down)
+					elseif st.drag_target == 1 then
+						capi.milotic_pointer_button(st.chrome, iev.a, iev.b, mbtn, is_down)
+					elseif iev.a >= SIDEBAR_W and iev.b >= HEADER_H then
+						capi.milotic_pointer_button(st.preview, iev.a - SIDEBAR_W, iev.b - HEADER_H, mbtn, is_down)
+					else
+						capi.milotic_pointer_button(st.chrome, iev.a, iev.b, mbtn, is_down)
+					end
+					if st.buttons_held == 0 then
+						st.drag_target = 0
+					end
+					drain_chrome_events(st, ev_ns)
+					st.need_present = 1
+				end
+			elseif iev.kind == wabi.EV_POINTER_AXIS then
+				if st.last_x >= SIDEBAR_W and st.last_y >= HEADER_H then
+					capi.milotic_scroll(st.preview, st.last_x - SIDEBAR_W, st.last_y - HEADER_H, iev.b, iev.a)
+				else
+					capi.milotic_scroll(st.chrome, st.last_x, st.last_y, iev.b, iev.a)
+				end
+				st.need_present = 1
+			elseif iev.kind == wabi.EV_KEY then
+				local hid: u32 = oswin.evdev_to_hid(iev.a)
+				local mods: u32 = (iev.b as u32) & (~(2 as u32))
+				local pressed: u32 = 0
+				if (iev.flags & wabi.EVF_PRESS) ~= 0 then pressed = 1 end
+				if st.preview_focus ~= 0 then
+					capi.milotic_key(st.preview, hid, 0, mods, pressed)
+				else
+					capi.milotic_key(st.chrome, hid, 0, mods, pressed)
+					drain_chrome_events(st, ev_ns)
+				end
+				st.need_present = 1
+			elseif iev.kind == wabi.EV_TEXT then
+				if st.preview_focus ~= 0 and iev.a ~= 0 then
+					local mods: u32 = (iev.b as u32) & (~(2 as u32))
+					capi.milotic_key(st.preview, 0, iev.a as u32, mods, 1)
+					st.need_present = 1
+				end
+			end
+		end
+	end
+
+	oswin.close(&win)
+	vm.free(backend_mem, backend_bytes)
+	return 0
+end
+
+// ---- Main Entry Point ----
+
+export function main(argc: u64, argv: **const u8, envp: **const u8): i64
+	local catalog_path: *const u8 = "../jirachi/specimens/catalog.json"
+	local css_path: *const u8 = 0 as *const u8
+	local fonts_path: *const u8 = 0 as *const u8
+	local icons_path: *const u8 = 0 as *const u8
+	local headless_ppm: *const u8 = 0 as *const u8
+	local specimen_id: *const u8 = 0 as *const u8
+	local opt_w: i32 = 1180
+	local opt_h: i32 = 760
+	local opt_theme: u32 = 0
+	local opt_accent: u32 = 0
+	local opt_backdrop: u32 = 0
+	local opt_reduce_motion: u32 = 0
+
+	local i: u64 = 1
+	while i < argc do
+		local arg: *const u8 = argv[i]
+		if sstr.eq(arg, "--catalog") and (i + 1) < argc then
+			i = i + 1
+			catalog_path = argv[i]
+		elseif sstr.eq(arg, "--css") and (i + 1) < argc then
+			i = i + 1
+			css_path = argv[i]
+		elseif sstr.eq(arg, "--fonts") and (i + 1) < argc then
+			i = i + 1
+			fonts_path = argv[i]
+		elseif sstr.eq(arg, "--icons") and (i + 1) < argc then
+			i = i + 1
+			icons_path = argv[i]
+		elseif sstr.eq(arg, "--headless-ppm") and (i + 1) < argc then
+			i = i + 1
+			headless_ppm = argv[i]
+		elseif sstr.eq(arg, "--specimen") and (i + 1) < argc then
+			i = i + 1
+			specimen_id = argv[i]
+		elseif sstr.eq(arg, "--width") and (i + 1) < argc then
+			i = i + 1
+			if not parse_pos_i32(argv[i], 480, 4096, &opt_w) then
+				err_str("[ERROR] invalid --width\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--height") and (i + 1) < argc then
+			i = i + 1
+			if not parse_pos_i32(argv[i], 320, 4096, &opt_h) then
+				err_str("[ERROR] invalid --height\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--theme") and (i + 1) < argc then
+			i = i + 1
+			if not parse_theme(argv[i], &opt_theme) then
+				err_str("[ERROR] invalid --theme\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--accent") and (i + 1) < argc then
+			i = i + 1
+			if not parse_accent(argv[i], &opt_accent) then
+				err_str("[ERROR] invalid --accent\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--backdrop") and (i + 1) < argc then
+			i = i + 1
+			if not parse_bool01(argv[i], &opt_backdrop) then
+				err_str("[ERROR] invalid --backdrop\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--reduce-motion") and (i + 1) < argc then
+			i = i + 1
+			if not parse_bool01(argv[i], &opt_reduce_motion) then
+				err_str("[ERROR] invalid --reduce-motion\n")
+				return 2
+			end
+		else
+			err_str("Usage: jirachi_gallery [--catalog P] [--css P] [--fonts P] [--icons P] [--specimen ID] [--theme light|dark] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--width W] [--height H] [--headless-ppm P]\n")
+			return 2
+		end
+		i = i + 1
+	end
+
+	local st_mem: *u8 = vm.alloc_rw(sizeof(GalleryState))
+	if (st_mem as usize) == 0 then
+		return 1
+	end
+	smem.zero(st_mem, sizeof(GalleryState))
+	local st: *GalleryState = st_mem as *GalleryState
+	st.win_w = opt_w
+	st.win_h = opt_h
+	st.theme = opt_theme
+	st.accent = opt_accent
+	st.backdrop = opt_backdrop
+	st.reduce_motion = opt_reduce_motion
+	st.chrome_cap = 65536
+	st.chrome_uiml = vm.alloc_rw(st.chrome_cap)
+	if (st.chrome_uiml as usize) == 0 then
+		vm.free(st_mem, sizeof(GalleryState))
+		return 1
+	end
+
+	// 1. Read & parse catalog.json
+	local cat_fb: FileBuf
+	if not read_file_all(catalog_path, &cat_fb) then
+		err_str("[ERROR] cannot read catalog: ")
+		err_str(catalog_path)
+		err_str("\n")
+		vm.free(st.chrome_uiml, st.chrome_cap)
+		vm.free(st_mem, sizeof(GalleryState))
+		return 1
+	end
+	if not parse_catalog_json(cat_fb.ptr as *const u8, cat_fb.len, &st.catalog) then
+		err_str("[ERROR] failed to parse catalog JSON: ")
+		err_str(catalog_path)
+		err_str("\n")
+		free_file_buf(&cat_fb)
+		vm.free(st.chrome_uiml, st.chrome_cap)
+		vm.free(st_mem, sizeof(GalleryState))
+		return 1
+	end
+	free_file_buf(&cat_fb)
+	derive_jirachi_root(catalog_path, &st.root_dir[0], 512)
+
+	// Select requested specimen (if provided)
+	if (specimen_id as usize) ~= 0 then
+		local found: bool = false
+		local si: usize = 0
+		while si < st.catalog.count do
+			if sstr.eq(&st.catalog.items[si].id[0], specimen_id) then
+				st.active_idx = si
+				found = true
+				break
+			end
+			si = si + 1
+		end
+		if not found then
+			err_str("[ERROR] specimen not found in catalog: ")
+			err_str(specimen_id)
+			err_str("\n")
+			vm.free(st.chrome_uiml, st.chrome_cap)
+			vm.free(st_mem, sizeof(GalleryState))
+			return 2
+		end
+	end
+
+	// 2. Load fonts, icons, and CSS (default <jirachi_root>/src/system.css if present)
+	if (fonts_path as usize) ~= 0 and not read_file_all(fonts_path, &st.fonts) then
+		err_str("[ERROR] cannot read fonts: ")
+		err_str(fonts_path)
+		err_str("\n")
+		vm.free(st.chrome_uiml, st.chrome_cap)
+		vm.free(st_mem, sizeof(GalleryState))
+		return 1
+	end
+	if (icons_path as usize) ~= 0 and not read_file_all(icons_path, &st.icons) then
+		err_str("[ERROR] cannot read icons: ")
+		err_str(icons_path)
+		err_str("\n")
+		free_file_buf(&st.fonts)
+		vm.free(st.chrome_uiml, st.chrome_cap)
+		vm.free(st_mem, sizeof(GalleryState))
+		return 1
+	end
+	if (css_path as usize) ~= 0 then
+		if not read_file_all(css_path, &st.css) then
+			err_str("[ERROR] cannot read css: ")
+			err_str(css_path)
+			err_str("\n")
+			free_file_buf(&st.icons)
+			free_file_buf(&st.fonts)
+			vm.free(st.chrome_uiml, st.chrome_cap)
+			vm.free(st_mem, sizeof(GalleryState))
+			return 1
+		end
+	else
+		local def_css_path: [768]u8
+		if join_path(&def_css_path[0], 768, &st.root_dir[0], "src/system.css") then
+			read_file_all(&def_css_path[0], &st.css)
+		end
+	end
+
+	// 3. Initialize dual MiloticCtx instances (chrome + isolated specimen viewport)
+	local exit_code: i64 = 0
+	local fp: usize = capi.milotic_footprint(0 as *const capi.MiloticLimits) as usize
+	st.chrome_fp = fp
+	st.preview_fp = fp
+	st.chrome_arena = vm.alloc_rw(fp)
+	st.preview_arena = vm.alloc_rw(fp)
+	if (st.chrome_arena as usize) == 0 or (st.preview_arena as usize) == 0 then
+		err_str("[ERROR] cannot allocate Milotic arenas\n")
+		exit_code = 1
+	else
+		st.chrome = capi.milotic_init(st.chrome_arena, fp as u64, 0 as *const capi.MiloticLimits)
+		st.preview = capi.milotic_init(st.preview_arena, fp as u64, 0 as *const capi.MiloticLimits)
+		if (st.chrome as usize) == 0 or (st.preview as usize) == 0 then
+			err_str("[ERROR] milotic_init failed\n")
+			exit_code = 1
+		end
+	end
+
+	if exit_code == 0 and (not load_ctx_assets(st.chrome, st) or not load_ctx_assets(st.preview, st)) then
+		exit_code = 1
+	elseif exit_code == 0 and (not reload_chrome(st) or not load_active_specimen(st)) then
+		exit_code = 1
+	elseif exit_code == 0 then
+		apply_appearance(st, 0)
+		if (headless_ppm as usize) ~= 0 then
+			if not render_gallery_frame(st, 1000000000) then
+				err_str("[ERROR] headless gallery render failed\n")
+				exit_code = 1
+			elseif not write_ppm_argb(headless_ppm, st.fb_ptr as *const u32, st.win_w, st.win_h) then
+				err_str("[ERROR] failed to write PPM: ")
+				err_str(headless_ppm)
+				err_str("\n")
+				exit_code = 1
+			else
+				local fb_bytes: usize = (st.win_w as usize) * (st.win_h as usize) * 4
+				local h: u64 = fnv1a64_bytes(st.fb_ptr as *const u8, fb_bytes)
+				out_str("[OK] gallery specimen=")
+				out_str(&st.catalog.items[st.active_idx].id[0])
+				out_str(" (")
+				out_i64(st.win_w as i64)
+				out_str("x")
+				out_i64(st.win_h as i64)
+				out_str(") hash=")
+				out_hex16(h)
+				out_str("\n")
+			end
+		else
+			exit_code = run_interactive(st)
+		end
+	end
+
+	if (st.fb_ptr as usize) ~= 0 and st.fb_cap > 0 then vm.free(st.fb_ptr as *u8, st.fb_cap) end
+	if (st.prev_ptr as usize) ~= 0 and st.prev_cap > 0 then vm.free(st.prev_ptr as *u8, st.prev_cap) end
+	if (st.preview_arena as usize) ~= 0 then vm.free(st.preview_arena, st.preview_fp) end
+	if (st.chrome_arena as usize) ~= 0 then vm.free(st.chrome_arena, st.chrome_fp) end
+	free_file_buf(&st.uiml_buf)
+	free_file_buf(&st.css)
+	free_file_buf(&st.icons)
+	free_file_buf(&st.fonts)
+	vm.free(st.chrome_uiml, st.chrome_cap)
+	vm.free(st_mem, sizeof(GalleryState))
+	return exit_code
+end
+
+end

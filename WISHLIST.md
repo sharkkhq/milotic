@@ -60,23 +60,27 @@ user their native shortcuts, editing conventions or accessibility preferences.
 
 ### 2. Build the Ruby/Emerald design corpus
 
-- [ ] Define principles, color and contrast, type, spacing, geometry, elevation,
+- [x] Define principles, color and contrast, type, spacing, geometry, elevation,
   iconography and motion. Specify how canvas, chrome, card, well, control,
   glass and scrim materials compose, including opaque and reduced-motion
   alternatives. Keep primitive, semantic and component tokens in the design
   source rather than turning each token into a language keyword.
-- [ ] Design Settings, Files and Text Editor alongside Emerald window chrome,
+  *(Completed in `sharkkhq/jirachi`: `docs/01-principles.md`, `docs/02-foundations.md`, `docs/03-materials.md`, and `tokens/{primitives,semantic,components,geometry,motion}.json` validated by `chai scripts/build.py --check`.)*
+- [x] Design Settings, Files and Text Editor alongside Emerald window chrome,
   panels, launcher, quick settings and notifications. Exercise real workflows,
   including narrow layouts, long translations, loading, empty and error states.
   Use these compositions to refine the foundations before cataloguing widgets.
-- [ ] Cover every component and recurring pattern, including forms, navigation,
+  *(Completed in `sharkkhq/jirachi`: `docs/05-reference-apps.md` and runnable UIML specimens `specimens/{settings,settings-states,files,files-states,editor,editor-states,emerald-shell,emerald-shell-states}.uiml` captured across wide, narrow `440x620`, light/dark, backdrop, and reduced-motion states.)*
+- [x] Cover every component and recurring pattern, including forms, navigation,
   selection, search, menus, dialogs and recovery. Pair usage and rationale with
   measured anatomy, variants, interaction states, keyboard and pointer behavior,
   accessibility, runnable UIML/CSS and reference frames.
-- [ ] Drive a native gallery and published guide from the same specimens. Show
+  *(Completed in `sharkkhq/jirachi`: `docs/04-components.md` and runnable UIML specimens `specimens/{controls,materials,forms,navigation,selection-search,overlays-recovery}.uiml` indexed in `specimens/catalog.json`.)*
+- [x] Drive a native gallery and published guide from the same specimens. Show
   actual Milotic captures rather than browser imitations. Review light/dark,
   accents, focus visibility and contrast on composited surfaces. Record
   intentional visual changes independently of toolkit fixes.
+  *(Completed across both repos: pure Hydro native gallery `tools/jirachi_gallery.hydro` + `make verify-gallery`, extended `tools/style_fidelity.hydro`, and `chai scripts/capture_and_publish.py` generating 47 real Milotic PNG captures across 14 specimens, `docs/contrast-audit.md` [132 linear-light WCAG 2.1 checks], `docs/changelog.md`, and `guide/index.html`.)*
 
 ### 3. Prove generality with another native style
 

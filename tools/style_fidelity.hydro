@@ -877,6 +877,83 @@ function join_ppm_path(dst: *u8, cap: usize, dir: *const u8, stem: *const u8): b
 	return true
 end
 
+// ---- CLI argument parsers ----
+
+function parse_pos_i32(s: *const u8, min_v: i32, max_v: i32, out: *i32): bool
+	if (s as usize) == 0 or s[0] == 0 then
+		return false
+	end
+	local acc: i64 = 0
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c < 48 or c > 57 then
+			return false
+		end
+		acc = acc * 10 + ((c - 48) as i64)
+		if acc > (max_v as i64) then
+			return false
+		end
+		i = i + 1
+	end
+	if acc < (min_v as i64) then
+		return false
+	end
+	out[0] = acc as i32
+	return true
+end
+
+function parse_bool01(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "0") or sstr.eq(s, "false") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "1") or sstr.eq(s, "true") then
+		out[0] = 1
+		return true
+	end
+	return false
+end
+
+function parse_theme(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "light") or sstr.eq(s, "Light") or sstr.eq(s, "0") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "dark") or sstr.eq(s, "Dark") or sstr.eq(s, "1") then
+		out[0] = 1
+		return true
+	end
+	return false
+end
+
+function parse_accent(s: *const u8, out: *u32): bool
+	if sstr.eq(s, "blue") or sstr.eq(s, "Blue") or sstr.eq(s, "0") then
+		out[0] = 0
+		return true
+	elseif sstr.eq(s, "purple") or sstr.eq(s, "Purple") or sstr.eq(s, "1") then
+		out[0] = 1
+		return true
+	elseif sstr.eq(s, "pink") or sstr.eq(s, "Pink") or sstr.eq(s, "2") then
+		out[0] = 2
+		return true
+	elseif sstr.eq(s, "red") or sstr.eq(s, "Red") or sstr.eq(s, "3") then
+		out[0] = 3
+		return true
+	elseif sstr.eq(s, "orange") or sstr.eq(s, "Orange") or sstr.eq(s, "4") then
+		out[0] = 4
+		return true
+	elseif sstr.eq(s, "yellow") or sstr.eq(s, "Yellow") or sstr.eq(s, "5") then
+		out[0] = 5
+		return true
+	elseif sstr.eq(s, "green") or sstr.eq(s, "Green") or sstr.eq(s, "6") then
+		out[0] = 6
+		return true
+	elseif sstr.eq(s, "graphite") or sstr.eq(s, "Graphite") or sstr.eq(s, "7") then
+		out[0] = 7
+		return true
+	end
+	return false
+end
+
 // ---- Main Entry Point ----
 
 export function main(argc: u64, argv: **const u8, envp: **const u8): i64
@@ -888,8 +965,17 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	local verify_path: *const u8 = 0 as *const u8
 	local compare_path: *const u8 = 0 as *const u8
 	local ppm_dir: *const u8 = 0 as *const u8
+	local ppm_path: *const u8 = 0 as *const u8
 	local git_rev: *const u8 = "unknown"
 	local test_css_apis: bool = false
+	local opt_w: i32 = 800
+	local opt_h: i32 = 520
+	local opt_scale_q16: u32 = 65536
+	local opt_theme: u32 = 0
+	local opt_accent: u32 = 0
+	local opt_backdrop: u32 = 0
+	local opt_reduce_motion: u32 = 0
+	local has_uiml_opts: bool = false
 
 	local i: u64 = 1
 	while i < argc do
@@ -918,13 +1004,67 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		elseif sstr.eq(arg, "--ppm-dir") and (i + 1) < argc then
 			i = i + 1
 			ppm_dir = argv[i]
+		elseif sstr.eq(arg, "--ppm") and (i + 1) < argc then
+			i = i + 1
+			ppm_path = argv[i]
+		elseif sstr.eq(arg, "--width") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_pos_i32(argv[i], 1, 16384, &opt_w) then
+				err_str("[ERROR] invalid --width\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--height") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_pos_i32(argv[i], 1, 16384, &opt_h) then
+				err_str("[ERROR] invalid --height\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--scale-q16") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			local sq: i32 = 0
+			if not parse_pos_i32(argv[i], 16384, 262144, &sq) then
+				err_str("[ERROR] invalid --scale-q16\n")
+				return 2
+			end
+			opt_scale_q16 = sq as u32
+		elseif sstr.eq(arg, "--theme") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_theme(argv[i], &opt_theme) then
+				err_str("[ERROR] invalid --theme (expected light|dark|0|1)\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--accent") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_accent(argv[i], &opt_accent) then
+				err_str("[ERROR] invalid --accent (expected blue|purple|pink|red|orange|yellow|green|graphite|0..7)\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--backdrop") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_bool01(argv[i], &opt_backdrop) then
+				err_str("[ERROR] invalid --backdrop (expected 0|1)\n")
+				return 2
+			end
+		elseif sstr.eq(arg, "--reduce-motion") and (i + 1) < argc then
+			i = i + 1
+			has_uiml_opts = true
+			if not parse_bool01(argv[i], &opt_reduce_motion) then
+				err_str("[ERROR] invalid --reduce-motion (expected 0|1)\n")
+				return 2
+			end
 		elseif sstr.eq(arg, "--rev") and (i + 1) < argc then
 			i = i + 1
 			git_rev = argv[i]
 		elseif sstr.eq(arg, "--test-css-apis") then
 			test_css_apis = true
 		else
-			err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+			err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--width W] [--height H] [--theme T] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--scale-q16 Q] [--ppm P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
 			return 2
 		end
 		i = i + 1
@@ -938,8 +1078,20 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		err_str("[ERROR] --uiml cannot be combined with --capture, --verify, or --compare\n")
 		return 2
 	end
+	if ((ppm_path as usize) ~= 0 or has_uiml_opts) and (uiml_path as usize) == 0 then
+		err_str("[ERROR] --ppm, --width, --height, --scale-q16, --theme, --accent, --backdrop, and --reduce-motion require --uiml\n")
+		return 2
+	end
+	if (uiml_path as usize) ~= 0 then
+		local sw: i64 = (((opt_w as i64) * (opt_scale_q16 as i64)) + 32768) >> 16
+		local sh: i64 = (((opt_h as i64) * (opt_scale_q16 as i64)) + 32768) >> 16
+		if sw <= 0 or sh <= 0 or sw > 16384 or sh > 16384 then
+			err_str("[ERROR] scaled render dimensions out of bounds (1..16384)\n")
+			return 2
+		end
+	end
 	if (uiml_path as usize) == 0 and (capture_path as usize) == 0 and (verify_path as usize) == 0 and (compare_path as usize) == 0 and not test_css_apis then
-		err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
+		err_str("Usage: style_fidelity [--fonts P] [--icons P] [--css P] [--uiml P] [--width W] [--height H] [--theme T] [--accent A] [--backdrop 0|1] [--reduce-motion 0|1] [--scale-q16 Q] [--ppm P] [--ppm-dir D] [--rev R] [--capture M | --verify M | --compare M] [--test-css-apis]\n")
 		return 2
 	end
 
@@ -996,13 +1148,13 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		local single: CaseSpec
 		single.id = "custom"
 		single.specimen_kind = 0
-		single.vp_w = 800
-		single.vp_h = 520
-		single.scale_q16 = 65536
-		single.theme = 0
-		single.accent = 0
-		single.backdrop = 0
-		single.reduce_motion = 0
+		single.vp_w = opt_w
+		single.vp_h = opt_h
+		single.scale_q16 = opt_scale_q16
+		single.theme = opt_theme
+		single.accent = opt_accent
+		single.backdrop = opt_backdrop
+		single.reduce_motion = opt_reduce_motion
 		single.now_ns = 1000000000
 		local rr: RenderResult
 		if not render_case(&single, uiml_fb.ptr as *const u8, uiml_fb.len,
@@ -1017,10 +1169,20 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 			out_i64(rr.px_w as i64)
 			out_str("x")
 			out_i64(rr.px_h as i64)
-			out_str(") fnv1a64=")
+			out_str(") hash=")
+			out_hex16(rr.hash)
+			out_str(" fnv1a64=")
 			out_hex16(rr.hash)
 			out_str("\n")
-			if (ppm_dir as usize) ~= 0 then
+			if (ppm_path as usize) ~= 0 then
+				if not write_ppm_argb(ppm_path, rr.pixels as *const u32, rr.px_w, rr.px_h) then
+					err_str("[ERROR] failed to write PPM to ")
+					err_str(ppm_path)
+					err_str("\n")
+					exit_code = 1
+				end
+			end
+			if exit_code == 0 and (ppm_dir as usize) ~= 0 then
 				local pbuf: [512]u8
 				if not join_ppm_path(&pbuf[0], 512, ppm_dir, "custom") or
 				   not write_ppm_argb(&pbuf[0], rr.pixels as *const u32, rr.px_w, rr.px_h) then

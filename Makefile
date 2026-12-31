@@ -147,7 +147,7 @@ EBRIDGE_WIN64_A64  := $(BUILD_DIR)/milotic_espresso_bridge_win64_a64.obj
 ELIB_A             := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO            := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-bindings check-backends check-abi check-determinism check-proofs check-all test style-fidelity capture-baseline verify-baseline compare-styles bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-bindings check-backends check-abi check-determinism check-proofs check-all test style-fidelity jirachi-gallery verify-gallery capture-baseline verify-baseline compare-styles bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 all: lib test
 
@@ -258,6 +258,20 @@ $(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INP
 	@chmod +x $@
 
 style-fidelity: $(BUILD_DIR)/style_fidelity
+
+$(BUILD_DIR)/jirachi_gallery: tools/jirachi_gallery.hydro $(HYDRO_SRCS) $(CORE_INPUTS) embedded_assets.hydro styles/system.css
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/jirachi_gallery.hydro
+	@chmod +x $@
+
+jirachi-gallery: $(BUILD_DIR)/jirachi_gallery
+
+JIRACHI_CATALOG ?= ../jirachi/specimens/catalog.json
+
+verify-gallery: $(BUILD_DIR)/jirachi_gallery
+	@test -f "$(JIRACHI_CATALOG)" || (echo "[FAIL] Jirachi catalog not found at $(JIRACHI_CATALOG)" >&2; exit 1)
+	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen controls --theme light --accent blue --headless-ppm "$(BUILD_DIR)/gallery_controls_light.ppm"
+	"$(abspath $(BUILD_DIR))/jirachi_gallery" --catalog "$(JIRACHI_CATALOG)" --fonts "$(SAPPHIRE_ROOT)/std/font/fonts.glyf" --icons assets/core_icons.vpk --specimen emerald-shell --theme dark --accent purple --backdrop 1 --reduce-motion 1 --headless-ppm "$(BUILD_DIR)/gallery_emerald_dark.ppm"
 
 capture-baseline: $(BUILD_DIR)/style_fidelity
 	@mkdir -p fidelity/baselines
