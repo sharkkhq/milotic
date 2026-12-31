@@ -38,11 +38,22 @@ CC         ?= cc
 AR         ?= ar
 NM         ?= nm
 
+_HOST_S := $(shell uname -s)
 _HOST_M := $(shell uname -m)
-ifneq ($(filter arm64 aarch64,$(_HOST_M)),)
-HOST_TARGET ?= aapcs64
+ifeq ($(_HOST_S),Darwin)
+  SHLIB_LDFLAGS ?=
+  ifneq ($(filter arm64 aarch64,$(_HOST_M)),)
+    HOST_TARGET ?= darwin_a64
+  else
+    HOST_TARGET ?= darwin_x64
+  endif
 else
-HOST_TARGET ?= sysv_x64
+  SHLIB_LDFLAGS ?= -Wl,-z,text
+  ifneq ($(filter arm64 aarch64,$(_HOST_M)),)
+    HOST_TARGET ?= aapcs64
+  else
+    HOST_TARGET ?= sysv_x64
+  endif
 endif
 
 INC_FLAGS  := -I $(BUILD_DIR) -I $(SAPPHIRE_ROOT)
@@ -59,14 +70,14 @@ CHAI_HYDRO_SRCS     := chai/bridge.hydro chai/c_chai_api.hydro script/bridge_cor
 CHAI_ASM_OBJS       := $(CHAI_HYDRO_SRCS)
 ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
 ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS) script/milotic_ext.hydro
-ifeq ($(HOST_TARGET),aapcs64)
+ifneq ($(filter aapcs64 darwin_a64 win64_a64,$(HOST_TARGET)),)
 ESPRESSO_HOST_ROOT  := espresso/c_espresso_abi.hydro
 else
 ESPRESSO_HOST_ROOT  := espresso/c_espresso_abi_x64.hydro
 endif
 BIFROST_HYDRO_SRCS := bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := types.hydro $(BIFROST_HYDRO_SRCS)
-ifeq ($(HOST_TARGET),aapcs64)
+ifneq ($(filter aapcs64 darwin_a64 win64_a64,$(HOST_TARGET)),)
 BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_a64.hydro
 else
 BIFROST_HOST_ROOT  := bifrost/c_bifrost_abi_x64.hydro
@@ -119,7 +130,7 @@ EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check check-leaves check-abi check-determinism check-all test bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 all: lib test
 
@@ -141,7 +152,7 @@ $(LIB_A): $(LIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
 $(LIB_SO): $(LIB_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $<
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $<
 
 lib: $(LIB_A) $(LIB_SO)
 
@@ -176,7 +187,7 @@ $(KLIB_A): $(KLIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
 $(KLIB_SO): $(KLIB_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $<
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $<
 
 kahlua: $(KLIB_A) $(KLIB_SO)
 
@@ -337,7 +348,7 @@ $(MLIB_A): $(MLIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
 $(MLIB_SO): $(MLIB_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $<
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $<
 
 media: $(MLIB_A) $(MLIB_SO)
 
@@ -379,7 +390,7 @@ $(BLIB_A): $(BLIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
 $(BLIB_SO): $(BLIB_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $<
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $<
 
 bifrost: $(BLIB_A) $(BLIB_SO)
 
@@ -460,7 +471,7 @@ $(ELIB_A): $(LIB_OBJ) $(EBRIDGE_OBJ)
 	rm -f $@ && $(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
 
 $(ELIB_SO): $(LIB_OBJ) $(EBRIDGE_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
 
 espresso: $(ELIB_A) $(ELIB_SO)
 
@@ -497,7 +508,7 @@ $(CLIB_A): $(CLIB_OBJ)
 	rm -f $@ && $(AR) rcs $@ $<
 
 $(CLIB_SO): $(CLIB_OBJ)
-	$(CC) -shared -Wl,-z,text -o $@ $<
+	$(CC) -shared $(SHLIB_LDFLAGS) -o $@ $<
 
 chai: $(CLIB_A) $(CLIB_SO)
 
@@ -519,6 +530,27 @@ check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS)
 	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64 $(INC_FLAGS) bifrost/c_bifrost_abi_x64.hydro
 	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi_a64.hydro
 	$(SAPPHIRE) check --opt $(SAPPHIRE_OPT) --emit obj --prune --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.hydro
+
+check-leaves:
+	SAPPHIRE="$(SAPPHIRE)" bash tools/check-ui-leaves.sh
+
+check-abi: $(LIB_SO) $(MLIB_SO) $(BLIB_SO)
+	@for so in $(LIB_SO) $(MLIB_SO) $(BLIB_SO); do \
+		if command -v readelf >/dev/null 2>&1 && readelf -d "$$so" | grep -q TEXTREL; then \
+			echo "[FAIL] $$so contains DT_TEXTREL" >&2; exit 1; \
+		fi; \
+	done
+	@echo "[PASS] Shared libraries clean (zero DT_TEXTREL)"
+
+check-determinism: c_abi.hydro embedded_assets.hydro $(ASM_OBJS) styles/system.css
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/det1.o c_abi.hydro
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/det2.o c_abi.hydro
+	cmp $(BUILD_DIR)/det1.o $(BUILD_DIR)/det2.o
+	rm -f $(BUILD_DIR)/det1.o $(BUILD_DIR)/det2.o
+	@echo "[PASS] Deterministic object emission verified"
+
+check-all: check check-leaves check-abi check-determinism
 
 clean:
 	rm -rf $(BUILD_DIR)

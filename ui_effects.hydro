@@ -231,7 +231,7 @@ region text, exec, align=16
 		local w = spec.width as i64 + spread * 2; local h = spec.height as i64 + spread * 2
 		local col = color.premul_rgb(spec.color_rgb, spec.alpha)
 		for y in y0 ..< y0 + h do for x in x0 + spec.offset_x as i64 ..< x0 + spec.offset_x as i64 + w do
-			if x < surf.clip_x0 as i64 or y < surf.clip_y0 as i64 or x >= surf.clip_x1 as i64 or y >= surf.clip_y1 as i64 or x >= surf.width as i64 or y >= surf.height as i64 then continue end
+			if x < 0 or y < 0 or x < surf.clip_x0 as i64 or y < surf.clip_y0 as i64 or x >= surf.clip_x1 as i64 or y >= surf.clip_y1 as i64 or x >= surf.width as i64 or y >= surf.height as i64 then continue end
 			local inside = x >= spec.x as i64 and y >= spec.y as i64 and x < spec.x as i64 + spec.width as i64 and y < spec.y as i64 + spec.height as i64
 			if inside then continue end
 			local p = _row(surf.pixels, surf.stride_px, y); p[x] = color.blend_over(p[x], col)

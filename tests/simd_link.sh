@@ -36,7 +36,10 @@ printf '%s\n' "$explicit
 link s.swizzle_argb_rgba_row as image
 emit image.text
 emit image.rodata" | "$sapphire" build -t sysv_x64 -I . --link-report "$tmp/plan" /dev/stdin -o "$tmp/linked"
-! grep -q 'status=planned' "$tmp/plan"
+if grep -q 'status=planned' "$tmp/plan"; then
+    echo "unexpected planned region in explicit simd_ops link" >&2
+    exit 1
+fi
 
 # An unused import must leave an unrelated image unchanged, even without pruning.
 unrelated='region text

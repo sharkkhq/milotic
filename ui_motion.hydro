@@ -165,6 +165,9 @@ region text, exec, align=16
 		if min_step_q8 > 0 and mag < min_step_q8 as u64 then
 			mag = min_step_q8 as u64
 		end
+		if mag > 0x7FFFFFFF then
+			mag = 0x7FFFFFFF
+		end
 		if neg then
 			return (-(mag as i64)) as i32
 		end
