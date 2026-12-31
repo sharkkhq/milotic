@@ -37,6 +37,15 @@ region text, exec, align=16
 		local sl: types.LogicalPx = { raw = 0 }
 		types.scroll_q8_to_logical(&sq, &sl)
 		if sl.raw ~= 4 then return 10 end
+		// Verify i32 saturation & nil guards
+		local huge_lp: types.LogicalPx = { raw = 0x40000000 }
+		local big_sc: types.ScaleQ16 = { raw = 131072 } // 2.0x -> overflows i32 without clamp
+		types.scale_logical_to_physical(&huge_lp, &big_sc, &pp)
+		if pp.raw ~= 2147483647 then return 24 end
+		types.byte_span_init(nil, "abc", 3)
+		types.color_rgba_to_bgra(nil, &c_out)
+		types.scale_logical_to_physical(nil, &sc, &pp)
+		types.scroll_q8_to_logical(nil, &sl)
 
 		// 3. Verify borrowed ByteSpan: empty, slice, advance, truncation
 		local empty: types.ByteSpan = { ..0 }

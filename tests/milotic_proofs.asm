@@ -34,35 +34,41 @@ clamp_channel_u8:
 		ret
 	end
 
-// 2. Tween endpoints: returns exact start when t == 0, exact end when t >= 65536,
-//    and clamps t into [0, 65536] otherwise (here modeling endpoint dispatch + midpoint bound).
+// 2. Tween endpoints & Q16 linear interpolation: returns exact start when t == 0,
+//    exact end when t >= 65536, and va + (((vb - va) * t) >> 16) in [va, vb] otherwise.
 contract tween_endpoint_q16
 	inputs    abi.arg0, abi.arg1, abi.arg2
 	outputs   abi.ret0
-	clobbers  abi.t0, flags
+	clobbers  abi.t0, abi.t1, flags
 	stack_max 0
 	stack_net 0
-	requires  abi.arg0 <=s abi.arg1
+	requires  abi.arg0 >=s 0 && abi.arg1 >=s abi.arg0 && abi.arg1 <=s 4096 && abi.arg2 <=u 65536
 	ensures   (old(abi.arg2) == 0) ==> (abi.ret0 == old(abi.arg0))
-	ensures   (old(abi.arg2) >=u 65536) ==> (abi.ret0 == old(abi.arg1))
+	ensures   (old(abi.arg2) == 65536) ==> (abi.ret0 == old(abi.arg1))
+	ensures   (old(abi.arg0) == old(abi.arg1)) ==> (abi.ret0 == old(abi.arg0))
 	ensures   abi.ret0 >=s old(abi.arg0) && abi.ret0 <=s old(abi.arg1)
 end
 tween_endpoint_q16:
 	do
-		let va @ abi.arg0, vb @ abi.arg1, vt @ abi.arg2, r @ abi.ret0, lim @ abi.t0
+		let va @ abi.arg0, vb @ abi.arg1, vt @ abi.arg2, r @ abi.ret0, lim @ abi.t0, diff @ abi.t1
 		movi @lim, 65536
 		if vt == 0 then
 			r := va
 		elseif vt >=u lim then
 			r := vb
 		else
+			diff := vb
+			diff -= va
+			diff *= vt
+			diff >>= 16
 			r := va
+			r += diff
 		end
 		ret
 	end
 
 // 3. Clip intersection (1D): intersects [a0, a1] with [b0, b1].
-//    Returns (lo, hi) with lo >= max(a0, b0), hi <= min(a1, b1), and empty (lo == hi) if disjoint.
+//    Returns (lo, hi) with lo = max(a0, b0), hi = min(a1, b1) when overlapping, or hi == lo when disjoint.
 contract clip_intersect_1d
 	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 	outputs   abi.ret0, abi.ret1
@@ -72,7 +78,8 @@ contract clip_intersect_1d
 	requires  abi.arg0 <=s abi.arg1 && abi.arg2 <=s abi.arg3
 	ensures   abi.ret0 <=s abi.ret1
 	ensures   abi.ret0 >=s old(abi.arg0) && abi.ret0 >=s old(abi.arg2)
-	ensures   (abi.ret0 <s abi.ret1) ==> (abi.ret1 <=s old(abi.arg1) && abi.ret1 <=s old(abi.arg3))
+	ensures   (old(abi.arg0) <=s old(abi.arg3) && old(abi.arg2) <=s old(abi.arg1)) ==> (abi.ret1 <=s old(abi.arg1) && abi.ret1 <=s old(abi.arg3) && (abi.ret1 == old(abi.arg1) || abi.ret1 == old(abi.arg3)))
+	ensures   (old(abi.arg0) >s old(abi.arg3) || old(abi.arg2) >s old(abi.arg1)) ==> (abi.ret0 == abi.ret1)
 end
 clip_intersect_1d:
 	do

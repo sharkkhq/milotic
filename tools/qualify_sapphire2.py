@@ -37,13 +37,17 @@ def git_rev(path):
     return out.strip() if rc == 0 else "unknown"
 
 
-def inspect_object_bytes(path: Path, fmt: str):
+def inspect_object_bytes(path: Path, fmt: str, arch: str, is_obj: bool):
     data = path.read_bytes()
     size = len(data)
     if fmt == "ELF":
         if len(data) < 64 or data[:4] != b"\x7fELF":
             return {"ok": False, "detail": "bad ELF magic", "size": size}
-        e_machine = struct.unpack_from("<H", data, 18)[0]
+        e_type, e_machine = struct.unpack_from("<HH", data, 16)
+        exp_mach = 0x3E if arch == "x64" else 0xB7
+        exp_type = 1 if is_obj else 2
+        if e_machine != exp_mach or e_type != exp_type:
+            return {"ok": False, "detail": f"unexpected ELF type={e_type} machine=0x{e_machine:x}", "size": size}
         return {"ok": True, "detail": f"ELF64 machine=0x{e_machine:x}", "size": size}
     if fmt == "Mach-O":
         if len(data) < 32:
@@ -52,24 +56,34 @@ def inspect_object_bytes(path: Path, fmt: str):
         if magic != 0xFEEDFACF:
             return {"ok": False, "detail": f"bad Mach-O magic 0x{magic:08x}", "size": size}
         cputype, _, filetype, ncmds = struct.unpack_from("<IIII", data, 4)
+        exp_cpu = 0x01000007 if arch == "x64" else 0x0100000C
+        exp_ft = 1 if is_obj else 2
+        if cputype != exp_cpu or filetype != exp_ft:
+            return {"ok": False, "detail": f"unexpected Mach-O cpu=0x{cputype:x} type={filetype}", "size": size}
         return {"ok": True, "detail": f"Mach-O64 cpu=0x{cputype:x} type={filetype} cmds={ncmds}", "size": size}
     if fmt == "COFF/PE":
-        if len(data) < 20:
-            return {"ok": False, "detail": "truncated COFF/PE", "size": size}
-        if data[:2] == b"MZ":
+        exp_mach = 0x8664 if arch == "x64" else 0xAA64
+        if not is_obj:
+            if len(data) < 64 or data[:2] != b"MZ":
+                return {"ok": False, "detail": "bad or truncated PE header", "size": size}
             pe_off = struct.unpack_from("<I", data, 60)[0]
-            if pe_off + 24 <= len(data) and data[pe_off : pe_off + 4] == b"PE\x00\x00":
-                mach, nsec = struct.unpack_from("<HH", data, pe_off + 4)
-                return {"ok": True, "detail": f"PE32+ machine=0x{mach:x} sections={nsec}", "size": size}
-            return {"ok": False, "detail": "bad PE header", "size": size}
+            if pe_off + 24 > len(data) or data[pe_off : pe_off + 4] != b"PE\x00\x00":
+                return {"ok": False, "detail": "bad PE signature", "size": size}
+            mach, nsec = struct.unpack_from("<HH", data, pe_off + 4)
+            if mach != exp_mach:
+                return {"ok": False, "detail": f"unexpected PE machine 0x{mach:x}", "size": size}
+            return {"ok": True, "detail": f"PE32+ machine=0x{mach:x} sections={nsec}", "size": size}
+        if len(data) < 20:
+            return {"ok": False, "detail": "truncated COFF", "size": size}
         mach, nsec = struct.unpack_from("<HH", data, 0)
-        if mach not in (0x8664, 0xAA64):
+        if mach != exp_mach:
             return {"ok": False, "detail": f"unexpected COFF machine 0x{mach:x}", "size": size}
+        if 20 + nsec * 40 > len(data):
+            return {"ok": False, "detail": "truncated COFF section table", "size": size}
         nrelocs = 0
         for i in range(nsec):
             off = 20 + i * 40
-            if off + 40 <= len(data):
-                nrelocs += struct.unpack_from("<H", data, off + 32)[0]
+            nrelocs += struct.unpack_from("<H", data, off + 32)[0]
         return {"ok": True, "detail": f"COFF machine=0x{mach:x} sections={nsec} relocs={nrelocs}", "size": size}
     return {"ok": False, "detail": "unknown format", "size": size}
 
@@ -119,9 +133,17 @@ def main():
 
     # Precompile KBC1 for desktop_app
     kahlua_host = kahlua_dir / "build" / "kahlua_host"
-    if kahlua_host.exists():
-        run_cmd([str(kahlua_host), "--compile", "--strip", "-o", str(bdir / "sdk_ui.kbc"), str(ROOT / "kahlua" / "sdk_ui.lua")])
-        run_cmd([str(kahlua_host), "--compile", "--strip", "-o", str(bdir / "desktop_app.kbc"), str(ROOT / "examples" / "desktop_app" / "app.lua")])
+    if not kahlua_host.exists():
+        print(f"[FAIL] kahlua_host not found at {kahlua_host}", file=sys.stderr)
+        sys.exit(1)
+    for lua_in, kbc_out in (
+        (ROOT / "kahlua" / "sdk_ui.lua", bdir / "sdk_ui.kbc"),
+        (ROOT / "examples" / "desktop_app" / "app.lua", bdir / "desktop_app.kbc"),
+    ):
+        krc, _, kerr, _ = run_cmd([str(kahlua_host), "--compile", "--strip", "-o", str(kbc_out), str(lua_in)])
+        if krc != 0:
+            print(f"[FAIL] kahlua_host failed on {lua_in}: {kerr}", file=sys.stderr)
+            sys.exit(1)
 
     # Artifact definitions
     def artifact_spec(name, abi, arch):
@@ -151,9 +173,13 @@ def main():
             src, inc, is_obj = artifact_spec(name, abi, arch)
             ext = ".o" if is_obj else (".exe" if fmt == "COFF/PE" else "")
             out_path = bdir / f"{name}_{abi}{ext}"
+            if out_path.exists():
+                out_path.unlink()
             build_cmd = [str(sapphire), "build", "--no-cache", "--opt", "safe"]
             if is_obj:
                 build_cmd += ["--emit", "obj", "--prune"]
+            elif fmt == "Mach-O":
+                build_cmd += ["--sign-macho"]
             build_cmd += ["--target", abi] + inc + ["-o", str(out_path), src]
             rc, out, err, dt = run_cmd(build_cmd)
             row = {
@@ -161,7 +187,7 @@ def main():
                 "format": fmt,
                 "artifact": name,
                 "source": src,
-                "build_ok": rc == 0,
+                "build_ok": False,
                 "build_s": round(dt, 2),
                 "size": 0,
                 "inspect": "",
@@ -170,22 +196,32 @@ def main():
                 "error": "",
             }
             if rc == 0 and out_path.exists():
-                ins = inspect_object_bytes(out_path, fmt)
+                ins = inspect_object_bytes(out_path, fmt, arch, is_obj)
                 row["size"] = ins["size"]
                 row["inspect"] = ins["detail"]
-                if fmt == "ELF" and is_obj:
-                    nrc, nout, _, _ = run_cmd(["nm", "-u", str(out_path)])
-                    undefs = [l.strip() for l in nout.splitlines() if l.strip()] if nrc == 0 else []
-                    row["undef_count"] = len(undefs)
+                row["build_ok"] = ins["ok"]
+                if not ins["ok"]:
+                    row["error"] = ins["detail"]
+                if ins["ok"] and fmt == "ELF" and is_obj:
+                    nrc, nout, nerr, _ = run_cmd(["nm", "-u", str(out_path)])
+                    if nrc == 0:
+                        undefs = [l.strip() for l in nout.splitlines() if l.strip()]
+                        row["undef_count"] = len(undefs)
+                    else:
+                        row["build_ok"] = False
+                        row["error"] = f"nm failed: {nerr.strip()}"
             else:
                 first_err = next((l.strip() for l in (err + "\n" + out).splitlines() if "error:" in l), (err or out).strip()[:160])
-                row["error"] = first_err
+                row["error"] = first_err or "missing output artifact"
 
             if is_obj and row["build_ok"] and not args.skip_checks:
                 chk_cmd = [str(sapphire), "check", "--opt", "safe", "--emit", "obj", "--prune", "--failures-only", "--target", abi] + inc + [src]
                 crc, cout, cerr, _ = run_cmd(chk_cmd)
                 row["contracts"] = parse_check_summary(cout + "\n" + cerr)
                 row["check_ok"] = crc == 0
+                if crc != 0:
+                    row["build_ok"] = False
+                    row["error"] = "contract check failed"
             rows.append(row)
             status = "PASS" if row["build_ok"] else "FAIL"
             print(f"[{status}] {abi:10s} {name:8s} {row['size']:8d}B  {row['inspect'] or row['error']}", flush=True)

@@ -215,7 +215,7 @@ for tgt in "${TARGET_LIST[@]}"; do
     else
         out_bin="${OUT_PREFIX}_${tgt}${ext}"
     fi
-    "$SAPPHIRE" build --no-cache "${extra[@]}" --target "$tgt" -I "$KAHLUA_ABS" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
+    "$SAPPHIRE" build --no-cache ${extra[@]+"${extra[@]}"} --target "$tgt" -I "$KAHLUA_ABS" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
     chmod +x "$out_bin"
     echo "[PACK] Built $tgt -> $out_bin ($(wc -c < "$out_bin") bytes)"
 

@@ -278,7 +278,7 @@ region win64_helpers, exec, align=16
 		do
 			let a0 @ abi.arg0, a1 @ abi.arg1
 			let p @ abi.s0, r_bk @ abi.s1, v @ abi.t0, slot @ abi.t1
-			frame save abi.lr, abi.s0, abi.s1, align 16
+			frame save abi.lr, abi.s0, abi.s1, outargs 32, align 16
 				r_bk := a0
 				p := r_bk
 				movi @v, PROC_OFF

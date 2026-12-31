@@ -4,7 +4,6 @@ name = "milotic"
 default = "core"
 targets = ["sysv_x64", "aapcs64", "darwin_x64", "darwin_a64", "win64_x64", "win64_a64"]
 opt = "safe"
-prune = true
 
 [bin.core]
 entry = "c_abi.hydro"
