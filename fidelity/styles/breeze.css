@@ -243,7 +243,7 @@ button.suggested:active, button.suggested-action:active {
 button.suggested:backdrop, button.suggested-action:backdrop, button.destructive:backdrop, button.destructive-action:backdrop { background: @button-bg-top; color: @text-backdrop; border: 1pt @border-subtle; shadow: none; }
 
 button.destructive, button.destructive-action {
-    background: @destructive-border;
+    background: @destructive;
     color: #FFFFFF;
     border: 1pt @destructive-700;
     font-weight: semibold;
@@ -252,7 +252,9 @@ button.destructive, button.destructive-action {
 button.destructive:hover, button.destructive-action:hover {
     background: @destructive-hover-bottom;
     color: #FFFFFF;
+    border: 1pt @accent-border;
 }
+button.destructive:focus, button.destructive-action:focus { border: 1pt @accent-focus; }
 
 button.destructive:active, button.destructive-action:active {
     background: @destructive-700;
@@ -276,6 +278,8 @@ button.destructive:active, button.destructive-action:active {
             border: 1pt @accent-border;
             shadow: none;
         }
+        &:hover { border: 1pt @accent-border; }
+        &:focus { border: 1pt @accent-focus; }
         &:checked:backdrop {
             background: @hover-tint;
             color: @text-backdrop;
@@ -334,13 +338,14 @@ spin-button { min-width: 96pt; padding: 0pt; cursor: pointer; }
 
 slider {
     min-height: 22pt; cursor: pointer;
-    background: @border-subtle;
+    background: @trough-bg;
     border: 1pt @border-subtle;
+    border-radius: 3pt;
     accent-color: @accent;
     shadow: none;
 }
-check-box:hover, radio-button:hover, switch:hover, slider:hover,
-check-box:focus, radio-button:focus, switch:focus, slider:focus { border: 1pt @accent-border; }
+check-box:hover, radio-button:hover, switch:hover, slider:hover { border: 1pt @accent-border; }
+check-box:focus, radio-button:focus, switch:focus, slider:focus { border: 1pt @accent-focus; }
 progress-bar {
     height: 6pt; min-height: 6pt; border-radius: 3pt;
     background: @trough-bg;
@@ -358,20 +363,22 @@ list-box > box {
     padding: 5pt 10pt;
     gap: 8pt;
     border: 1pt transparent;
-    border-radius: 4pt;
+    border-radius: 3pt;
     color: @text-primary;
     cursor: pointer;
 }
 list-box > box:hover { background: @accent-bg; }
 list-box > box:active { background: @active-tint; }
 list-box > box:checked { background: @accent-bg; color: @text-primary; border: 1pt @accent-border; }
-.sidebar list-box > box:checked, .sidebar button:checked, .sidebar button.active {
+.sidebar list-box > box:checked, .sidebar list-box > box.active,
+.sidebar button:checked, .sidebar button.active {
     background: @accent-bg;
     color: @text-primary;
     border: none;
     border-left: 3pt @accent;
     border-radius: 0pt;
 }
+.sidebar list-box > box:checked label, .sidebar list-box > box.active label { color: @text-primary; }
 list-box > box:checked:backdrop { background: @hover-tint; color: @text-primary; border: 1pt @border-subtle; }
 list-box > box:disabled { opacity: 0.45; cursor: default; }
 .clickable { cursor: pointer; }
@@ -386,7 +393,6 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
     background: @tab-well-bg;
     border-bottom: 1pt @border-subtle;
 }
-.card > .tab-bar { border: 1pt @border-subtle; border-radius: 3pt; }
 
 .tab {
     display: flex;
@@ -409,7 +415,7 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
 .tab:active { background: @active-tint; }
 .tab:disabled { opacity: 0.45; cursor: default; }
 .tab.active, .tab:checked {
-    background: @view-bg;
+    background: transparent;
     color: @text-primary;
     border-bottom: 3pt @accent;
 }
@@ -466,7 +472,7 @@ icon { align: center; justify: center; shrink: 0; }
 .prefs-sidebar { display: flex; direction: column; width: 200pt; min-width: 180pt; shrink: 0; padding: 10pt 8pt; gap: 6pt; border-right: 1pt @border-subtle; }
 .sidebar-heading, .prefs-section { font-size: 10pt; font-weight: semibold; color: @text-secondary; padding: 4pt 8pt 2pt 8pt; }
 .prefs-nav { gap: 2pt; }
-.prefs-nav > box { min-height: 28pt; padding: 4pt 10pt; gap: 8pt; border-radius: 4pt; }
+.prefs-nav > box { min-height: 28pt; padding: 4pt 10pt; gap: 8pt; border-radius: 3pt; }
 .prefs-sep { min-height: 1pt; margin: 0pt 14pt; }
 .prefs-content { display: flex; direction: column; grow: 1; padding: 16pt 20pt; background: @window-bg; }
 .prefs-pane { display: flex; direction: column; gap: 12pt; }
