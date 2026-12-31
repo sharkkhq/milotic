@@ -1,0 +1,37 @@
+<window title="Settings" width="600" height="380">
+  <header-bar>
+    <label>Appearance</label>
+  </header-bar>
+  <box class="prefs-body">
+    <box class="prefs-sidebar sidebar">
+      <label class="sidebar-heading">SYSTEM</label>
+      <list-box class="prefs-nav">
+        <box checked="true"><label>Appearance</label></box>
+        <box><label>Displays</label></box>
+        <box><label>Keyboard</label></box>
+      </list-box>
+    </box>
+    <box class="prefs-content">
+      <box class="prefs-pane">
+        <label class="prefs-section">STYLE</label>
+        <box class="card prefs-card">
+          <box class="prefs-row">
+            <box class="prefs-row-text">
+              <label class="prefs-row-title">Reduce Motion</label>
+              <label class="caption">Replace spring and morph animations with fades.</label>
+            </box>
+            <switch/>
+          </box>
+          <box class="prefs-sep"/>
+          <box class="prefs-row">
+            <box class="prefs-row-text">
+              <label class="prefs-row-title">Accent Color</label>
+              <label class="caption">Applied to selection, focus and suggested actions.</label>
+            </box>
+            <button class="suggested">Blue</button>
+          </box>
+        </box>
+      </box>
+    </box>
+  </box>
+</window>

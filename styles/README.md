@@ -3,18 +3,18 @@
 `styles/system.css` is a **vendored release artifact** built from the independent
 [Jirachi](https://github.com/sharkkhq/jirachi) design system repository.
 Do not edit `styles/system.css` directly in Milotic; make design changes in
-`sharkkhq/jirachi`, build a versioned release (`python3 scripts/build.py`), and
+`sharkkhq/jirachi`, build a versioned release (`chai scripts/build.py`), and
 vendor it here.
 
 ## Updating the Embedded Release
 
 1. Build and verify the release in `jirachi`:
    ```sh
-   python3 /path/to/jirachi/scripts/build.py --check
+   chai /path/to/jirachi/scripts/build.py --check
    ```
 2. Vendor the pinned artifact into Milotic:
    ```sh
-   tools/vendor-style.sh /path/to/jirachi/dist/jirachi-<version>
+   chai tools/vendor_style.py /path/to/jirachi/dist/jirachi-<version>
    ```
 3. Verify the build, C API tests, and frame baselines:
    ```sh

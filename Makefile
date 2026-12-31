@@ -221,9 +221,12 @@ test: $(LIB_A) $(LIB_SO)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared
 	$(abspath $(BUILD_DIR))/c_api_test_shared $(SAPPHIRE_ROOT)/std/font/fonts.glyf assets/core_icons.vpk
 
-$(BUILD_DIR)/style_fidelity: tools/style_fidelity.c $(LIB_A)
+FIDELITY_SPECIMENS := fidelity/specimens/specimens.hydro fidelity/specimens/controls.uiml fidelity/specimens/materials.uiml fidelity/specimens/prefs.uiml
+
+$(BUILD_DIR)/style_fidelity: tools/style_fidelity.hydro $(HYDRO_SRCS) $(CORE_INPUTS) embedded_assets.hydro styles/system.css $(FIDELITY_SPECIMENS)
 	@mkdir -p $(BUILD_DIR)
-	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tools/style_fidelity.c $(LIB_A) -o $@
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target $(HOST_TARGET) -I . $(INC_FLAGS) -o $@ tools/style_fidelity.hydro
+	@chmod +x $@
 
 style-fidelity: $(BUILD_DIR)/style_fidelity
 

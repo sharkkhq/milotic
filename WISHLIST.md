@@ -31,6 +31,11 @@ user their native shortcuts, editing conventions or accessibility preferences.
 - Preserve caller-owned memory, bounded work, offline builds and the freestanding
   core. Use software, GPU and compositor capabilities without making a GPU or a
   particular OS a requirement. Do not start with a renderer rewrite.
+- Use the in-house Hydro / Chai toolchain for tooling: Chai (Python 3.12) runs
+  Python tooling, and Hydro implements native tooling; avoid C and external
+  shell, checksum, or Python commands wherever possible. When cross-project
+  comparisons or invocations are required, prefer Sapphire's FFI if practical
+  and otherwise take the route of least resistance.
 
 ### 1. Capture and extract the current default
 
@@ -39,13 +44,13 @@ user their native shortcuts, editing conventions or accessibility preferences.
   Capture the current Pantheon-style default before changing its source.
   Record revision, fonts, icons, viewport, scale, appearance, accent, interaction
   state and frame time so the same inputs can be replayed.
-  *(Recorded in `docs/style-inventory.md` and `fidelity/baselines/pantheon-default.json` via `tools/style_fidelity.c`.)*
+  *(Recorded in `docs/style-inventory.md` and `fidelity/baselines/pantheon-default.json` via `tools/style_fidelity.hydro`.)*
 - [x] Establish the independent Ruby/Emerald repository. Keep the design guide
   usable without Milotic. Publish a versioned, permissively licensed style
   artifact with minimum Milotic capabilities, asset notices and provenance.
   Vendor a pinned release in Milotic, keeping `styles/system.css` as the
   embedded entry point. No second editable source, submodule or build-time fetch.
-  *(Established `sharkkhq/jirachi` v0.1.0 with MIT artifact + `tools/vendor-style.sh` + `styles/JIRACHI_MANIFEST.json`.)*
+  *(Established `sharkkhq/jirachi` v0.1.0 with MIT artifact + `chai tools/vendor_style.py` + `styles/JIRACHI_MANIFEST.json`.)*
 - [x] Verify the extraction separately from any redesign. Require unchanged
   reference frames, behavior, public classes and token names. Exercise
   `milotic_load_default_css`, `milotic_load_css`, `milotic_append_css` and

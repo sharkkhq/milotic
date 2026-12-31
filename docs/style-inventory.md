@@ -1,6 +1,6 @@
 # Milotic Default Style Inventory (Pre-Extraction Baseline)
 
-Baseline commit: `89beb62` (captured before extracting the default style into `sharkkhq/jirachi`).
+Baseline commit: `89beb62` (captured before extracting the default style into `sharkkhq/jirachi`). `tools/style_fidelity.hydro` captures and compares reference frames; `chai tools/vendor_style.py <path-to-jirachi-dist-dir>` verifies and vendors a pinned release.
 
 ## 1. Embedded Stylesheet (`styles/system.css`)
 

@@ -1,0 +1,37 @@
+<window title="Controls" width="560" height="380">
+  <header-bar>
+    <back-button slot="start">Back</back-button>
+    <label>Controls Specimen</label>
+    <button slot="end" class="suggested">Save</button>
+  </header-bar>
+  <box class="content-area">
+    <box class="row spaced">
+      <button>Standard</button>
+      <button class="flat">Flat</button>
+      <button class="suggested-action">Apply</button>
+      <button class="destructive-action">Delete</button>
+      <button disabled="true">Disabled</button>
+    </box>
+    <box class="row spaced">
+      <box class="linked">
+        <button checked="true">List</button>
+        <button>Grid</button>
+        <button>Columns</button>
+      </box>
+      <switch checked="true"/>
+      <switch/>
+    </box>
+    <box class="row spaced">
+      <check-box checked="true">Enable sync</check-box>
+      <radio-button checked="true">Balanced</radio-button>
+      <radio-button>Performance</radio-button>
+    </box>
+    <box class="row spaced">
+      <text-field value="Jirachi Design"/>
+      <search-field placeholder="Filter controls..."/>
+      <spin-button value="42"/>
+    </box>
+    <slider value="65"/>
+    <progress-bar value="72"/>
+  </box>
+</window>

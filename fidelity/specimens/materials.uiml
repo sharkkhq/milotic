@@ -1,0 +1,44 @@
+<window title="Materials" width="560" height="380">
+  <header-bar>
+    <label>Materials &amp; Surfaces</label>
+    <button slot="end" class="flat">Inspect</button>
+  </header-bar>
+  <box class="info-bar info">
+    <label>Linear-light surface composition and semantic feedback.</label>
+  </box>
+  <box class="row grow-col">
+    <box class="sidebar" style="width: 148pt;">
+      <label class="sidebar-heading">SURFACES</label>
+      <list-box>
+        <box checked="true"><label>Overview</label></box>
+        <box><label>Glass</label></box>
+        <box><label>Elevation</label></box>
+      </list-box>
+    </box>
+    <box class="content-area">
+      <box class="card">
+        <box class="tab-bar">
+          <box class="tab active"><label>Canvas</label></box>
+          <box class="tab"><label>Chrome</label></box>
+          <box class="tab"><label>Well</label></box>
+        </box>
+        <label class="title-2">Surface Hierarchy</label>
+        <label class="caption">Card over window canvas with satin top highlight.</label>
+        <box class="row tight">
+          <label class="badge">Accent</label>
+          <label class="badge success">OK</label>
+          <label class="badge warning">Warn</label>
+          <label class="badge destructive">Error</label>
+          <label class="keycap">Ctrl+S</label>
+        </box>
+      </box>
+      <box class="glass padded">
+        <label class="title-3">Glass Overlay</label>
+        <label class="dim-label">Backdrop blur 22pt, saturate 128%, brightness 96%.</label>
+      </box>
+      <box class="toast">
+        <label>Saved changes to Jirachi manifest</label>
+      </box>
+    </box>
+  </box>
+</window>
