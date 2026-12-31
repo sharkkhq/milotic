@@ -759,11 +759,17 @@ function build_chrome_uiml(st: *GalleryState): bool
 
 	local cur: *const SpecimenEntry = &st.catalog.items[st.active_idx]
 
-	sb_append(&sb, "<window class=\"canvas\"><box class=\"v-box\" style=\"width: 100%; height: 100%;\">")
+	sb_append(&sb, "<window class=\"canvas\"><box class=\"gallery-root\">")
 	// Top bar (HEADER_H = 46)
-	sb_append(&sb, "<box class=\"h-box\" style=\"height: 46px; padding: 6px 10px; gap: 6px; align-items: center; background-color: @header-bg; border-bottom: 1px solid @border-subtle;\">")
-	sb_append(&sb, "<label class=\"h4\" style=\"min-width: 165px;\">Jirachi Gallery</label>")
-	sb_append(&sb, "<box class=\"h-box linked\" style=\"gap: 0px;\">")
+	sb_append(&sb, "<box class=\"gallery-bar\">")
+	sb_append(&sb, "<label class=\"gallery-title\">")
+	if (st.win_title as usize) ~= 0 then
+		sb_append_escaped(&sb, st.win_title)
+	else
+		sb_append(&sb, "Jirachi Gallery")
+	end
+	sb_append(&sb, "</label>")
+	sb_append(&sb, "<box class=\"gallery-linked linked\">")
 	if st.theme == 0 then
 		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"theme:light\">Light</button>")
 		sb_append(&sb, "<button on-click=\"theme:dark\">Dark</button>")
@@ -790,6 +796,8 @@ function build_chrome_uiml(st: *GalleryState): bool
 		a = a + 1
 	end
 
+	sb_append(&sb, "<box class=\"gallery-spacer\"/>")
+
 	// Backdrop & Reduced Motion toggles
 	if st.backdrop ~= 0 then
 		sb_append(&sb, "<button class=\"suggested-action\" on-click=\"toggle:backdrop\">Backdrop</button>")
@@ -804,20 +812,21 @@ function build_chrome_uiml(st: *GalleryState): bool
 	sb_append(&sb, "</box>")
 
 	// Body: Left sidebar (SIDEBAR_W = 248) + right preview slot
-	sb_append(&sb, "<box class=\"h-box\" style=\"flex-grow: 1; height: 100%;\">")
-	sb_append(&sb, "<box class=\"sidebar v-box\" style=\"width: 248px; padding: 10px 8px; gap: 4px; border-right: 1px solid @border-subtle;\">")
-	sb_append(&sb, "<label class=\"dim-label\" style=\"padding: 2px 6px;\">SPECIMENS (")
+	sb_append(&sb, "<box class=\"gallery-body\">")
+	sb_append(&sb, "<box class=\"sidebar gallery-sidebar\">")
+	sb_append(&sb, "<label class=\"sidebar-heading\">SPECIMENS (")
 	sb_append_u64(&sb, st.catalog.count as u64)
 	sb_append(&sb, ")</label>")
+	sb_append(&sb, "<scroll><box class=\"gallery-list\">")
 
 	local idx: usize = 0
 	while idx < st.catalog.count do
 		local it: *const SpecimenEntry = &st.catalog.items[idx]
-		sb_append(&sb, "<button style=\"text-align: left; justify-content: flex-start; padding: 5px 8px;\" ")
+		sb_append(&sb, "<button ")
 		if idx == st.active_idx then
-			sb_append(&sb, "class=\"suggested-action\" ")
+			sb_append(&sb, "class=\"gallery-spec-btn suggested-action\" ")
 		else
-			sb_append(&sb, "class=\"flat\" ")
+			sb_append(&sb, "class=\"gallery-spec-btn flat\" ")
 		end
 		sb_append(&sb, "on-click=\"spec:")
 		sb_append_u64(&sb, idx as u64)
@@ -831,8 +840,8 @@ function build_chrome_uiml(st: *GalleryState): bool
 		idx = idx + 1
 	end
 
-	sb_append(&sb, "<box style=\"flex-grow: 1;\"/>")
-	sb_append(&sb, "<label class=\"dim-label\" style=\"padding: 4px 6px;\">")
+	sb_append(&sb, "</box></scroll>")
+	sb_append(&sb, "<label class=\"dim-label gallery-meta\">")
 	sb_append_escaped(&sb, &cur.id[0])
 	sb_append(&sb, " · ")
 	sb_append_escaped(&sb, &cur.category[0])
@@ -840,7 +849,7 @@ function build_chrome_uiml(st: *GalleryState): bool
 	sb_append(&sb, "</box>")
 
 	// Preview slot background
-	sb_append(&sb, "<box style=\"flex-grow: 1; background-color: @window-bg;\"/>")
+	sb_append(&sb, "<box class=\"gallery-preview-slot\"/>")
 	sb_append(&sb, "</box></box></window>")
 
 	st.chrome_len = sb.len
@@ -849,7 +858,11 @@ end
 
 // ---- Milotic Context Helpers ----
 
-function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState): bool
+function gallery_chrome_css(): *const u8
+	return ".gallery-root { direction: column; width: 100%; height: 100%; gap: 0; }\n.gallery-bar { direction: row; align: center; height: 46pt; padding: 6pt 10pt; gap: 6pt; background: @window-bg; border-bottom: 1pt @border-subtle; > button { padding: 4pt 7pt; min-height: 26pt; shrink: 0; } }\n.gallery-title { min-width: 112pt; font-weight: 700; shrink: 0; }\n.gallery-linked { direction: row; gap: 0; shrink: 0; > button { padding: 4pt 10pt; min-height: 26pt; shrink: 0; } }\n.gallery-spacer { grow: 1; }\n.gallery-body { direction: row; grow: 1; gap: 0; }\n.gallery-sidebar { direction: column; width: 248pt; shrink: 0; padding: 10pt 8pt; gap: 4pt; border-right: 1pt @border-subtle; > scroll { grow: 1; } }\n.gallery-list { direction: column; gap: 2pt; }\n.gallery-spec-btn { justify: start; text-align: start; padding: 5pt 8pt; }\n.gallery-meta { padding: 4pt 6pt; }\n.gallery-preview-slot { grow: 1; background: @window-bg; }\n"
+end
+
+function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bool): bool
 	if (st.fonts.ptr as usize) ~= 0 and st.fonts.len > 0 then
 		if capi.milotic_load_fonts_glyf(ctx, st.fonts.ptr as *const u8, st.fonts.len as u64) ~= 0 then
 			err_str("[ERROR] failed to load fonts\n")
@@ -876,6 +889,19 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState): bool
 		err_u64(rc as u64)
 		err_str(")\n")
 		return false
+	end
+	if is_chrome then
+		local gcss: *const u8 = gallery_chrome_css()
+		smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
+		rc = capi.milotic_append_css(ctx, gcss, sstr.len(gcss) as u64, &diag)
+		if rc ~= 0 then
+			err_str("[ERROR] gallery chrome CSS failed (code=")
+			err_u64(rc as u64)
+			err_str(" line=")
+			err_u64(diag.line as u64)
+			err_str(")\n")
+			return false
+		end
 	end
 	return true
 end
@@ -1162,6 +1188,21 @@ function run_interactive(st: *GalleryState): i64
 	st.need_present = 1
 
 	while st.running ~= 0 do
+		local win_cw: u32 = win.client_w
+		local win_ch: u32 = win.client_h
+		if win_cw > 0 and win_ch > 0 then
+			local nw: i32 = win_cw as i32
+			local nh: i32 = win_ch as i32
+			if nw < SIDEBAR_W + 64 then nw = SIDEBAR_W + 64 end
+			if nw > 4096 then nw = 4096 end
+			if nh < HEADER_H + 64 then nh = HEADER_H + 64 end
+			if nh > 4096 then nh = 4096 end
+			if nw ~= st.win_w or nh ~= st.win_h then
+				st.win_w = nw
+				st.win_h = nh
+				st.need_present = 1
+			end
+		end
 		local now_ns: u64 = ostime.clock_monotonic_ns()
 		if st.need_present ~= 0 then
 			if render_gallery_frame(st, now_ns) then
@@ -1526,7 +1567,7 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 		end
 	end
 
-	if exit_code == 0 and (not load_ctx_assets(st.chrome, st) or not load_ctx_assets(st.preview, st)) then
+	if exit_code == 0 and (not load_ctx_assets(st.chrome, st, true) or not load_ctx_assets(st.preview, st, false)) then
 		exit_code = 1
 	elseif exit_code == 0 and (not reload_chrome(st) or not load_active_specimen(st)) then
 		exit_code = 1
