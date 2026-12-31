@@ -2791,7 +2791,7 @@ region text
                 st.min_height.val = n.attr_min_h
             end
         end
-        if n.tag == types.Tag.Viewport3D or (n.tag ~= types.Tag.Window and (n.widget_flags & (types.WFLAG_FLOATING | types.WFLAG_MOVABLE | types.WFLAG_RESIZABLE)) ~= 0) then
+        if n.tag ~= types.Tag.Window then
             if n.attr_w > 0 then
                 st.width.kind = types.LEN_PT
                 st.width.val = n.attr_w

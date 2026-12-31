@@ -175,6 +175,8 @@ list-box > box { display: flex; direction: row; align: center; min-height: 28pt;
 list-box > box:hover { background: @hover-tint; }
 list-box > box:active { background: @active-tint; }
 list-box > box:checked { background: @accent; color: @accent-on-fill; border: 1pt @accent-700; }
+list-box > box:checked .dim-label { color: @accent-on-fill; }
+list-box > box:checked .caption { color: @accent-on-fill; }
 list-box > box:checked:backdrop { background: @accent-bg; color: @text-backdrop; border: 1pt transparent; }
 list-box > box:disabled { opacity: 0.45; cursor: default; }
 .clickable { cursor: pointer; }

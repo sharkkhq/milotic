@@ -232,21 +232,102 @@ region text, alloc, exec, align=16
 		local w = spec.width as i64; local h = spec.height as i64
 		local x0, x1 = _bounds(bx, w, surf.width, surf.clip_x0, surf.clip_x1)
 		local y0, y1 = _bounds(by, h, surf.height, surf.clip_y0, surf.clip_y1)
-		if x0 >= x1 then return end
+		if x0 >= x1 or y0 >= y1 then return end
+
+		local raw_mask: u32 = spec.border_sides_mask
+		local side_mask: u32 = raw_mask & BORDER_SIDE_ALL
+		if side_mask == 0 then side_mask = BORDER_SIDE_ALL end
+		local box_flags: u32 = raw_mask & (BOX_FLAG_OUTSET_BEVEL | BOX_FLAG_INSET_RIM)
+		local bevel_px: u32 = (raw_mask & BOX_BEVEL_WIDTH_MASK) >> BOX_BEVEL_WIDTH_SHIFT
+		if bevel_px == 0 then
+			if spec.border_width_px >= 2 then bevel_px = 2 else bevel_px = 1 end
+		end
 		local bw = spec.border_width_px as i64 * 16
+		if (spec.border_argb >> 24) == 0 then bw = 0 end
+		local bev16 = bevel_px as i64 * 16
+		local w16 = w * 16; local h16 = h * 16
+		local r_tl = spec.radius_tl as i64 * 16
+		local r_tr = spec.radius_tr as i64 * 16
+		local r_br = spec.radius_br as i64 * 16
+		local r_bl = spec.radius_bl as i64 * 16
+		local bw_top: i64 = 0
+		local bw_right: i64 = 0
+		local bw_bot: i64 = 0
+		local bw_left: i64 = 0
+		if bw > 0 then
+			if (side_mask & BORDER_SIDE_TOP) ~= 0 then bw_top = bw end
+			if (side_mask & BORDER_SIDE_RIGHT) ~= 0 then bw_right = bw end
+			if (side_mask & BORDER_SIDE_BOTTOM) ~= 0 then bw_bot = bw end
+			if (side_mask & BORDER_SIDE_LEFT) ~= 0 then bw_left = bw end
+		end
+		local hi_argb: u32 = spec.inner_highlight_argb
+		local hi_a: u32 = (hi_argb >> 24) & 255
+		local hi_rgb: u32 = 0xFF000000 | (hi_argb & 0x00FFFFFF)
+
 		for y in y0 ..< y1 do
 			local t: u32 = 0
 			if h > 1 then t = ((y - by) * 255 / (h - 1)) as u32 end
 			local fill = color.lerp_linear_rgb(spec.fill_top_argb, spec.fill_bottom_argb, t * 257)
 			local yy = (y - by) * 16 + 8
 			for x in x0 ..< x1 do
-				local d = _radius((x - bx) * 16 + 8, yy, w * 16, h * 16, spec.radius_tl as i64 * 16, spec.radius_tr as i64 * 16, spec.radius_br as i64 * 16, spec.radius_bl as i64 * 16)
+				local xx = (x - bx) * 16 + 8
+				local d = _radius(xx, yy, w16, h16, r_tl, r_tr, r_br, r_bl)
 				local c = _coverage(d)
 				if c == 0 then continue end
-				local col = fill
-				if bw > 0 and d > 0 - bw then col = spec.border_argb end
+				local is_bdr = false
+				if bw > 0 then
+					if side_mask == BORDER_SIDE_ALL then
+						if d > 0 - bw then is_bdr = true end
+					else
+						if bw_top > 0 and yy < bw_top then is_bdr = true
+						elseif bw_bot > 0 and yy >= h16 - bw_bot then is_bdr = true
+						elseif bw_left > 0 and xx < bw_left then is_bdr = true
+						elseif bw_right > 0 and xx >= w16 - bw_right then is_bdr = true
+						elseif d > 0 - bw then
+							if xx < r_tl and yy < r_tl and (bw_top > 0 or bw_left > 0) then is_bdr = true
+							elseif xx >= w16 - r_tr and yy < r_tr and (bw_top > 0 or bw_right > 0) then is_bdr = true
+							elseif xx >= w16 - r_br and yy >= h16 - r_br and (bw_bot > 0 or bw_right > 0) then is_bdr = true
+							elseif xx < r_bl and yy >= h16 - r_bl and (bw_bot > 0 or bw_left > 0) then is_bdr = true
+							end
+						end
+					end
+				end
 				local p = _pixel(surf, x, y)
-				p.* = color.blend_linear_over(p.*, col, c)
+				if is_bdr then
+					local out_c = color.blend_linear_over(fill, spec.border_argb, 255)
+					p.* = color.blend_linear_over(p.*, out_c, c)
+				else
+					local col = fill
+					if hi_a > 0 then
+						local eff_a: u32 = 0
+						local on_in_top = yy >= bw_top and yy < bw_top + bev16
+						local on_in_bot = yy >= h16 - bw_bot - bev16 and yy < h16 - bw_bot
+						local on_in_left = xx >= bw_left and xx < bw_left + bev16
+						local on_in_right = xx >= w16 - bw_right - bev16 and xx < w16 - bw_right
+						local on_in_arc = d > 0 - (bw + bev16)
+						if (box_flags & BOX_FLAG_INSET_RIM) ~= 0 then
+							if on_in_top or (on_in_arc and yy < h16 / 2) then
+								eff_a = hi_a
+							elseif on_in_left or on_in_right or on_in_bot or on_in_arc then
+								eff_a = hi_a >> 1
+							end
+						elseif (box_flags & BOX_FLAG_OUTSET_BEVEL) ~= 0 then
+							if on_in_top or (on_in_arc and yy < h16 / 2) then
+								eff_a = hi_a
+							elseif on_in_left or on_in_right then
+								eff_a = hi_a >> 1
+							elseif on_in_bot or on_in_arc then
+								eff_a = hi_a / 3
+							end
+						else
+							if on_in_top then eff_a = hi_a end
+						end
+						if eff_a > 0 then
+							col = color.blend_linear_over(col, hi_rgb, eff_a)
+						end
+					end
+					p.* = color.blend_linear_over(p.*, col, c)
+				end
 			end
 		end
 	end

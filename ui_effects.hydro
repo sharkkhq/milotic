@@ -212,6 +212,10 @@ region text, exec, align=16
 	emit pixel.blur
 	emit color.text
 	emit math.text
+	function _min(a: i64, b: i64): i64
+		if a < b then return a end
+		return b
+	end
 	function _max(a: i64, b: i64): i64
 		if a > b then return a end
 		return b
@@ -224,18 +228,98 @@ region text, exec, align=16
 		pixel.box_separable(pixels, width, height, stride_px, radius, scratch_row)
 	end
 
+	// 12-bit linear-light soft rounded drop shadow or crisp offset bevel (spread=0),
+	// supporting arbitrary RGB color (including light catch-lights) and masking out the
+	// unshifted rounded caster interior cleanly.
 	export function draw_elevation_shadow_ex(surf: *surface.BlitSurface, spec: *const ShadowSpecEx)
 		if surf == nil or spec == nil or surf.pixels == 0 then return end
-		local spread = _max(0, spec.spread as i64)
-		local x0 = spec.x as i64 - spread; local y0 = spec.y as i64 - spread + spec.offset_y as i64
-		local w = spec.width as i64 + spread * 2; local h = spec.height as i64 + spread * 2
-		local col = color.premul_rgb(spec.color_rgb, spec.alpha)
-		for y in y0 ..< y0 + h do for x in x0 + spec.offset_x as i64 ..< x0 + spec.offset_x as i64 + w do
-			if x < 0 or y < 0 or x < surf.clip_x0 as i64 or y < surf.clip_y0 as i64 or x >= surf.clip_x1 as i64 or y >= surf.clip_y1 as i64 or x >= surf.width as i64 or y >= surf.height as i64 then continue end
-			local inside = x >= spec.x as i64 and y >= spec.y as i64 and x < spec.x as i64 + spec.width as i64 and y < spec.y as i64 + spec.height as i64
-			if inside then continue end
-			local p = _row(surf.pixels, surf.stride_px, y); p[x] = color.blend_over(p[x], col)
-		end end
+		if spec.width <= 0 or spec.height <= 0 or spec.spread < 0 or spec.alpha == 0 then return end
+		local bw = spec.width as i64
+		local bh = spec.height as i64
+		local spread = spec.spread as i64
+		local max_d = spread * 2
+		local peak_a = spec.alpha as i64
+		if peak_a > 255 then peak_a = 255 end
+		local shadow_argb: u32 = 0xFF000000 | (spec.color_rgb & 0x00FFFFFF)
+
+		local rad = spec.corner_radius as i64
+		if rad < 0 then rad = 0 end
+		local half_min = _min(bw, bh) / 2
+		if rad > half_min then rad = half_min end
+		local rad2 = rad * 2
+		local rad2_sq = rad2 * rad2
+
+		local bx = spec.x as i64
+		local cy = spec.y as i64
+		local bx1 = bx + bw
+		local cy1 = cy + bh
+		local cix0 = (bx + rad) * 2
+		local cix1 = (bx1 - rad) * 2
+		local ciy0 = (cy + rad) * 2
+		local ciy1 = (cy1 - rad) * 2
+
+		local sx = bx + spec.offset_x as i64
+		local sy = cy + spec.offset_y as i64
+		local sx1 = sx + bw
+		local sy1 = sy + bh
+		local ix0 = (sx + rad) * 2
+		local ix1 = (sx1 - rad) * 2
+		local iy0 = (sy + rad) * 2
+		local iy1 = (sy1 - rad) * 2
+
+		local x0 = _max(sx - spread, _max(0, surf.clip_x0 as i64))
+		local x1 = _min(sx1 + spread, _min(surf.width as i64, surf.clip_x1 as i64))
+		local y0 = _max(sy - spread, _max(0, surf.clip_y0 as i64))
+		local y1 = _min(sy1 + spread, _min(surf.height as i64, surf.clip_y1 as i64))
+		if x0 >= x1 or y0 >= y1 then return end
+
+		for y in y0 ..< y1 do
+			local py2 = y * 2 + 1
+			local qy: i64 = 0
+			if py2 < iy0 then qy = iy0 - py2 elseif py2 > iy1 then qy = py2 - iy1 end
+			local cqy: i64 = 0
+			if py2 < ciy0 then cqy = ciy0 - py2 elseif py2 > ciy1 then cqy = py2 - ciy1 end
+			local p = _row(surf.pixels, surf.stride_px, y)
+			for x in x0 ..< x1 do
+				local px2 = x * 2 + 1
+				// Skip inside unshifted rounded caster
+				if x >= bx and x < bx1 and y >= cy and y < cy1 then
+					local cqx: i64 = 0
+					if px2 < cix0 then cqx = cix0 - px2 elseif px2 > cix1 then cqx = px2 - cix1 end
+					if cqx == 0 and cqy == 0 then continue end
+					if rad2 > 0 and (cqx * cqx + cqy * cqy) < rad2_sq then continue end
+				end
+
+				local qx: i64 = 0
+				if px2 < ix0 then qx = ix0 - px2 elseif px2 > ix1 then qx = px2 - ix1 end
+				local dist_core: i64 = 0
+				if qx == 0 then
+					dist_core = qy
+				elseif qy == 0 then
+					dist_core = qx
+				else
+					dist_core = math.isqrt_64((qx * qx + qy * qy) as u64) as i64
+				end
+				local d = dist_core - rad2
+				if d < 0 then d = 0 end
+
+				local a: i64 = 0
+				if max_d == 0 then
+					if d == 0 then a = peak_a end
+				elseif d < max_d then
+					local u = ((max_d - d) * 255 + (max_d / 2)) / max_d
+					if u > 255 then u = 255 end
+					local u3 = (((u * u) >> 8) * u) >> 8
+					local u4 = (u3 * u) >> 8
+					local f = (u3 + u4) >> 1
+					a = (f * peak_a + 128) >> 8
+					if a > 255 then a = 255 end
+				end
+				if a > 0 then
+					p[x] = color.blend_linear_over(p[x], shadow_argb, a as u32)
+				end
+			end
+		end
 	end
 
 	export function draw_elevation_shadow(surf: *surface.BlitSurface, spec: *const ShadowSpec)

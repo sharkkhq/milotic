@@ -859,7 +859,7 @@ end
 // ---- Milotic Context Helpers ----
 
 function gallery_chrome_css(): *const u8
-	return ".gallery-root { direction: column; width: 100%; height: 100%; gap: 0; }\n.gallery-bar { direction: row; align: center; height: 46pt; padding: 6pt 10pt; gap: 6pt; background: @window-bg; border-bottom: 1pt @border-subtle; > button { padding: 4pt 7pt; min-height: 26pt; shrink: 0; } }\n.gallery-title { min-width: 112pt; font-weight: 700; shrink: 0; }\n.gallery-linked { direction: row; gap: 0; shrink: 0; > button { padding: 4pt 10pt; min-height: 26pt; shrink: 0; } }\n.gallery-spacer { grow: 1; }\n.gallery-body { direction: row; grow: 1; gap: 0; }\n.gallery-sidebar { direction: column; width: 248pt; shrink: 0; padding: 10pt 8pt; gap: 4pt; border-right: 1pt @border-subtle; > scroll { grow: 1; } }\n.gallery-list { direction: column; gap: 2pt; }\n.gallery-spec-btn { justify: start; text-align: start; padding: 5pt 8pt; }\n.gallery-meta { padding: 4pt 6pt; }\n.gallery-preview-slot { grow: 1; background: @window-bg; }\n"
+	return ".gallery-root { direction: column; width: 100%; height: 100%; gap: 0; }\n.gallery-bar { direction: row; align: center; height: 46pt; padding: 6pt 8pt; gap: 4pt; background: @window-bg; border-bottom: 1pt @border-subtle; > button { padding: 4pt 6pt; min-height: 26pt; shrink: 0; } }\n.gallery-title { min-width: 88pt; font-weight: 700; shrink: 1; }\n.gallery-linked { direction: row; gap: 0; shrink: 0; > button { padding: 4pt 8pt; min-height: 26pt; shrink: 0; } }\n.gallery-spacer { grow: 1; min-width: 4pt; }\n.gallery-body { direction: row; grow: 1; gap: 0; }\n.gallery-sidebar { direction: column; width: 248pt; shrink: 0; padding: 10pt 8pt; gap: 4pt; border-right: 1pt @border-subtle; > scroll { grow: 1; } }\n.gallery-list { direction: column; gap: 2pt; }\n.gallery-spec-btn { justify: start; text-align: start; padding: 5pt 8pt; }\n.gallery-meta { padding: 4pt 6pt; }\n.gallery-preview-slot { grow: 1; background: @window-bg; }\n"
 end
 
 function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bool): bool
@@ -874,6 +874,8 @@ function load_ctx_assets(ctx: *capi.MiloticCtx, st: *GalleryState, is_chrome: bo
 			err_str("[ERROR] failed to load icons\n")
 			return false
 		end
+	else
+		assets.load_default_icons(ctx)
 	end
 	local diag: capi.MiloticDiagnostic
 	smem.zero(&diag as *u8, sizeof(capi.MiloticDiagnostic))
@@ -1513,13 +1515,19 @@ export function main(argc: u64, argv: **const u8, envp: **const u8): i64
 	end
 
 	// 2. Load fonts, icons, and CSS (default <jirachi_root>/src/system.css if present)
-	if (fonts_path as usize) ~= 0 and not read_file_all(fonts_path, &st.fonts) then
-		err_str("[ERROR] cannot read fonts: ")
-		err_str(fonts_path)
-		err_str("\n")
-		vm.free(st.chrome_uiml, st.chrome_cap)
-		vm.free(st_mem, sizeof(GalleryState))
-		return 1
+	if (fonts_path as usize) ~= 0 then
+		if not read_file_all(fonts_path, &st.fonts) then
+			err_str("[ERROR] cannot read fonts: ")
+			err_str(fonts_path)
+			err_str("\n")
+			vm.free(st.chrome_uiml, st.chrome_cap)
+			vm.free(st_mem, sizeof(GalleryState))
+			return 1
+		end
+	else
+		if not read_file_all("../sapphire/std/font/fonts.glyf", &st.fonts) then
+			read_file_all("fonts.glyf", &st.fonts)
+		end
 	end
 	if (icons_path as usize) ~= 0 and not read_file_all(icons_path, &st.icons) then
 		err_str("[ERROR] cannot read icons: ")
