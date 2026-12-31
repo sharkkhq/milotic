@@ -1,0 +1,148 @@
+module_version 1, 0, 0
+
+import "std/abi/window.asm" as wabi
+import "std/os/window.asm" as oswin
+
+export struct Policy
+	backing: u32
+	explicit_q8: u32
+	fallback: u32
+end
+
+region text, exec, align=16
+
+function parse_decimal_scale_q8(s: *const u8): u32
+	if (s as usize) == 0 or s[0] == 0 then return 0 end
+	local whole: u64 = 0
+	local frac: u64 = 0
+	local frac_div: u64 = 1
+	local in_frac: bool = false
+	local got_digit: bool = false
+	local i: usize = 0
+	while s[i] ~= 0 do
+		local c: u8 = s[i]
+		if c == 46 and not in_frac then
+			in_frac = true
+		elseif c >= 48 and c <= 57 then
+			got_digit = true
+			if not in_frac then
+				whole = whole * 10 + ((c - 48) as u64)
+				if whole > 4 then return 0 end
+			elseif whole == 4 and c ~= 48 then
+				return 0
+			elseif frac_div < 1000 then
+				frac = frac * 10 + ((c - 48) as u64)
+				frac_div = frac_div * 10
+			end
+		else
+			// Reject trailing non-whitespace garbage (e.g. "2garbage" or "1.5.2")
+			while s[i] == 32 or s[i] == 9 do
+				i = i + 1
+			end
+			if s[i] ~= 0 then return 0 end
+			break
+		end
+		i = i + 1
+	end
+	if not got_digit or (whole == 0 and frac * 2 < frac_div) then return 0 end
+	local q8: u64 = whole * 256 + ((frac * 256 + (frac_div >> 1)) / frac_div)
+	if q8 < 128 or q8 > 1024 then return 0 end
+	return q8 as u32
+end
+
+function lookup(envp: **const u8, first: usize, stop: usize): u32
+	local keys: [3]*const u8
+	keys[0] = "MILOTIC_SCALE="
+	keys[1] = "GDK_SCALE="
+	keys[2] = "QT_SCALE_FACTOR="
+	local k: usize = first
+	while k < stop do
+		local key = keys[k]
+		local i: usize = 0
+		while (envp[i] as usize) ~= 0 do
+			local ent: *const u8 = envp[i]
+			local j: usize = 0
+			while key[j] ~= 0 and ent[j] == key[j] do j += 1 end
+			if key[j] == 0 then
+				local sc = parse_decimal_scale_q8(&ent[j])
+				if sc >= 128 then return sc end
+			end
+			i = i + 1
+		end
+		k = k + 1
+	end
+	return 0
+end
+
+// Only Linux window backends pass envp; other platform contexts are procedure tables.
+export function configure(p: *Policy, backend: u32, ctx: u64, cli_q8: u32)
+	p.backing = 256
+	p.explicit_q8 = cli_q8
+	p.fallback = 0
+	if cli_q8 ~= 0 or ctx == 0 then return end
+	if backend ~= wabi.WIN_BACKEND_WAYLAND and backend ~= wabi.WIN_BACKEND_X11 then return end
+	local envp = ctx as **const u8
+	p.explicit_q8 = lookup(envp, 0, 1)
+	if p.explicit_q8 == 0 then p.fallback = lookup(envp, 1, 3) end
+end
+
+export function update(p: *Policy, backing: u32): bool
+	if backing < 128 or backing > 4096 or backing == p.backing then return false end
+	p.backing = backing
+	return true
+end
+
+export function effective(p: *const Policy, zoom: u32): u32
+	local base = p.backing
+	if p.explicit_q8 ~= 0 then base = p.explicit_q8
+	elseif base == 256 and p.fallback ~= 0 then base = p.fallback end
+	local eff = (base * zoom + 128) >> 8
+	if eff < 128 then return 128 end
+	return eff
+end
+
+function scaled(points: u32, scale: u32): u32
+	return (((points as u64) * (scale as u64) + 128) >> 8) as u32
+end
+
+// Preserve an explicit size chosen by the window manager. Otherwise a user
+// override should change the initial pixel size, not shrink the point layout.
+export function open(p: *Policy, win: *wabi.Window, cfg: *wabi.WinConfig, queue: *wabi.WinEventQueue, cli_q8: u32): i64
+	cfg.flags |= wabi.WIN_CFG_LOGICAL_SIZE
+	local rc = oswin.open(win, cfg, queue)
+	if rc < 0 then return rc end
+	configure(p, win.backend_id, cfg.platform_ctx, cli_q8)
+	update(p, oswin.backing_scale(win))
+	local target = effective(p, 256)
+	if target == p.backing or (win.state & (wabi.WIN_STATE_MAXIMIZED | wabi.WIN_STATE_FULLSCREEN)) ~= 0 then return 0 end
+	local units = p.backing
+	if win.backend_id == wabi.WIN_BACKEND_MACOS then
+		units = 256
+		target = (target * 256 + p.backing / 2) / p.backing
+	end
+	if win.client_w ~= scaled(cfg.width, units) or win.client_h ~= scaled(cfg.height, units) then return 0 end
+	local w = scaled(cfg.width, target)
+	local h = scaled(cfg.height, target)
+	rc = oswin.op(win, wabi.WIN_OP_SET_SIZE, ((h as u64) << 32) | (w as u64))
+	if rc < 0 then oswin.close(win) end
+	return rc
+end
+
+// Only AppKit reports client dimensions and pointer coordinates in points.
+export function client_px(p: *const Policy, backend: u32, value: i32): i32
+	if backend ~= wabi.WIN_BACKEND_MACOS then return value end
+	return (((value as i64) * (p.backing as i64) + 128) >> 8) as i32
+end
+
+export function extent(px: i32, scale: u32): i32
+	return (((px as i64) * 256 + ((scale >> 1) as i64)) / (scale as i64)) as i32
+end
+
+// Invert rounded pixel edges, including drag coordinates outside the window.
+export function hit(px: i32, scale: u32): i32
+	local n = (px as i64) * 256 + 127
+	if px < 0 then n = (px as i64) * 256 + 128 - ((scale as i64) - 1) end
+	return (n / (scale as i64)) as i32
+end
+
+end

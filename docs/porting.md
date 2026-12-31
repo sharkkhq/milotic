@@ -96,7 +96,7 @@ Call `set_backdrop(tree, 1)` + `on_window_blur(tree)` when the window loses OS f
 
 ## 3. Input ABI Translation
 
-All pointer coordinates passed to Milotic are **logical points (`pt`)** relative to the window's top-left corner (`(0, 0)`). Divide physical pixels by the display scale factor before calling Milotic.
+All pointer coordinates passed to Milotic are **logical points (`pt`)** relative to the window's top-left corner (`(0, 0)`). Convert client coordinates to backing pixels first, then invert the same rounded edges used by layout at the effective scale (including user zoom). See [host/scale.hydro](../host/scale.hydro).
 
 ### 3.1 Keyboard (`on_key(tree, hid_code, utf32, modifiers, is_down)`)
 

@@ -12,6 +12,7 @@
 
 import "std/abi/window.asm" as wabi
 import "std/os/window.asm" as oswin
+import "std/os/win32_csd.asm" as wcsd
 import "std/os/time.asm" as ostime
 import "std/os/vm.asm" as osvm
 import "std/os/fs.asm" as osfs
@@ -21,6 +22,7 @@ import "std/image/types.asm" as it
 import "std/image/png.hydro" as imgpng
 import "./os_bridge.hydro" as osbridge
 import "../types.hydro" as mtypes
+import "./scale.hydro" as dpi
 import "./inspector.hydro" as tools
 import "../c_api.hydro" as capi
 import "../milotic.hydro" as milotic
@@ -83,8 +85,11 @@ struct DesktopRuntime
     fb_cap:            u64
     fb_w:              u32
     fb_h:              u32
+    scale:             dpi.Policy
     scale_q8:          u32
     inspector:         tools.State
+    client_x:          i32
+    client_y:          i32
     last_x_pt:         i32
     last_y_pt:         i32
     last_cursor_id:    u32
@@ -111,7 +116,12 @@ struct DesktopRuntime
     path_z:            [1024]u8
 end
 
+region rodata, align=8
+    emit dpi.rodata
+end
+
 region text
+    emit dpi.text
 
     // ---- Small Freestanding Helpers ----
 
@@ -149,10 +159,10 @@ region text
         return (n + 4095) & (~(4095 as u64))
     end
 
-    function px_to_pt(px: i32, scale_q8: u32): i32
-        local s: i64 = scale_q8 as i64
-        if s < 128 then s = 256 end
-        return (((px as i64) * 256) / s) as i32
+    function update_pointer(rt: *DesktopRuntime, x: i32, y: i32)
+        rt.client_x = x; rt.client_y = y
+        rt.last_x_pt = dpi.hit(dpi.client_px(&rt.scale, rt.win.backend_id, x), rt.scale_q8)
+        rt.last_y_pt = dpi.hit(dpi.client_px(&rt.scale, rt.win.backend_id, y), rt.scale_q8)
     end
 
     function pt_to_px(pt: u32, scale_q8: u32): u32
@@ -340,17 +350,23 @@ region text
         local panel = mem as *DesktopRuntime
         panel.win.backend_storage = (&mem[size]) as u64
         panel.win.backend_bytes = spec.win_backend_bytes
+        if spec.platform_id == PLAT_WIN64 then
+            local parent = spec.win_backend_ptr as *const wcsd.Win32CsdState
+            local child = panel.win.backend_storage as *wcsd.Win32CsdState
+            child.ext_procs = parent.ext_procs
+            child.toolkit_procs = parent.toolkit_procs
+        end
         local title: *const u8 = "Milotic Inspector"
         local cfg: wabi.WinConfig = {
             size = sizeof(wabi.WinConfig) as u32, flags = wabi.WIN_CFG_SSD | wabi.WIN_CFG_NO_ESC_QUIT,
             width = 740, height = 440, title_utf8_z = title as u64,
             app_id_utf8_z = spec.app_id_z as u64, platform_ctx = spec.platform_ctx, ..0,
         }
-        if oswin.open(&panel.win, &cfg, &panel.evq) < 0 then
+        if dpi.open(&panel.scale, &panel.win, &cfg, &panel.evq, 0) < 0 then
             osvm.free(mem, bytes as usize)
             return nil
         end
-        panel.scale_q8 = wabi.WIN_SCALE_1X
+        panel.scale_q8 = dpi.effective(&panel.scale, 256)
         return panel
     end
 
@@ -366,12 +382,17 @@ region text
         local dev = &rt.inspector
         if oswin.pump(&panel.win) == wabi.WIN_ECLOSED then return false end
         oswin.check_resize(&panel.win, 16384, 16384)
+        if dpi.update(&panel.scale, oswin.backing_scale(&panel.win)) then
+            panel.scale_q8 = dpi.effective(&panel.scale, 256)
+            update_pointer(panel, panel.client_x, panel.client_y)
+            rt.need_present = 1
+        end
         local ev: wabi.InputEvent
         while oswin.next_event(&panel.win, &ev) > 0 do
             if ev.kind == wabi.EV_CLOSE then return false end
             if ev.kind == wabi.EV_KEY and oswin.evdev_to_hid(ev.a) == 0x45 and (ev.flags & wabi.EVF_PRESS) ~= 0 then return false end
             if ev.kind == wabi.EV_POINTER_BUTTON or ev.kind == wabi.EV_POINTER_MOTION then
-                panel.last_x_pt = ev.a; panel.last_y_pt = ev.b
+                update_pointer(panel, ev.a, ev.b)
                 if ev.kind ~= wabi.EV_POINTER_BUTTON or ev.c ~= wabi.BTN_LEFT or (ev.flags & wabi.EVF_PRESS) == 0 then continue end
                 if tools.press(ui, dev, panel.last_x_pt, panel.last_y_pt) then return false end
                 if dev.dragging then
@@ -407,8 +428,10 @@ region text
         if inspect then
             ui.tree.dirty_full = 1
             if panel ~= nil then
-                tw = panel.win.client_w; th = panel.win.client_h
-                dev.width = tw as i32; dev.height = th as i32
+                tw = dpi.client_px(&panel.scale, panel.win.backend_id, panel.win.client_w as i32) as u32
+                th = dpi.client_px(&panel.scale, panel.win.backend_id, panel.win.client_h as i32) as u32
+                dev.width = dpi.extent(tw as i32, panel.scale_q8)
+                dev.height = dpi.extent(th as i32, panel.scale_q8)
             else
                 if dev.x > 0 then tx = pt_to_px(dev.x as u32, rt.scale_q8) end
                 if dev.y > 0 then ty = pt_to_px(dev.y as u32, rt.scale_q8) end
@@ -766,7 +789,7 @@ region text
         capi.milotic_set_reduce_motion(ui, app_info.reduced_motion)
         capi.milotic_set_appearance(ui, theme, accent, now_ns)
         if notify_lua then
-            kapi.milotic_kahlua_notify_appearance(kctx, theme, accent, rt.scale_q8 << 8)
+            kapi.milotic_kahlua_notify_appearance(kctx, theme, accent, ui.scale_q16)
         end
         rt.need_present = 1
     end
@@ -812,7 +835,7 @@ region text
                 if act.a > 0 and act.b > 0 then
                     local req_w: u32 = act.a
                     local req_h: u32 = act.b
-                    if rt.platform_id == PLAT_WIN64 then
+                    if rt.platform_id ~= PLAT_DARWIN then
                         req_w = pt_to_px(act.a, rt.scale_q8)
                         req_h = pt_to_px(act.b, rt.scale_q8)
                     end
@@ -822,6 +845,8 @@ region text
             elseif act.kind == kapi.ACTION_APPEARANCE then
                 capi.milotic_set_appearance(ui, act.a, act.b, now_ns)
                 if act.c >= 32768 then
+                    rt.scale_q8 = (act.c + 128) >> 8
+                    update_pointer(rt, rt.client_x, rt.client_y)
                     capi.milotic_set_scale(ui, act.c, ui.tree.text_scale as u32)
                 end
                 rt.need_present = 1
@@ -1150,7 +1175,7 @@ region text
             titlebar_h = 38,
         }
 
-        if oswin.open(&rt.win, &wcfg, &rt.evq) < 0 then
+        if dpi.open(&rt.scale, &rt.win, &wcfg, &rt.evq, 0) < 0 then
             if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
             if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
             if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
@@ -1166,10 +1191,7 @@ region text
             hook(spec.win_backend_ptr)
         end
 
-        // Initial HiDPI scale & OS appearance probe
-        // Query host HiDPI backing scale across all platforms (Win32 DPI, macOS Retina, Wayland/X11 scale).
-        local sc: u32 = oswin.backing_scale(&rt.win)
-        if sc >= 128 and sc <= 1024 then rt.scale_q8 = sc end
+        rt.scale_q8 = dpi.effective(&rt.scale, 256)
         capi.milotic_set_scale(ui, rt.scale_q8 << 8, 0)
 
         local now_ns: u64 = ostime.clock_monotonic_ns()
@@ -1214,17 +1236,10 @@ region text
             local cw: u32 = rt.win.client_w
             local ch: u32 = rt.win.client_h
             if cw > 0 and ch > 0 then
-                local vp_w_pt: i32 = cw as i32
-                local vp_h_pt: i32 = ch as i32
-                local fb_w: u32 = cw
-                local fb_h: u32 = ch
-                if rt.platform_id == PLAT_DARWIN then
-                    fb_w = pt_to_px(cw, rt.scale_q8)
-                    fb_h = pt_to_px(ch, rt.scale_q8)
-                else
-                    vp_w_pt = px_to_pt(cw as i32, rt.scale_q8)
-                    vp_h_pt = px_to_pt(ch as i32, rt.scale_q8)
-                end
+                local fb_w = dpi.client_px(&rt.scale, rt.win.backend_id, cw as i32) as u32
+                local fb_h = dpi.client_px(&rt.scale, rt.win.backend_id, ch as i32) as u32
+                local vp_w_pt = dpi.extent(fb_w as i32, rt.scale_q8)
+                local vp_h_pt = dpi.extent(fb_h as i32, rt.scale_q8)
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
 
@@ -1325,6 +1340,20 @@ region text
             end
             oswin.check_resize(&rt.win, 16384, 16384)
 
+            // A display move need not resize the client, and the event queue can overflow.
+            if dpi.update(&rt.scale, oswin.backing_scale(&rt.win)) then
+                local next_scale = dpi.effective(&rt.scale, 256)
+                if next_scale ~= rt.scale_q8 then
+                    rt.scale_q8 = next_scale
+                    capi.milotic_set_scale(ui, next_scale << 8, ui.tree.text_scale as u32)
+                    kapi.milotic_kahlua_notify_appearance(kctx, ui.theme, ui.accent, next_scale << 8)
+                end
+                update_pointer(rt, rt.client_x, rt.client_y)
+                refresh_hover = true
+                ui.tree.dirty_full = 1
+                rt.need_present = 1
+            end
+
             // Drain all queued OS events
             local iev: wabi.InputEvent
             local had_events: u32 = 0
@@ -1346,23 +1375,13 @@ region text
                     capi.milotic_set_maximized(ui, is_max)
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_RESIZE then
-                    if iev.c >= 128 and iev.c <= 1024 and (iev.c as u32) ~= rt.scale_q8 then
-                        rt.scale_q8 = iev.c as u32
-                        capi.milotic_set_scale(ui, rt.scale_q8 << 8, ui.tree.text_scale as u32)
-                        ui.tree.dirty_full = 1
-                    end
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_APPEARANCE then
                     sync_os_appearance(rt, kctx, ui, ostime.clock_monotonic_ns(), true)
                 elseif iev.kind == wabi.EV_POINTER_MOTION then
-                    local x_pt: i32 = iev.a
-                    local y_pt: i32 = iev.b
-                    if rt.platform_id ~= PLAT_DARWIN then
-                        x_pt = px_to_pt(iev.a, rt.scale_q8)
-                        y_pt = px_to_pt(iev.b, rt.scale_q8)
-                    end
-                    rt.last_x_pt = x_pt
-                    rt.last_y_pt = y_pt
+                    update_pointer(rt, iev.a, iev.b)
+                    local x_pt = rt.last_x_pt
+                    local y_pt = rt.last_y_pt
                     pointer_inside = true
                     if inspect then
                         rt.need_present = 1
@@ -1378,14 +1397,9 @@ region text
                     if inspect then rt.need_present = 1 end
                     capi.milotic_pointer_leave(ui)
                 elseif iev.kind == wabi.EV_POINTER_BUTTON then
-                    local x_pt: i32 = iev.a
-                    local y_pt: i32 = iev.b
-                    if rt.platform_id ~= PLAT_DARWIN then
-                        x_pt = px_to_pt(iev.a, rt.scale_q8)
-                        y_pt = px_to_pt(iev.b, rt.scale_q8)
-                    end
-                    rt.last_x_pt = x_pt
-                    rt.last_y_pt = y_pt
+                    update_pointer(rt, iev.a, iev.b)
+                    local x_pt = rt.last_x_pt
+                    local y_pt = rt.last_y_pt
                     // Translate wabi BTN_LEFT=1, BTN_MIDDLE=2, BTN_RIGHT=3 -> Milotic PRIMARY=1, SECONDARY=2, MIDDLE=3
                     local mbtn: u32 = 0
                     if iev.c == wabi.BTN_LEFT then
