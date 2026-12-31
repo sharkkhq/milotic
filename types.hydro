@@ -256,6 +256,7 @@ export const SFLAG_TEXT_ALIGN_SET: u32 = 0x02
 export const SFLAG_JUSTIFY_SET: u32    = 0x04
 export const SFLAG_POINTER_NONE: u32   = 0x08
 export const SFLAG_POINTER_BLOCK: u32  = 0x10
+export const STYLE_FLAG_SHADOW_EXPLICIT: u32 = 0x20
 export const POINTER_IGNORED: u16      = 0
 export const POINTER_HANDLED: u16      = 1
 export const POINTER_BLOCKED: u16      = 2
@@ -407,10 +408,11 @@ export const PROP_SKIN: u16            = 37
 export const PROP_BACKDROP_FILTER: u16 = 38
 export const PROP_FILL_SKIN: u16       = 39
 export const PROP_TEXT_DIRECTION: u16  = 40
-export const PROP_TRACK_SKIN: u16      = 41
-export const PROP_THUMB_SKIN: u16      = 42
-export const PROP_INDICATOR_SKIN: u16  = 43
-export const PROP_POINTER_EVENTS: u16  = 44
+export const PROP_ACCENT_COLOR: u16    = 41
+export const PROP_TRACK_SKIN: u16      = 42
+export const PROP_THUMB_SKIN: u16      = 43
+export const PROP_INDICATOR_SKIN: u16  = 44
+export const PROP_POINTER_EVENTS: u16  = 45
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_BINDING_ERROR: u32   = 0xFFFFFFFE
@@ -858,6 +860,7 @@ export struct ComputedStyle
     shadow1_color:   u32
     style_flags:     u32
     grid_cols:       [16]GridTrack
+    accent_color:    u32  // 0 = auto/unset
 end
 
 // ============================================================================
@@ -2924,6 +2927,7 @@ region text
         st.shadow1_blur = 0
         st.shadow1_color = 0
         st.style_flags = 0
+        st.accent_color = 0
     end
 
     // Record an explicit physical dirty rectangle with containment skip & overlap merge

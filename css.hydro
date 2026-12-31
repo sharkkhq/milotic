@@ -1400,6 +1400,7 @@ region text
         local b0: u8 = ptr[0]
         if b0 == 'a' then
             if types.bytes_equal(ptr, len, "align", 5) then return types.PROP_ALIGN end
+            if types.bytes_equal(ptr, len, "accent-color", 12) then return types.PROP_ACCENT_COLOR end
         elseif b0 == 'b' then
             if types.bytes_equal(ptr, len, "border", 6) then return types.PROP_BORDER end
             if types.bytes_equal(ptr, len, "background", 10) then return types.PROP_BACKGROUND end
@@ -1881,6 +1882,36 @@ region text
 
         elseif prop == types.PROP_COLOR then
             ok = parse_color(p, &d.c0)
+
+        elseif prop == types.PROP_ACCENT_COLOR then
+            local save_pos: u64 = p.pos
+            local save_line: u32 = p.line
+            local save_col: u32 = p.col
+            local st, ln = parse_ident(p)
+            if types.bytes_equal(&p.src[st], ln, "auto", 4) then
+                d.c0.kind = types.COLOR_NONE
+            elseif types.bytes_equal(&p.src[st], ln, "light-dark", 10) then
+                if p.pos >= p.len or p.src[p.pos] ~= '(' then ok = false
+                else
+                    advance(p)
+                    if not parse_color(p, &d.c0) then ok = false
+                    elseif not skip_ws_and_comments(p) or p.pos >= p.len or p.src[p.pos] ~= ',' then ok = false
+                    else
+                        advance(p)
+                        if not parse_color(p, &d.c1) then ok = false
+                        elseif not skip_ws_and_comments(p) or p.pos >= p.len or p.src[p.pos] ~= ')' then ok = false
+                        else
+                            advance(p)
+                            d.flags = 1
+                        end
+                    end
+                end
+            else
+                p.pos = save_pos
+                p.line = save_line
+                p.col = save_col
+                ok = parse_color(p, &d.c0)
+            end
 
         elseif prop == types.PROP_BORDER or prop == types.PROP_BORDER_TOP or prop == types.PROP_BORDER_RIGHT or prop == types.PROP_BORDER_BOTTOM or prop == types.PROP_BORDER_LEFT or prop == types.PROP_INNER_HIGHLIGHT then
             if p.pos + 3 < p.len and p.src[p.pos] == 'n' then
@@ -2671,6 +2702,12 @@ region text
             end
         elseif prop == types.PROP_COLOR then
             st.color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
+        elseif prop == types.PROP_ACCENT_COLOR then
+            if d.flags ~= 0 and theme == (color.THEME_DARK as u32) then
+                st.accent_color = resolve_color_tree(tree, sheet, &d.c1, theme, accent)
+            else
+                st.accent_color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
+            end
         elseif prop == types.PROP_BORDER then
             local c: u32 = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
             st.border_w.top = d.v0
@@ -2702,6 +2739,7 @@ region text
             st.highlight_w = d.v0
             st.highlight_color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_SHADOW then
+            st.style_flags |= types.STYLE_FLAG_SHADOW_EXPLICIT
             if d.flags == 0 then
                 st.shadow_count = 0
             elseif d.flags == 1 then
@@ -2846,6 +2884,7 @@ region text
         if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow or a.text_dir ~= b.text_dir then
             return true
         end
+        if a.accent_color ~= b.accent_color then return true end
         if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or ((a.style_flags ^ b.style_flags) & (~(types.SFLAG_POINTER_NONE | types.SFLAG_POINTER_BLOCK))) ~= 0 then
             return true
         end
@@ -2891,6 +2930,7 @@ region text
         if n.parent >= 0 then
             local p: *const types.Node = types.node_const(tree, n.parent)
             n.style.color = p.style.color
+            n.style.accent_color = p.style.accent_color
             n.style.font_family = p.style.font_family
             n.style.font_size = p.style.font_size
             n.style.font_weight = p.style.font_weight
