@@ -2254,6 +2254,7 @@ region text
         // 1b. Elevation drop shadow / crisp catch-light layers (strictly outside caster rounded cutout)
         local is_text_shadow_only: bool = (st.shadow0_blur == 0) and (
             n.tag == types.Tag.Label
+            or n.tag == types.Tag.HeaderBar
             or n.tag == types.Tag.CheckBox
             or n.tag == types.Tag.RadioButton
             or (n.tag == types.Tag.Button and (st.skin_id > 0 or st.bg_kind == types.BG_NONE))
@@ -2570,11 +2571,29 @@ region text
         local thick: i32 = i32_max(1, sz / 8)
         local ox: i32 = r.x + ((r.w - span) >> 1)
         local oy: i32 = r.y + ((r.h - span) >> 1)
-        for i in 0 ..< (span as u64) do
-            local k: i32 = i as i32
-            fill_solid_rect(ctx, ox + k, oy + k, thick, thick, fg)
-            fill_solid_rect(ctx, ox + span - 1 - k, oy + k, thick, thick, fg)
-        end
+        local cross: GraphStrokeSpec = {
+            x0_q8 = ox << 8, y0_q8 = oy << 8, x1_q8 = (ox + span) << 8, y1_q8 = (oy + span) << 8,
+            half_w_q8 = thick << 7, stroke_argb = fg, ..0,
+        }
+        draw_aa_segment(ctx, &cross)
+        cross.y0_q8 = (oy + span) << 8
+        cross.y1_q8 = oy << 8
+        draw_aa_segment(ctx, &cross)
+    end
+
+    function draw_chrome_chevron(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32, up: bool)
+        local cx: i32 = r.x + (r.w >> 1)
+        local cy: i32 = r.y + (r.h >> 1)
+        local half: i32 = i32_max(2, r.w / 4)
+        local dy: i32 = half >> 1
+        if up then dy = -dy end
+        local line: GraphStrokeSpec = {
+            x0_q8 = (cx - half) << 8, y0_q8 = (cy - dy) << 8, x1_q8 = cx << 8, y1_q8 = (cy + dy) << 8,
+            half_w_q8 = i32_max(128, r.w * 9), stroke_argb = fg, ..0,
+        }
+        draw_aa_segment(ctx, &line)
+        line.x0_q8 = (cx + half) << 8
+        draw_aa_segment(ctx, &line)
     end
 
     function draw_chrome_square(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32, restore: bool)
@@ -2587,13 +2606,12 @@ region text
             fill_solid_rect(ctx, ox + thick, oy - thick, side, thick, fg)
             fill_solid_rect(ctx, ox + side, oy - thick, thick, side, fg)
         end
-        fill_solid_rect(ctx, ox, oy, side, thick, fg)
+        fill_solid_rect(ctx, ox, oy, side, thick * 3, fg)
         fill_solid_rect(ctx, ox, oy + side - thick, side, thick, fg)
         fill_solid_rect(ctx, ox, oy, thick, side, fg)
         fill_solid_rect(ctx, ox + side - thick, oy, thick, side, fg)
     end
 
-    // Paint CSD Close-left & Maximize-right buttons + default window title on HeaderBar
     function paint_chrome_pill(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, which: u8, dark: bool)
         local pressed: bool = (tree.chrome_press == which and tree.chrome_inside ~= 0)
         local hovered: bool = tree.chrome_hover == which
@@ -2617,12 +2635,20 @@ region text
                 top = 0xFF78B4FF
                 bot = 0xFF3278EB
             end
-            local button: surf.RoundedBoxSpec = {
+            if tree.backdrop ~= 0 and not hovered and not pressed then
+                top = color.scale_alpha(top, 144)
+                bot = color.scale_alpha(bot, 144)
+            end
+            local rad: i32 = i32_max(1, r.w / 6)
+            local button: surf.CornerBoxSpec = {
                 x = r.x, y = r.y, width = r.w, height = r.h,
-                radius_px = 3, fill_top = top, fill_bottom = bot,
-                border_color = 0xFFFFFFFF, ..0,
+                radius_tl = rad, radius_tr = rad, radius_bl = rad, radius_br = rad,
+                fill_top_argb = top, fill_bottom_argb = bot,
+                border_argb = 0xFFFFFFFF, border_width_px = i32_max(1, (r.w + 10) / 21) as u32,
+                border_sides_mask = surf.BORDER_SIDE_ALL | surf.BOX_FLAG_OUTSET_BEVEL | bevel_width_bits(tree.scale_q16),
+                inner_highlight_argb = 0x6EFFFFFF,
             }
-            sink.draw_bordered_box(ctx, &button)
+            sink.draw_bordered_box_ex(ctx, &button)
             return
         end
         if not hovered and (not pressed) then return end
@@ -2767,7 +2793,17 @@ region text
             paint_traffic_light_dot(tree, ctx, &tree.min_rect_pt, types.CHROME_MINIMIZE, sc)
             paint_traffic_light_dot(tree, ctx, &tree.max_rect_pt, types.CHROME_MAXIMIZE, sc)
         elseif node_id == tree.header_id and tree.close_rect_pt.w > 0 then
-            // Close button (LEFT)
+            if tree.min_rect_pt.w > 0 then
+                local hit: *const types.Rect = &tree.min_rect_pt
+                local mn: types.Rect
+                make_rect(math.scale_q16(hit.x, sc), math.scale_q16(hit.y, sc), math.scale_q16(hit.w, sc), math.scale_q16(hit.h, sc), &mn)
+                paint_chrome_pill(tree, ctx, &mn, types.CHROME_MINIMIZE, dark)
+                if win32 then
+                    fill_solid_rect(ctx, mn.x + mn.w / 5, mn.y + (mn.h * 2) / 3, mn.w * 2 / 5, math.scale_q16_min1(3, sc), 0xFFFFFFFF)
+                else
+                    draw_chrome_chevron(ctx, &mn, fg, false)
+                end
+            end
             local cr: types.Rect
             make_rect(math.scale_q16(tree.close_rect_pt.x, sc), math.scale_q16(tree.close_rect_pt.y, sc), math.scale_q16(tree.close_rect_pt.w, sc), math.scale_q16(tree.close_rect_pt.h, sc), &cr)
             paint_chrome_pill(tree, ctx, &cr, types.CHROME_CLOSE, dark)
@@ -2775,8 +2811,10 @@ region text
             local isz: i32 = math.scale_q16(types.ICON_DEFAULT_PT, sc)
             local ir: types.Rect
             make_rect(cr.x + ((cr.w - isz) >> 1), cr.y + ((cr.h - isz) >> 1), isz, isz, &ir)
-            if win32 or (breeze and (tree.chrome_hover == types.CHROME_CLOSE or (tree.chrome_press == types.CHROME_CLOSE and tree.chrome_inside ~= 0))) then
-                draw_chrome_cross(ctx, &ir, 0xFFFFFFFF)
+            if win32 or breeze then
+                local ink: u32 = fg
+                if win32 or tree.chrome_hover == types.CHROME_CLOSE or (tree.chrome_press == types.CHROME_CLOSE and tree.chrome_inside ~= 0) then ink = 0xFFFFFFFF end
+                draw_chrome_cross(ctx, &ir, ink)
             elseif not draw_icon_exact(ctx, "window-close-symbolic", 21, &ir, fg) then
                 local ts: TextDrawSpec
                 make_text_spec(&ts, cr.x, cr.y, cr.w, cr.h, fg)
@@ -2785,7 +2823,6 @@ region text
                 draw_text_in_rect(ctx, &n.style, "x", 1, &ts)
             end
 
-            // Maximize / Restore button (RIGHT)
             if tree.max_rect_pt.w > 0 then
                 local mr: types.Rect
                 make_rect(math.scale_q16(tree.max_rect_pt.x, sc), math.scale_q16(tree.max_rect_pt.y, sc), math.scale_q16(tree.max_rect_pt.w, sc), math.scale_q16(tree.max_rect_pt.h, sc), &mr)
@@ -2798,6 +2835,10 @@ region text
                 local drew_max: bool = false
                 if win32 then
                     draw_chrome_square(ctx, &mir, 0xFFFFFFFF, tree.maximized ~= 0)
+                    drew_max = true
+                elseif breeze then
+                    draw_chrome_chevron(ctx, &mr, fg, true)
+                    if tree.maximized ~= 0 then draw_chrome_chevron(ctx, &mr, fg, false) end
                     drew_max = true
                 elseif tree.maximized ~= 0 then
                     drew_max = draw_icon_exact(ctx, "window-restore-symbolic", 23, &mir, fg)
@@ -2819,6 +2860,7 @@ region text
         // If HeaderBar has no SLOT_CENTER child and root window has a title, render Retina-scaled centered title
         local has_center: bool = false
         local margin_px: i32 = math.scale_q16(types.HEADER_TITLE_MARGIN_PT, sc)
+        if n.style.justify == types.JUSTIFY_START then margin_px = math.scale_q16(n.style.padding.left, sc) end
         local pad_slot_px: i32 = math.scale_q16(types.HEADER_BTN_GAP_PT, sc)
         local min_left_px: i32 = n.box_px.x + margin_px
         local max_right_px: i32 = n.box_px.x + n.box_px.w - margin_px
@@ -2884,7 +2926,13 @@ region text
                 types.reset_style(&title_st)
                 title_st.font_family = n.style.font_family
                 title_st.font_size = n.style.font_size
-                title_st.font_weight = types.WEIGHT_SEMIBOLD
+                title_st.font_weight = n.style.font_weight
+                if n.style.shadow_count > 0 and n.style.shadow0_blur == 0 then
+                    title_st.shadow_count = 1
+                    title_st.shadow0_dx = n.style.shadow0_dx
+                    title_st.shadow0_dy = n.style.shadow0_dy
+                    title_st.shadow0_color = n.style.shadow0_color
+                end
                 title_st.text_overflow = types.TEXT_ELLIPSIS
                 local tptr: *const u8 = types.span_ptr(tree, &rn.text)
                 local measured_px: i32 = 0

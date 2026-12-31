@@ -743,6 +743,10 @@ region text
             if (not frameless) and node_id == tree.header_id and tree.host.chrome_layout ~= types.CHROME_LAYOUT_NONE then
                 if tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and (tree.host.chrome_layout == types.CHROME_LAYOUT_START or tree.host.chrome_layout == types.CHROME_LAYOUT_END) then
                     sum_w += 64
+                elseif tree.host.chrome_layout == types.CHROME_LAYOUT_END then
+                    local count: i32 = 2
+                    if resizable then count += 1 end
+                    sum_w += count * (types.HEADER_END_BTN_PT + st.gap_col)
                 else
                     sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT
                     if resizable then sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT end
@@ -1052,15 +1056,17 @@ region text
                 else
                     local btn_sz: i32 = types.HEADER_BTN_PT
                     if cl == types.CHROME_LAYOUT_END then
-                        tree.close_rect_pt.x = right_x - btn_sz
-                        tree.close_rect_pt.w = btn_sz
-                        tree.close_rect_pt.h = btn_sz
-                        right_x -= btn_sz + types.HEADER_BTN_GAP_PT
-                        if resizable then
-                            tree.max_rect_pt.x = right_x - btn_sz
-                            tree.max_rect_pt.w = btn_sz
-                            tree.max_rect_pt.h = btn_sz
-                            right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                        btn_sz = types.HEADER_END_BTN_PT
+                        for slot in 0 ..< 3 do
+                            local btn: u8 = types.winctrl_slot_btn(tree.chrome_order, 2 - (slot as u32))
+                            if btn == types.CHROME_MAXIMIZE and not resizable then continue end
+                            local hit: *types.Rect = &tree.close_rect_pt
+                            if btn == types.CHROME_MINIMIZE then hit = &tree.min_rect_pt
+                            elseif btn == types.CHROME_MAXIMIZE then hit = &tree.max_rect_pt end
+                            hit.x = right_x - btn_sz
+                            hit.w = btn_sz
+                            hit.h = btn_sz
+                            right_x -= btn_sz + n.style.gap_col
                         end
                     elseif cl == types.CHROME_LAYOUT_START then
                         tree.close_rect_pt.x = left_x
@@ -2132,9 +2138,9 @@ region text
                 tree.chrome_cluster_rect_pt.y = iy + ((ih - 20) >> 1)
                 tree.chrome_cluster_rect_pt.h = 20
             else
-                local btn_sz: i32 = types.HEADER_BTN_PT
-                local btn_y: i32 = iy + ((ih - btn_sz) >> 1)
+                local btn_y: i32 = iy + ((ih - tree.close_rect_pt.h) >> 1)
                 tree.close_rect_pt.y = btn_y
+                tree.min_rect_pt.y = btn_y
                 if resizable then
                     tree.max_rect_pt.y = btn_y
                 end

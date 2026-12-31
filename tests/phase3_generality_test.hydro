@@ -425,6 +425,24 @@ region text, exec, align=16
 		// INT32_MIN clamp safety (must not trap or overflow)
 		local _sc_min = milotic.on_scroll(tree, rsv.x + 10, rsv.y + 10, -2147483648, -2147483648)
 
+		// A right-hand title bar must reserve and hit-test all three controls, even at fractional scale.
+		local win: *const u8 = "<window title=\"Documents\"><header><button id=\"end\" slot=\"end\">Tools</button></header></window>"
+		if capi.milotic_load_uiml(ctx, win, 0, nil) ~= types.OK then return 56 end
+		if capi.milotic_load_css(ctx, lu_ptr, lu_len, nil) ~= types.OK then return 57 end
+		capi.milotic_set_scale(ctx, 98304, 0)
+		capi.milotic_tick(ctx, 460, 320, 200000000)
+		local mn: types.Rect = tree.min_rect_pt
+		local tools_id: i32 = capi.milotic_find(ctx, "end", 0)
+		if tools_id < 0 or mn.w <= 0 or mn.h <= 0 then return 58 end
+		local tools_box: types.Rect = types.node_const(tree, tools_id).box_pt
+		if tools_box.x + tools_box.w > mn.x or mn.x + mn.w > tree.max_rect_pt.x or tree.max_rect_pt.x + tree.max_rect_pt.w > tree.close_rect_pt.x then return 59 end
+		local mx: i32 = mn.x + mn.w / 2
+		local my: i32 = mn.y + mn.h / 2
+		capi.milotic_pointer_button(ctx, mx, my, 1, 1)
+		if tree.chrome_press ~= types.CHROME_MINIMIZE then return 60 end
+		capi.milotic_pointer_button(ctx, mx, my, 1, 0)
+		if tree.last_event.kind ~= types.EVENT_MINIMIZE_REQ then return 61 end
+
 		local _ff = osvm.free(ui_mem, ui_sz as usize)
 		return 0
 	end

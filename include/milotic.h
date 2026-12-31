@@ -112,7 +112,7 @@ enum {
 enum {
     MILOTIC_CHROME_PANTHEON = 0, /* Close left, Maximize right (default) */
     MILOTIC_CHROME_NONE     = 1, /* Native OS titlebar: zero CSD window buttons */
-    MILOTIC_CHROME_END      = 2, /* Windows/GNOME: Maximize + Close on right */
+    MILOTIC_CHROME_END      = 2, /* Right cluster: Minimize + Maximize + Close by default */
     MILOTIC_CHROME_START    = 3  /* macOS CSD: Close + Maximize on left */
 };
 

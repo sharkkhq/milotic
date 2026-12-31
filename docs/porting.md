@@ -58,7 +58,7 @@ Keep window management, clipboard access and system services in the host. A matc
 | **macOS AppKit / Metal (Native Titlebar)** | `HOST_SUPER_PRIMARY \| HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'/'` | `Cmd+X/C/V/A` and `Cmd+W` shortcuts; native traffic lights & resize. |
 | **macOS AppKit / Metal (Custom CSD)** | `HOST_SUPER_PRIMARY \| HOST_NATURAL_SCROLL` | `CHROME_LAYOUT_START` (`3`) | `6` | `10` | `'/'` | Close + Maximize on left; `Cmd` primary modifier; SDF-rounded transparent corners. |
 | **Windows XP / Win32 (Luna / Custom CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` | `'\\'` | `--policy win32`; `luna.css` supplies the palette, not the input conventions. |
-| **Windows Win32 (Custom CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` (Win11 DWM rounds) | `'\\'` | Maximize + Close on right; `\` separator & `C:\` root handling in File Chooser. |
+| **Windows Win32 (Custom CSD)** | `HOST_CLICK_THROUGH \| HOST_SELECT_ON_FOCUS` | `CHROME_LAYOUT_END` (`2`) | `6` | `0` (Win11 DWM rounds) | `'\\'` | Minimize + Maximize + Close on right; `\` separator & `C:\` root handling in File Chooser. |
 | **Windows Win32 (Native Caption)** | `HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'\\'` | Pure toolbar HeaderBar under standard Win32 titlebar. |
 | **Bare-Metal / Custom OS** | `0` | `CHROME_LAYOUT_PANTHEON` (`0`) | `0` or `6` | `0` or `6` | `'/'` | Single-framebuffer or custom compositor; zero external dependencies. |
 

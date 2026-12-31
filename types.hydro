@@ -206,6 +206,7 @@ export const BACK_ICON_PT: i32             = 14
 export const BACK_ICON_GAP_PT: i32         = 4
 export const HEADER_MIN_H_PT: i32          = 32
 export const HEADER_BTN_PT: i32            = 24
+export const HEADER_END_BTN_PT: i32        = 21
 export const HEADER_BTN_GAP_PT: i32        = 8
 export const HEADER_SLOT_GAP_PT: i32       = 6
 export const HEADER_TITLE_MARGIN_PT: i32   = 48
@@ -711,7 +712,7 @@ export const HOST_NATURAL_SCROLL: u8  = 1 << 4  // Invert wheel scroll delta (ma
 // HeaderBar CSD window button layout (0 = Pantheon default)
 export const CHROME_LAYOUT_PANTHEON: u8 = 0  // Close left, Maximize right (default)
 export const CHROME_LAYOUT_NONE: u8     = 1  // Native OS titlebar: pure toolbar, zero CSD buttons
-export const CHROME_LAYOUT_END: u8      = 2  // Windows/GNOME style: Maximize + Close on right
+export const CHROME_LAYOUT_END: u8      = 2  // Right cluster, default Minimize + Maximize + Close
 export const CHROME_LAYOUT_START: u8    = 3  // macOS CSD style: Close + Maximize on left
 
 export struct HostPolicy
