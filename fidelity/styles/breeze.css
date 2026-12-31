@@ -1,83 +1,82 @@
 /* breeze-1.0.0 | MIT | KDE Plasma Breeze-inspired Light & Dark
  * Independently authored Breeze-inspired stylesheet: crisp 1pt neutral outlines,
- * geometric 3pt-4pt corners, top-accented active tabs, and restrained blue/cyan
- * accents (darkened to #1D78B4 on light fills/focus for WCAG contrast).
+ * geometric 3pt corners, underlined tabs and Plasma Blue selection tints.
  * No external assets.
  */
 
 /* Built-in semantic palette: shared by authored rules and native controls so
  * application overlays override both uniformly. */
-@color accent                   light-dark(#1D78B4, #1D78B4);
+@color accent                   #3DAEE9;
 @color accent-100               light-dark(#C2E8FA, #C2E8FA);
 @color accent-300               light-dark(#79C9F0, #79C9F0);
-@color accent-500               light-dark(#1D78B4, #1D78B4);
-@color accent-700               light-dark(#155D8E, #155D8E);
-@color accent-900               light-dark(#0E4266, #0E4266);
+@color accent-500               #3DAEE9;
+@color accent-700               #2980B9;
+@color accent-900               #1D6FA5;
 @color accent-text              light-dark(#155D8E, #79C9F0);
-@color accent-bg                light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
-@color accent-border            light-dark(#1D78B4, #3DAEE9);
-@color accent-focus             light-dark(#1D78B4, #3DAEE9);
+@color accent-bg                light-dark(#3DAEE938, #3DAEE945);
+@color accent-border            #3DAEE9;
+@color accent-focus             #3DAEE9;
 @color accent-strong            light-dark(#155D8E, #79C9F0);
 @color accent-on-fill           light-dark(#FFFFFF, #FFFFFF);
-@color suggested-hover-top      light-dark(#2283C3, #2283C3);
-@color suggested-hover-bottom   light-dark(#155D8E, #155D8E);
+@color suggested-hover-top      #2980B9;
+@color suggested-hover-bottom   #1D6FA5;
 @color window-bg                light-dark(#EFF0F1, #2A2E32);
 @color window-bg-top            light-dark(#EFF0F1, #2A2E32);
 @color window-bg-bottom         light-dark(#EFF0F1, #2A2E32);
 @color view-bg                  light-dark(#FCFCFC, #1B1E20);
-@color sidebar-bg               light-dark(#E6E8EA, #23272B);
-@color sidebar-bg-top           light-dark(#E6E8EA, #23272B);
-@color sidebar-bg-bottom        light-dark(#E6E8EA, #23272B);
-@color card-bg-top              light-dark(#FCFCFC, #23272B);
-@color card-bg-bottom           light-dark(#FCFCFC, #23272B);
-@color header-bg                light-dark(#E3E5E7, #31363B);
-@color header-bg-top            light-dark(#E3E5E7, #31363B);
-@color header-bg-bottom         light-dark(#E3E5E7, #31363B);
+@color sidebar-bg               light-dark(#E8EAEC, #232629);
+@color sidebar-bg-top           light-dark(#E8EAEC, #232629);
+@color sidebar-bg-bottom        light-dark(#E8EAEC, #232629);
+@color card-bg-top              light-dark(#FCFCFC, #232629);
+@color card-bg-bottom           light-dark(#FCFCFC, #232629);
+@color header-bg                light-dark(#DEE0E2, #31363B);
+@color header-bg-top            light-dark(#DEE0E2, #31363B);
+@color header-bg-bottom         light-dark(#DEE0E2, #31363B);
 @color header-backdrop-bg       light-dark(#EFF0F1, #2A2E32);
-@color button-bg-top            light-dark(#FCFCFC, #31363B);
-@color button-bg-bottom         light-dark(#F8F9FA, #30353A);
+@color button-bg-top            light-dark(#FCFCFC, #383D42);
+@color button-bg-bottom         light-dark(#EFF0F1, #31363B);
 @color button-hover-top         light-dark(#EFF0F1, #3A4046);
 @color button-hover-bottom      light-dark(#EFF0F1, #363C42);
-@color button-active-bg         light-dark(#D5DCE0, #22272C);
-@color border-subtle            light-dark(#BDC3C7, #555A5E);
-@color border-strong            light-dark(#95A5A6, #7F8C8D);
-@color hover-tint               light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
-@color active-tint              light-dark(rgba(61, 174, 233, 0.28), rgba(61, 174, 233, 0.34));
-@color shadow-subtle            light-dark(rgba(35, 38, 41, 0.14), rgba(0, 0, 0, 0.28));
-@color shadow-elevated          light-dark(rgba(35, 38, 41, 0.24), rgba(0, 0, 0, 0.45));
-@color inner-highlight          light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
-@color fill-highlight           light-dark(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.10));
-@color entry-inset-shadow       light-dark(rgba(35, 38, 41, 0.12), rgba(0, 0, 0, 0.28));
-@color catch-light              light-dark(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.08));
+@color button-active-bg         light-dark(#3DAEE938, #3DAEE945);
+@color border-subtle            light-dark(#BDC3C7, #4D5359);
+@color border-strong            light-dark(#95A5A6, #61686F);
+@color hover-tint               light-dark(#3DAEE92E, #3DAEE93D);
+@color active-tint              light-dark(#3DAEE947, #3DAEE957);
+@color shadow-subtle            light-dark(#23262924, #00000047);
+@color shadow-elevated          light-dark(#2326293D, #00000073);
+@color inner-highlight          light-dark(#FFFFFF47, #FFFFFF0F);
+@color fill-highlight           light-dark(#FFFFFF1F, #FFFFFF1A);
+@color entry-inset-shadow       light-dark(#2326291F, #00000047);
+@color catch-light              light-dark(#FFFFFF4C, #FFFFFF14);
 @color tab-well-bg              light-dark(#EFF0F1, #2A2E32);
-@color tab-hover-bg             light-dark(#E6E8EA, #363C42);
-@color text-primary             light-dark(#232629, #FCFCFC);
-@color text-secondary           light-dark(#5D666F, #BDC3C7);
+@color tab-hover-bg             light-dark(#E8EAEC, #363C42);
+@color text-primary             light-dark(#232629, #EFF0F1);
+@color text-secondary           light-dark(#6E7780, #A1A9B1);
 @color text-backdrop            light-dark(#5B656B, #95A5A6);
 @color text-disabled            light-dark(#95A5A6, #69757D);
-@color trough-bg                light-dark(#D5DCE0, #555A5E);
-@color toast-bg                 light-dark(rgba(35, 38, 41, 0.94), rgba(20, 23, 25, 0.96));
+@color trough-bg                light-dark(#D5D8DC, #3D4248);
+@color toast-bg                 light-dark(#232629F0, #141719F5);
 @color toast-text               light-dark(#FFFFFF, #FCFCFC);
-@color destructive              light-dark(#C62838, #C62838);
+@color destructive              #DA4453;
 @color destructive-700          light-dark(#A01E2B, #A01E2B);
 @color destructive-strong       light-dark(#8C1A26, #FF8E99);
 @color destructive-hover-top    light-dark(#D03343, #D03343);
 @color destructive-hover-bottom light-dark(#A82230, #A82230);
 @color destructive-text         light-dark(#A01E2B, #FF8E99);
-@color destructive-bg           light-dark(rgba(218, 68, 83, 0.14), rgba(218, 68, 83, 0.22));
+@color destructive-bg           light-dark(#DA445324, #DA445338);
 @color destructive-border       light-dark(#C62838, #E25B69);
-@color warning-bg               light-dark(rgba(246, 116, 0, 0.16), rgba(246, 116, 0, 0.25));
-@color warning-text             light-dark(#9C4A00, #FFAD55);
+@color warning-bg               light-dark(#F6740029, #F6740040);
+@color warning-text             light-dark(#803C00, #FFAD55);
 @color warning-border           light-dark(#D97706, #F67400);
-@color success-bg               light-dark(rgba(39, 174, 96, 0.16), rgba(39, 174, 96, 0.24));
-@color success-text             light-dark(#1B7A43, #65D98C);
+@color success-bg               light-dark(#27AE6029, #27AE603D);
+@color success-text             light-dark(#146638, #65D98C);
 @color success-border           light-dark(#27AE60, #27AE60);
-@color glass-bg                 light-dark(rgba(239, 240, 241, 0.78), rgba(42, 46, 50, 0.78));
-@color glass-border             light-dark(#BDC3C7, #555A5E);
-@color glass-highlight          light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
-@color glass-control-bg         light-dark(rgba(35, 38, 41, 0.08), rgba(255, 255, 255, 0.08));
-@color glass-control-hover      light-dark(rgba(61, 174, 233, 0.18), rgba(61, 174, 233, 0.24));
-@color glass-control-active     light-dark(rgba(61, 174, 233, 0.28), rgba(61, 174, 233, 0.34));
+@color glass-bg                 light-dark(#EFF0F1C7, #2A2E32C7);
+@color glass-border             light-dark(#BDC3C7, #4D5359);
+@color glass-highlight          light-dark(#FFFFFF47, #FFFFFF0F);
+@color glass-control-bg         light-dark(#23262914, #FFFFFF14);
+@color glass-control-hover      light-dark(#3DAEE92E, #3DAEE93D);
+@color glass-control-active     light-dark(#3DAEE947, #3DAEE957);
 
 window {
     display: flex;
@@ -115,12 +114,12 @@ stack, overlay { grow: 1; }
 .view { background: @view-bg; }
 
 .card {
-    background: @view-bg;
+    background: @card-bg-top;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 3pt;
     padding: 12pt;
     gap: 8pt;
-    shadow: 0pt 1pt 2pt @shadow-subtle;
+    shadow: none;
 }
 
 .glass {
@@ -155,7 +154,7 @@ header-bar {
     background: @header-bg;
     color: @text-primary;
     border-bottom: 1pt @border-subtle;
-    font-weight: semibold;
+    font-weight: bold;
 }
 
 header-bar:backdrop {
@@ -166,7 +165,7 @@ header-bar:backdrop {
 header-bar.compact { min-height: 34pt; padding: 0pt 8pt; }
 header-bar.flat { background: transparent; border-bottom: none; }
 header-bar.flat:backdrop { background: transparent; }
-header-bar > label { font-weight: semibold; text-align: center; text-overflow: ellipsis; }
+header-bar > label { font-weight: bold; text-align: center; text-overflow: ellipsis; }
 header-bar:backdrop > label { color: @text-backdrop; }
 header-bar > button:backdrop, header-bar > back-button:backdrop, header-bar > mode-buttons:backdrop { opacity: 0.65; shadow: none; }
 header-bar > button:disabled, header-bar > button:disabled:backdrop { opacity: 0.45; shadow: none; cursor: default; }
@@ -183,8 +182,8 @@ button, back-button, mode-buttons {
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
-    shadow: 0pt 1pt 1pt @shadow-subtle;
+    border-radius: 3pt;
+    shadow: none;
     font-weight: regular;
     cursor: pointer;
 }
@@ -197,7 +196,7 @@ button:focus, back-button:focus, mode-buttons:focus { border: 1pt @accent-focus;
 
 button:active, back-button:active, mode-buttons:active {
     background: @button-active-bg;
-    border: 1pt @accent-strong;
+    border: 1pt @accent-700;
     shadow: none;
 }
 
@@ -216,12 +215,13 @@ button.flat {
 }
 
 button.flat:hover { background: @accent-bg; border: 1pt @accent-border; }
+button.flat:focus { border: 1pt @accent-focus; }
 button.flat:active { background: @active-tint; border: 1pt @accent-border; }
 
 button.icon-btn { width: 28pt; height: 28pt; min-width: 28pt; min-height: 28pt; padding: 0pt; }
 
 button.suggested, button.suggested-action {
-    background: @accent;
+    background: @accent-700;
     color: @accent-on-fill;
     border: 1pt @accent-700;
     font-weight: semibold;
@@ -267,9 +267,9 @@ button.destructive:active, button.destructive-action:active {
 
     > button {
         border-radius: 0pt;
-        &:first-child { border-radius: 4pt 0pt 0pt 4pt; }
-        &:last-child { border-radius: 0pt 4pt 4pt 0pt; }
-        &:first-child:last-child { border-radius: 4pt; }
+        &:first-child { border-radius: 3pt 0pt 0pt 3pt; }
+        &:last-child { border-radius: 0pt 3pt 3pt 0pt; }
+        &:first-child:last-child { border-radius: 3pt; }
         &:checked {
             background: @accent-bg;
             color: @text-primary;
@@ -285,8 +285,33 @@ button.destructive:active, button.destructive-action:active {
     }
 }
 
-switch { width: 42pt; height: 22pt; min-width: 42pt; min-height: 22pt; shrink: 0; border-radius: 11pt; cursor: pointer; }
-check-box, radio-button { display: flex; direction: row; align: center; shrink: 0; min-height: 22pt; padding: 2pt 4pt; color: @text-primary; cursor: pointer; }
+switch {
+    width: 42pt; height: 22pt; min-width: 42pt; min-height: 22pt;
+    shrink: 0; cursor: pointer;
+    background: @trough-bg;
+    border: 1pt @border-subtle;
+    border-radius: 11pt;
+    accent-color: @accent;
+    shadow: none;
+}
+switch:checked { background: @accent; }
+
+check-box, radio-button {
+    display: flex; direction: row; align: center; shrink: 0;
+    min-height: 22pt; padding: 2pt 4pt; cursor: pointer;
+    color: @text-primary;
+    background: @view-bg;
+    border: 1pt @border-strong;
+    shadow: none;
+}
+check-box { border-radius: 2pt; }
+radio-button { border-radius: 11pt; }
+check-box:active, radio-button:active { background: @active-tint; }
+check-box:checked, radio-button:checked {
+    background: @accent;
+    border: 1pt @accent-700;
+    accent-color: #FFFFFF;
+}
 switch:disabled, check-box:disabled, radio-button:disabled, slider:disabled, progress-bar:disabled { opacity: 0.45; cursor: default; }
 
 text-field, search-field, spin-button {
@@ -298,7 +323,7 @@ text-field, search-field, spin-button {
     background: @view-bg;
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 3pt;
     cursor: text;
 }
 
@@ -307,8 +332,22 @@ text-field:focus, search-field:focus, spin-button:focus { border: 1pt @accent-fo
 text-field:disabled, search-field:disabled, spin-button:disabled { opacity: 0.45; cursor: default; }
 spin-button { min-width: 96pt; padding: 0pt; cursor: pointer; }
 
-slider { min-height: 22pt; cursor: pointer; }
-progress-bar { height: 6pt; min-height: 6pt; border-radius: 3pt; }
+slider {
+    min-height: 22pt; cursor: pointer;
+    background: @border-subtle;
+    border: 1pt @border-subtle;
+    accent-color: @accent;
+    shadow: none;
+}
+check-box:hover, radio-button:hover, switch:hover, slider:hover,
+check-box:focus, radio-button:focus, switch:focus, slider:focus { border: 1pt @accent-border; }
+progress-bar {
+    height: 6pt; min-height: 6pt; border-radius: 3pt;
+    background: @trough-bg;
+    border: none;
+    accent-color: @accent;
+    shadow: none;
+}
 
 list-box { display: flex; direction: column; gap: 2pt; padding: 4pt; }
 list-box > box {
@@ -325,7 +364,14 @@ list-box > box {
 }
 list-box > box:hover { background: @accent-bg; }
 list-box > box:active { background: @active-tint; }
-list-box > box:checked { background: @accent; color: @accent-on-fill; border: 1pt @accent-border; }
+list-box > box:checked { background: @accent-bg; color: @text-primary; border: 1pt @accent-border; }
+.sidebar list-box > box:checked, .sidebar button:checked, .sidebar button.active {
+    background: @accent-bg;
+    color: @text-primary;
+    border: none;
+    border-left: 3pt @accent;
+    border-radius: 0pt;
+}
 list-box > box:checked:backdrop { background: @hover-tint; color: @text-primary; border: 1pt @border-subtle; }
 list-box > box:disabled { opacity: 0.45; cursor: default; }
 .clickable { cursor: pointer; }
@@ -340,7 +386,7 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
     background: @tab-well-bg;
     border-bottom: 1pt @border-subtle;
 }
-.card > .tab-bar { border: 1pt @border-subtle; border-radius: 4pt; }
+.card > .tab-bar { border: 1pt @border-subtle; border-radius: 3pt; }
 
 .tab {
     display: flex;
@@ -352,8 +398,9 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
     gap: 6pt;
     background: transparent;
     color: @text-secondary;
-    border-top: 2pt transparent;
-    border-bottom: 1pt transparent;
+    border: none;
+    border-radius: 3pt;
+    border-bottom: 3pt transparent;
     font-weight: medium;
     cursor: pointer;
 }
@@ -361,11 +408,10 @@ list-box > box:disabled { opacity: 0.45; cursor: default; }
 .tab:hover { background: @accent-bg; color: @text-primary; }
 .tab:active { background: @active-tint; }
 .tab:disabled { opacity: 0.45; cursor: default; }
-.tab.active {
+.tab.active, .tab:checked {
     background: @view-bg;
     color: @text-primary;
-    border-top: 2pt @accent;
-    border-bottom: 1pt @border-subtle;
+    border-bottom: 3pt @accent;
 }
 .tab.active:backdrop { color: @text-backdrop; }
 
