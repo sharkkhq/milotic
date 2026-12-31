@@ -85,7 +85,7 @@ endif
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(ASM_OBJS) $(MEDIA_HYDRO_SRCS)
 HOST_HYDRO_SRCS   := host/os_bridge.hydro host/inspector.hydro host/desktop.hydro
-HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS)
+HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS) host/app_entry.hydro host/app_spine.asm
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
 
 BLIB_OBJ        := $(BUILD_DIR)/milotic_bifrost.o
@@ -406,23 +406,21 @@ $(BOBJ_ARM64): bifrost/c_bifrost_abi_a64.hydro $(BIFROST_ASM_OBJS)
 
 bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
 
-test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) tests/bifrost_milotic_rt.hydro
+test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) tests/bifrost_milotic_rt.hydro tests/bifrost_milotic_main_a64.hydro tests/bifrost_milotic_main_x64.hydro
 	@mkdir -p $(BUILD_DIR)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c $(LIB_A) $(BLIB_A) -o $(BUILD_DIR)/c_bifrost_test_static
 	$(abspath $(BUILD_DIR))/c_bifrost_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -lmilotic_bifrost -o $(BUILD_DIR)/c_bifrost_test_shared
 	$(abspath $(BUILD_DIR))/c_bifrost_test_shared
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --target sysv_x64 --gpu cpu_x64_sse2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_sse2 tests/bifrost_milotic_main.asm
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --target sysv_x64 --gpu cpu_x64_avx2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_avx2 tests/bifrost_milotic_main.asm
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --target aapcs64 --gpu cpu_a64_neon $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_a64 tests/bifrost_milotic_main.asm
-	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --target sysv_x64 --gpu amd_rdna2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_amd tests/bifrost_milotic_main.asm
-	chmod +x $(BUILD_DIR)/bifrost_test_cpu_sse2 $(BUILD_DIR)/bifrost_test_cpu_avx2 $(BUILD_DIR)/bifrost_test_cpu_a64 $(BUILD_DIR)/bifrost_test_amd
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target sysv_x64 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_x64 tests/bifrost_milotic_main_x64.hydro
+	$(SAPPHIRE) build $(SAPPHIRE_BUILD_FLAGS) --prune --target aapcs64 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_a64 tests/bifrost_milotic_main_a64.hydro
+	chmod +x $(BUILD_DIR)/bifrost_test_x64 $(BUILD_DIR)/bifrost_test_a64
 	@if [ "$(HOST_TARGET)" = "aapcs64" ]; then \
-	   H_A64=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
+	   H_A64=$$($(abspath $(BUILD_DIR))/bifrost_test_a64); \
 	   echo "  Bifrost CPU NEON: $$H_A64"; \
 	   if command -v qemu-x86_64 >/dev/null 2>&1; then \
-	     H_SSE2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
-	     H_AVX2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
+	     H_SSE2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_x64); \
+	     H_AVX2=$$(qemu-x86_64 $(abspath $(BUILD_DIR))/bifrost_test_x64 --avx2); \
 	     echo "  Bifrost CPU SSE2: $$H_SSE2"; \
 	     echo "  Bifrost CPU AVX2: $$H_AVX2"; \
 	     test "$$H_A64" = "$$H_SSE2" || (echo "[FAIL] NEON != SSE2" >&2; exit 1); \
@@ -431,18 +429,18 @@ test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_
 	     echo "  Bifrost CPU SSE2/AVX2: skipped (qemu-x86_64 not installed on arm64 host)"; \
 	   fi; \
 	 else \
-	   H_SSE2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
-	   H_AVX2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
+	   H_SSE2=$$($(abspath $(BUILD_DIR))/bifrost_test_x64); \
+	   H_AVX2=$$($(abspath $(BUILD_DIR))/bifrost_test_x64 --avx2); \
 	   echo "  Bifrost CPU SSE2: $$H_SSE2"; \
 	   echo "  Bifrost CPU AVX2: $$H_AVX2"; \
 	   test "$$H_SSE2" = "$$H_AVX2" || (echo "[FAIL] SSE2 != AVX2" >&2; exit 1); \
 	   if command -v qemu-aarch64 >/dev/null 2>&1; then \
-	     H_A64=$$(qemu-aarch64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
+	     H_A64=$$(qemu-aarch64 $(abspath $(BUILD_DIR))/bifrost_test_a64); \
 	     echo "  Bifrost CPU NEON: $$H_A64"; \
 	     test "$$H_SSE2" = "$$H_A64" || (echo "[FAIL] SSE2 != NEON" >&2; exit 1); \
 	   fi; \
 	   if [ -c /dev/dri/renderD128 ] || [ -c /dev/dri/renderD129 ]; then \
-	     H_AMD=$$($(abspath $(BUILD_DIR))/bifrost_test_amd); \
+	     H_AMD=$$($(abspath $(BUILD_DIR))/bifrost_test_x64 --amd); \
 	     echo "  Bifrost AMD RDNA2: $$H_AMD"; \
 	   fi; \
 	 fi; \

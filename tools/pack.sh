@@ -138,34 +138,35 @@ if [[ -n "$CSS" ]]; then
     CSS_LINE="    incbin \"$CSS_ABS\""
 fi
 
-FONTS_ARGS=""
+FONTS_ARGS="fonts=empty_blob, fonts_end=empty_blob"
 FONTS_BLOCK=""
 if [[ -n "$FONTS" ]]; then
     [[ -f "$FONTS" ]] || { echo "[FAIL] --fonts file not found: $FONTS" >&2; exit 1; }
     FONTS_ABS="$(asm_escape "$(realpath "$FONTS")")"
-    FONTS_ARGS=", fonts=fonts_s, fonts_end=fonts_e"
+    FONTS_ARGS="fonts=fonts_s, fonts_end=fonts_e"
     FONTS_BLOCK="$(printf 'align 16\nfonts_s:\n    incbin "%s"\nfonts_e:\n' "$FONTS_ABS")"
 fi
 
-ICONS_ARGS=""
+ICONS_ARGS="icons=empty_blob, icons_end=empty_blob"
 ICONS_BLOCK=""
 if [[ -n "$ICONS" ]]; then
     [[ -f "$ICONS" ]] || { echo "[FAIL] --icons file not found: $ICONS" >&2; exit 1; }
     ICONS_ABS="$(asm_escape "$(realpath "$ICONS")")"
-    ICONS_ARGS=", icons=icons_s, icons_end=icons_e"
+    ICONS_ARGS="icons=icons_s, icons_end=icons_e"
     ICONS_BLOCK="$(printf 'align 16\nicons_s:\n    incbin "%s"\nicons_e:\n' "$ICONS_ABS")"
 fi
 
 cat > "$TMP/app_gen.asm" <<EOF
+import "std/host_exe.asm" as host
+import "std/bifrost/pixel.hydro" as pixel
 import "${ROOT_ASM}/host/app_spine.asm" as spine
+import "${ROOT_ASM}/host/app_entry.hydro" as app
 
 org spine.ORG_BASE
-
-emit spine.header(entry=spine._start, text_end=text_end, data_start=data_start, data_end=data_end, mem_end=mem_end)
-emit spine.entry(title=app_title, app_id=app_id, uiml=uiml_s, uiml_end=uiml_e, css=css_s, css_end=css_e, sdk=sdk_s, sdk_end=sdk_e, script=scr_s, script_end=scr_e, bss=app_bss${FONTS_ARGS}${ICONS_ARGS}, width=${WIDTH}, height=${HEIGHT}, chrome=${CHROME_ID})
-emit spine.text
-
+emit spine.start(entry_fn=app.main)
+emit spine.package(title=app_title, app_id=app_id, uiml=uiml_s, uiml_end=uiml_e, css=css_s, css_end=css_e, sdk=sdk_s, sdk_end=sdk_e, script=scr_s, script_end=scr_e, ${FONTS_ARGS}, ${ICONS_ARGS}, width=${WIDTH}, height=${HEIGHT}, chrome=${CHROME_ID})
 align 16
+empty_blob: byte 0
 app_title:  byte "${TITLE_ASM}", 0
 app_id:     byte "${APP_ID_ASM}", 0
 uiml_s:     incbin "${UIML_ABS}"
@@ -173,27 +174,30 @@ uiml_e:     byte 0
 css_s:
 ${CSS_LINE}
 css_e:      byte 0
+align 16
 sdk_s:      incbin "${TMP_ASM}/sdk_ui.kbc"
 sdk_e:
+align 16
 scr_s:      incbin "${TMP_ASM}/app.kbc"
 scr_e:
 ${FONTS_BLOCK}
 ${ICONS_BLOCK}
 
-emit spine.rodata
-
-align spine.PAGE_SIZE
-text_end:
-emit spine.rdata
-data_start:
-emit spine.data
-align spine.PAGE_SIZE
-data_end:
-emit spine.linkedit
-
-region bss, nobits, address=data_end
-    app_bss: reserve u8[spine.BSS_BYTES], align=16
-mem_end:
+if_abi win64
+    emit app.text
+    emit spine.text
+    emit spine.win64_helpers
+    emit spine.win64_body
+    emit spine.finish
+    emit spine.bss
+else
+    emit pixel.blur
+    link app.main as image
+    emit image.text
+    emit image.rodata
+    emit host.gui_data
+    emit host.gui_end
+    emit image.bss
 end
 EOF
 

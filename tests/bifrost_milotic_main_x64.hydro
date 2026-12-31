@@ -1,0 +1,136 @@
+// tests/bifrost_milotic_main_x64.hydro — Pure Hydro x86-64 Bifrost Ergo + Milotic Verification Root
+// Replaces tests/bifrost_milotic_main.asm with Sapphire 2.1 direct Hydro entry & typed shader bundles.
+// Usage: bifrost_test_x64 [--sse2|--avx2|--amd]
+
+import "std/os/io.hydro" as io
+import "std/os/vm.asm" as osvm
+import "std/fmt.hydro" as fmt
+import "std/mem.hydro" as smem
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/auto.asm" as bfa
+import "std/gpu/cpu/abi.hydro" as cabi
+import "std/bifrost/ui2d.hydro" as ui2d
+import "std/bifrost/ui2d_shaders.hydro" as uish
+import "../types.hydro" as mtypes
+import "../c_api.hydro" as capi
+import "../embedded_assets.hydro" as assets
+import "./bifrost_milotic_rt.hydro" as rt
+
+region rodata, alloc, align=256
+	emit uish.amd_rdna2
+end
+
+region text, exec, align=256
+	emit bfa.core
+	emit uish.cpu_sse2
+	emit uish.meta_cpu_sse2
+	emit uish.cpu_avx2
+	emit uish.meta_cpu_avx2
+	emit uish.meta_amd_rdna2
+
+	function write_kv_hex(label: *const u8, label_len: usize, val: u64)
+		local out: io.Fd = { ..0 }
+		io.stdout(&out)
+		local _, _w1 = io.write(&out, label, label_len)
+		local buf: [32]u8
+		local n, _hex_ok = fmt.u64_hex(&buf[0], 32, val)
+		if n < 31 then
+			buf[n] = 10
+			n += 1
+		end
+		local _s2, _w2 = io.write(&out, &buf[0], n)
+	end
+
+	// 0 = sse2, 1 = avx2, 2 = amd
+	function parse_mode(argc: u64, argv: **const u8): u32
+		if argc < 2 or argv == nil then return 0 end
+		local s = argv[1]
+		if s == nil then return 0 end
+		if s[0] == 45 and s[1] == 45 then
+			if s[2] == 97 and s[3] == 118 and s[4] == 120 and s[5] == 50 and s[6] == 0 then
+				return 1
+			end
+			if s[2] == 97 and s[3] == 109 and s[4] == 100 and s[5] == 0 then
+				return 2
+			end
+		end
+		return 0
+	end
+
+	export function main(argc: u64, argv: **const u8): i64
+		local ui_sz: u64 = (capi.milotic_footprint(0 as *const capi.MiloticLimits) + (4095 as u64)) & (0xFFFFFFFFFFFFF000 as u64)
+		local ui_mem = osvm.alloc_rw(ui_sz as usize)
+		if ui_mem == nil then
+			write_kv_hex("FAIL=", 5, 99)
+			return 99
+		end
+		local work_sz: usize = 131072
+		local work = osvm.alloc_rw(work_sz)
+		if work == nil then
+			local _f0 = osvm.free(ui_mem, ui_sz as usize)
+			write_kv_hex("FAIL=", 5, 98)
+			return 98
+		end
+
+		local args: rt.BifrostTestArgs = { ..0 }
+		args.ui_arena = ui_mem as u64
+		args.ui_bytes = ui_sz
+		local css, css_len = assets.system_css()
+		args.css_ptr = css
+		args.css_len = css_len as u64
+		local work_u64 = work as u64
+		args.dev_arena = work_u64
+		args.quads_buf = (work_u64 + 65536) as *mtypes.UiQuadInstance
+		args.batches_buf = (work_u64 + 65536 + 32768) as *ui2d.UiBatch
+		args.sc_stack_buf = (work_u64 + 65536 + 32768 + 4096) as *bt.Rect
+
+		local mode = parse_mode(argc, argv)
+		local vb: uish.UiShaderBlob = { ..0 }
+		local fb: uish.UiShaderBlob = { ..0 }
+		if mode == 2 then
+			args.kind = bt.BACKEND_AUTO as u32
+			args.power = bt.POWER_LOW as u32
+			args.flags = (bt.DEV_FLAG_VALIDATE_PM4 | bt.DEV_FLAG_REQUIRE_GFX) as u32
+			uish.vs_blob_amd_rdna2(&vb)
+			uish.fs_blob_amd_rdna2(&fb)
+			args.vs.code_ptr = vb.code_ptr
+			args.vs.code_bytes = vb.code_bytes
+			args.vs.full_regs = vb.full_regs
+			args.vs.const_vec4s = vb.const_vec4s
+			args.fs.code_ptr = fb.code_ptr
+			args.fs.code_bytes = fb.code_bytes
+			args.fs.full_regs = fb.full_regs
+			args.fs.const_vec4s = fb.const_vec4s
+		elseif mode == 1 then
+			args.kind = bt.BACKEND_CPU as u32
+			args.vs.kind = bt.PROG_NATIVE as u32
+			args.fs.kind = bt.PROG_NATIVE as u32
+			args.vs.isa_id = cabi.CPU_ISA_AVX2 as u32
+			args.fs.isa_id = cabi.CPU_ISA_AVX2 as u32
+			uish.vs_blob_cpu_avx2(&vb)
+			uish.fs_blob_cpu_avx2(&fb)
+			args.vs.code_ptr = vb.code_ptr
+			args.fs.code_ptr = fb.code_ptr
+		else
+			args.kind = bt.BACKEND_CPU as u32
+			args.vs.kind = bt.PROG_NATIVE as u32
+			args.fs.kind = bt.PROG_NATIVE as u32
+			args.vs.isa_id = cabi.CPU_ISA_SSE2 as u32
+			args.fs.isa_id = cabi.CPU_ISA_SSE2 as u32
+			uish.vs_blob_cpu_sse2(&vb)
+			uish.fs_blob_cpu_sse2(&fb)
+			args.vs.code_ptr = vb.code_ptr
+			args.fs.code_ptr = fb.code_ptr
+		end
+
+		local err = rt.run_milotic_bifrost_test(&args)
+		local _f1 = osvm.free(work, work_sz)
+		local _f2 = osvm.free(ui_mem, ui_sz as usize)
+		if err ~= 0 then
+			write_kv_hex("FAIL=", 5, err as u64)
+			return err as i64
+		end
+		write_kv_hex("BIFROST_HASH=", 13, args.out_hash)
+		return 0
+	end
+end

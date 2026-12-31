@@ -1,0 +1,59 @@
+import "./app_spine.asm" as spine
+import "./desktop.hydro" as desktop
+import "../embedded_assets.hydro" as assets
+import "../kahlua/c_kahlua_api.hydro" as kapi
+import "std/os/window.asm" as win
+
+struct Package
+    title: u64
+    app_id: u64
+    uiml: u64
+    uiml_len: u64
+    css: u64
+    css_len: u64
+    sdk: u64
+    sdk_len: u64
+    script: u64
+    script_len: u64
+    fonts: u64
+    fonts_len: u64
+    icons: u64
+    icons_len: u64
+    width: u32
+    height: u32
+    chrome: u32
+end
+
+region text, exec, align=16
+    export function main(argc: u64, argv: **const u8, envp: u64): i64
+        local base: *const u8 = nil
+        local backend: *u8 = nil
+        local bytes: u64 = 0
+        asm portable (out(p = backend @ abi.ret0, n = bytes @ abi.t0, b = base @ abi.t1), clobber()) [=[
+            addr @b, spine.config
+            addr @p, spine.backend
+            movi @n, win.WIN_BACKEND_BYTES
+        ]=]
+        local css, css_len = assets.system_css()
+        local pkg = base as *const Package
+        local spec: desktop.DesktopAppSpec = {
+            title_z = &base[pkg.title], app_id_z = &base[pkg.app_id],
+            default_css = css, default_css_len = css_len as u64,
+            uiml = &base[pkg.uiml], uiml_len = pkg.uiml_len,
+            app_css = &base[pkg.css], app_css_len = pkg.css_len,
+            sdk_script = &base[pkg.sdk], sdk_script_len = pkg.sdk_len,
+            app_script = &base[pkg.script], app_script_len = pkg.script_len,
+            fonts_glyf = &base[pkg.fonts], fonts_glyf_len = pkg.fonts_len,
+            icons_vpk = &base[pkg.icons], icons_vpk_len = pkg.icons_len,
+            width_pt = pkg.width, height_pt = pkg.height, chrome_mode = pkg.chrome, ..0,
+        }
+        spec.lua_heap_bytes = desktop.DEF_LUA_HEAP
+        spec.win_backend_ptr = backend
+        spec.win_backend_bytes = bytes
+        spec.dispatch_fn = kapi.kahlua_dispatch_entry as u64
+        spec.argc = argc
+        spec.argv = argv
+        spine.plat_setup(&spec, envp)
+        return desktop.desktop_run(&spec)
+    end
+end
